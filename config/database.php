@@ -61,6 +61,9 @@ return [
                     PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
                 ])
                 : [],
+            'dump' => [
+                'dump_binary_path' => env('DUMP_BINARY_PATH', ''),
+            ],
         ],
 
         'pgsql' => [
