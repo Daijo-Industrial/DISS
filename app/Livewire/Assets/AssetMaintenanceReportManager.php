@@ -43,6 +43,17 @@ class AssetMaintenanceReportManager extends Component
         'selectedYear' => ['except' => ''],
     ];
 
+    public function mount(): void
+    {
+        $shouldCreate = filter_var(request()->query('create', false), FILTER_VALIDATE_BOOLEAN);
+        $assetId = request()->query('asset_id');
+
+        if ($shouldCreate) {
+            $prefilledAssetId = ($assetId && Asset::whereKey($assetId)->exists()) ? (int) $assetId : null;
+            $this->showAddForm($prefilledAssetId);
+        }
+    }
+
     public function render()
     {
         $reports = AssetMaintenanceReport::query()

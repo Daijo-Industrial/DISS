@@ -1,19 +1,125 @@
 <div class="p-6 bg-gray-50 min-h-screen">
-    <div class="mb-6 flex justify-between items-center">
+    @php
+        $statusMap = [
+            'in_stock'    => ['label' => 'In Stock',    'class' => 'bg-green-100 text-green-700'],
+            'assigned'    => ['label' => 'Assigned',    'class' => 'bg-blue-100 text-blue-700'],
+            'maintenance' => ['label' => 'Maintenance', 'class' => 'bg-yellow-100 text-yellow-700'],
+            'retired'     => ['label' => 'Retired',     'class' => 'bg-gray-100 text-gray-600'],
+        ];
+        $statusInfo = $statusMap[$asset->status] ?? ['label' => ucfirst($asset->status), 'class' => 'bg-gray-100 text-gray-600'];
+
+        $componentsCount = $asset->components->count();
+        $pendingServicesCount = $asset->serviceRecords->whereNull('action_date')->count();
+        $servicesCount = $asset->serviceRecords->count();
+        $reportsCount = $asset->maintenanceReports->count();
+    @endphp
+
+    <!-- Breadcrumb -->
+    <nav class="text-sm text-gray-500 mb-3 flex items-center gap-2">
+        <a href="{{ route('assets.dashboard') }}" class="hover:text-indigo-600 transition">Dashboard</a>
+        <span>/</span>
+        <a href="{{ route('assets.manage') }}" class="hover:text-indigo-600 transition">Assets</a>
+        <span>/</span>
+        <span class="text-gray-800 font-mono font-medium">{{ $asset->asset_tag }}</span>
+    </nav>
+
+    <!-- Header Bar -->
+    <div class="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">Asset Details</h1>
-            <p class="text-gray-600">Viewing information for {{ $asset->name }}</p>
+            <div class="flex flex-wrap items-center gap-3">
+                <h1 class="text-3xl font-bold text-gray-800">{{ $asset->name }}</h1>
+                <span class="px-2.5 py-1 text-xs font-semibold rounded-full {{ $statusInfo['class'] }}">
+                    {{ $statusInfo['label'] }}
+                </span>
+            </div>
+            <p class="text-gray-600 mt-1 text-sm">
+                <span class="font-mono font-semibold text-gray-700">{{ $asset->asset_tag }}</span>
+                @if($asset->category)
+                    <span class="mx-1.5 text-gray-300">•</span>{{ $asset->category->name }}
+                @endif
+                @if($asset->location)
+                    <span class="mx-1.5 text-gray-300">•</span>{{ $asset->location->name }}
+                @endif
+            </p>
         </div>
-        <a href="{{ route('assets.manage') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
-            Back to List
-        </a>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <button
+                type="button"
+                wire:click="showAddServiceForm"
+                class="px-3.5 py-2 bg-white text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-50 transition text-sm font-semibold cursor-pointer"
+            >
+                + Log Service
+            </button>
+            <a
+                href="{{ route('assets.maintenance-reports', ['create' => 1, 'asset_id' => $asset->id]) }}"
+                class="px-3.5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold"
+            >
+                + New Maintenance Report
+            </a>
+            <a
+                href="{{ route('assets.manage') }}"
+                class="px-3.5 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition text-sm font-medium"
+            >
+                Back to List
+            </a>
+        </div>
     </div>
 
+    <!-- Tabs -->
+    <div class="mb-6 border-b border-gray-200">
+        <nav class="-mb-px flex flex-wrap gap-2" aria-label="Asset detail tabs">
+            <button
+                type="button"
+                wire:click="setTab('overview')"
+                class="px-4 py-2.5 text-sm font-semibold border-b-2 transition cursor-pointer {{ $activeTab === 'overview' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
+            >
+                Overview
+            </button>
+            <button
+                type="button"
+                wire:click="setTab('components')"
+                class="px-4 py-2.5 text-sm font-semibold border-b-2 transition cursor-pointer inline-flex items-center gap-1.5 {{ $activeTab === 'components' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
+            >
+                Components
+                <span class="px-2 py-0.5 text-xs rounded-full {{ $activeTab === 'components' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-200 text-gray-600' }}">
+                    {{ $componentsCount }}
+                </span>
+            </button>
+            <button
+                type="button"
+                wire:click="setTab('services')"
+                class="px-4 py-2.5 text-sm font-semibold border-b-2 transition cursor-pointer inline-flex items-center gap-1.5 {{ $activeTab === 'services' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
+            >
+                Service Records
+                <span class="px-2 py-0.5 text-xs rounded-full {{ $activeTab === 'services' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-200 text-gray-600' }}">
+                    {{ $servicesCount }}
+                </span>
+                @if($pendingServicesCount > 0)
+                    <span class="px-1.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-700" title="Pending service actions">
+                        {{ $pendingServicesCount }} pending
+                    </span>
+                @endif
+            </button>
+            <button
+                type="button"
+                wire:click="setTab('maintenance')"
+                class="px-4 py-2.5 text-sm font-semibold border-b-2 transition cursor-pointer inline-flex items-center gap-1.5 {{ $activeTab === 'maintenance' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
+            >
+                Maintenance Reports
+                <span class="px-2 py-0.5 text-xs rounded-full {{ $activeTab === 'maintenance' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-200 text-gray-600' }}">
+                    {{ $reportsCount }}
+                </span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- TAB: OVERVIEW -->
+    @if($activeTab === 'overview')
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- QR Code & Quick Info -->
-        <div class="bg-white rounded-2xl shadow-md p-6 flex flex-col items-center justify-center border border-gray-100">
+        <div class="bg-white rounded-2xl shadow-md p-6 flex flex-col items-center justify-center border border-gray-100 h-fit">
             <div class="mb-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <!-- Using endroid/qr-code which is in composer.json -->
                 @php
                     try {
                         $qrCodeObj = new \Endroid\QrCode\QrCode(
@@ -29,7 +135,7 @@
                         $qrCodeBase64 = null;
                     }
                 @endphp
-                
+
                 @if(!$qrCodeBase64)
                     <div class="text-red-500 text-sm">Error generating QR Code.</div>
                 @else
@@ -56,105 +162,85 @@
                 @endif
             </div>
 
-            <div class="mt-6 w-full border-t border-gray-100 pt-4">
-                <div class="flex justify-between py-2">
-                    <span class="text-gray-500 text-sm">Status</span>
-                    @php
-                        $statusMap = [
-                            'in_stock'    => ['label' => 'In Stock',    'class' => 'bg-green-100 text-green-700'],
-                            'assigned'    => ['label' => 'Assigned',    'class' => 'bg-blue-100 text-blue-700'],
-                            'maintenance' => ['label' => 'Maintenance', 'class' => 'bg-yellow-100 text-yellow-700'],
-                            'retired'     => ['label' => 'Retired',     'class' => 'bg-gray-100 text-gray-600'],
-                        ];
-                        $s = $statusMap[$asset->status] ?? ['label' => $asset->status, 'class' => 'bg-gray-100 text-gray-600'];
-                    @endphp
-                    <span class="px-2 py-1 text-xs font-semibold rounded-full {{ $s['class'] }}">
-                        {{ $s['label'] }}
+            <div class="mt-6 w-full border-t border-gray-100 pt-4 space-y-2 text-sm">
+                <div class="flex justify-between py-1">
+                    <span class="text-gray-500">Status</span>
+                    <span class="px-2 py-0.5 text-xs font-semibold rounded-full {{ $statusInfo['class'] }}">
+                        {{ $statusInfo['label'] }}
                     </span>
                 </div>
-                <div class="flex justify-between py-2">
-                    <span class="text-gray-500 text-sm">Serial Number</span>
-                    <span class="text-gray-800 font-mono text-sm">{{ $asset->serial_number ?? '-' }}</span>
+                <div class="flex justify-between py-1">
+                    <span class="text-gray-500">Serial Number</span>
+                    <span class="text-gray-800 font-mono">{{ $asset->serial_number ?? '-' }}</span>
+                </div>
+                <div class="flex justify-between py-1">
+                    <span class="text-gray-500">Warranty Expiry</span>
+                    <span class="text-gray-800">{{ optional($asset->warranty_expiry)->format('Y-m-d') ?? '-' }}</span>
                 </div>
             </div>
         </div>
 
         <!-- Detailed Info -->
         <div class="lg:col-span-2 bg-white rounded-2xl shadow-md p-6 border border-gray-100">
-            <h2 class="text-xl font-bold text-gray-800 mb-6 border-b border-gray-100 pb-2">Information</h2>
-            
+            <h2 class="text-xl font-bold text-gray-800 mb-6 border-b border-gray-100 pb-2">Asset Information</h2>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <div class="mb-4">
+                <div class="space-y-4">
+                    <div>
                         <label class="text-xs font-medium text-gray-400 uppercase">Asset Name</label>
                         <div class="text-lg font-medium text-gray-800">{{ $asset->name }}</div>
                     </div>
-
-                    <div class="mb-4">
+                    <div>
                         <label class="text-xs font-medium text-gray-400 uppercase">Brand</label>
                         <div class="text-lg font-medium text-gray-800">{{ $asset->brand ?? '-' }}</div>
                     </div>
-
-                    <div class="mb-4">
+                    <div>
                         <label class="text-xs font-medium text-gray-400 uppercase">Category</label>
-                        <div class="text-lg font-medium text-gray-800">{{ $asset->category->name }}</div>
+                        <div class="text-lg font-medium text-gray-800">{{ $asset->category->name ?? '-' }}</div>
                     </div>
-
-                    <div class="mb-4">
+                    <div>
                         <label class="text-xs font-medium text-gray-400 uppercase">Location</label>
                         <div class="text-lg font-medium text-gray-800">{{ $asset->location->name ?? '-' }}</div>
                     </div>
-
-                    <div class="mb-4">
+                    <div>
                         <label class="text-xs font-medium text-gray-400 uppercase">Assigned To</label>
-                        <div class="text-lg font-medium text-gray-800">{{ $asset->employee->name ?? $asset->assignedTo->name ?? 'Unassigned' }}</div>
+                        <div class="text-lg font-medium text-gray-800">{{ $asset->employee->name ?? $asset->assignedTo->name ?? $asset->assigned_to_nik ?? 'Unassigned' }}</div>
                     </div>
-                </div>
-
-                <div>
-                    <div class="mb-4">
-                        <label class="text-xs font-medium text-gray-400 uppercase">Purchase Date</label>
-                        <div class="text-lg font-medium text-gray-800">{{ $asset->purchase_date ? \Carbon\Carbon::parse($asset->purchase_date)->format('Y-m-d') : '-' }}</div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="text-xs font-medium text-gray-400 uppercase">Purchase Cost</label>
-                        <div class="text-lg font-medium text-gray-800">{{ $asset->purchase_cost ? '$' . number_format($asset->purchase_cost, 2) : '-' }}</div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="text-xs font-medium text-gray-400 uppercase">Warranty Expiry</label>
-                        <div class="text-lg font-medium text-gray-800">{{ $asset->warranty_expiry ? \Carbon\Carbon::parse($asset->warranty_expiry)->format('Y-m-d') : '-' }}</div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="text-xs font-medium text-gray-400 uppercase">IP Address</label>
-                        <div class="text-lg font-medium text-gray-800 font-mono">{{ $asset->ip_address ?? '-' }}</div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="text-xs font-medium text-gray-400 uppercase">Username (Operator)</label>
-                        <div class="text-lg font-medium text-gray-800">{{ $asset->username ?? '-' }}</div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="text-xs font-medium text-gray-400 uppercase">Purpose</label>
-                        <div class="text-lg font-medium text-gray-800">{{ $asset->purpose ?? '-' }}</div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="text-xs font-medium text-gray-400 uppercase">Operating System</label>
-                        <div class="text-lg font-medium text-gray-800">{{ $asset->os ?? '-' }}</div>
-                    </div>
-
-                    <div class="mb-4">
+                    <div>
                         <label class="text-xs font-medium text-gray-400 uppercase">Department</label>
                         <div class="text-lg font-medium text-gray-800">{{ $asset->department->name ?? '-' }}</div>
                     </div>
                 </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs font-medium text-gray-400 uppercase">Purchase Date</label>
+                        <div class="text-lg font-medium text-gray-800">{{ optional($asset->purchase_date)->format('Y-m-d') ?? '-' }}</div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-400 uppercase">Purchase Cost</label>
+                        <div class="text-lg font-medium text-gray-800">{{ $asset->purchase_cost ? '$' . number_format($asset->purchase_cost, 2) : '-' }}</div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-400 uppercase">IP Address</label>
+                        <div class="text-lg font-medium text-gray-800 font-mono">{{ $asset->ip_address ?? '-' }}</div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-400 uppercase">Username (Operator)</label>
+                        <div class="text-lg font-medium text-gray-800">{{ $asset->username ?? '-' }}</div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-400 uppercase">Purpose</label>
+                        <div class="text-lg font-medium text-gray-800">{{ $asset->purpose ?? '-' }}</div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-gray-400 uppercase">Operating System</label>
+                        <div class="text-lg font-medium text-gray-800">{{ $asset->os ?? '-' }}</div>
+                    </div>
+                </div>
             </div>
 
-            <div class="mt-4 border-t border-gray-100 pt-4">
+            <div class="mt-6 border-t border-gray-100 pt-4">
                 <label class="text-xs font-medium text-gray-400 uppercase">Notes</label>
                 <div class="text-gray-700 mt-1 bg-gray-50 p-4 rounded-lg min-h-20">
                     {{ $asset->notes ?? 'No notes available.' }}
@@ -162,7 +248,7 @@
             </div>
 
             @if($asset->position_image)
-                <div class="mt-4 border-t border-gray-100 pt-4">
+                <div class="mt-6 border-t border-gray-100 pt-4">
                     <label class="text-xs font-medium text-gray-400 uppercase">Position Image</label>
                     <div class="mt-2">
                         <img src="{{ asset('storage/' . $asset->position_image) }}" alt="Position Image" class="max-w-md rounded-lg shadow-sm border">
@@ -171,15 +257,17 @@
             @endif
         </div>
     </div>
+    @endif
 
-    <!-- Components Section -->
-    <div class="mt-6 bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+    <!-- TAB: COMPONENTS -->
+    @if($activeTab === 'components')
+    <div class="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
         <div class="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
             <div>
                 <h2 class="text-xl font-bold text-gray-800">Asset Components</h2>
                 <p class="text-sm text-gray-500">Hardware parts and installed software license tracking.</p>
             </div>
-            <button wire:click="showAddComponentForm" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm">
+            <button wire:click="showAddComponentForm" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold cursor-pointer">
                 + Add Component
             </button>
         </div>
@@ -190,9 +278,8 @@
             </div>
         @endif
 
-        <!-- Component Form -->
         @if($showComponentForm)
-            <div class="mb-6 p-4 bg-gray-50 rounded-xl border border-gray-100 animate-fadeIn">
+            <div class="mb-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
                 <h3 class="text-md font-bold text-gray-800 mb-3">
                     {{ $editingComponentId ? 'Edit Component' : 'Add Component' }}
                 </h3>
@@ -270,13 +357,11 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Hardware Table -->
             <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                <h3 class="text-lg font-bold text-gray-800 mb-3 flex items-center">
-                    <span class="mr-2">🔌</span> Hardware Components
-                </h3>
+                <h3 class="text-lg font-bold text-gray-800 mb-3">Hardware Components</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead>
-                            <tr class="border-b border-gray-250 text-gray-500">
+                            <tr class="border-b border-gray-200 text-gray-500">
                                 <th class="pb-2">Type</th>
                                 <th class="pb-2">Spec</th>
                                 <th class="pb-2">Brand</th>
@@ -308,13 +393,11 @@
 
             <!-- Software Table -->
             <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                <h3 class="text-lg font-bold text-gray-800 mb-3 flex items-center">
-                    <span class="mr-2">💾</span> Installed Software
-                </h3>
+                <h3 class="text-lg font-bold text-gray-800 mb-3">Installed Software</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead>
-                            <tr class="border-b border-gray-250 text-gray-500">
+                            <tr class="border-b border-gray-200 text-gray-500">
                                 <th class="pb-2">Type</th>
                                 <th class="pb-2">Software Name</th>
                                 <th class="pb-2">Brand</th>
@@ -345,15 +428,17 @@
             </div>
         </div>
     </div>
+    @endif
 
-    <!-- Service Records Section -->
-    <div class="mt-6 bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+    <!-- TAB: SERVICE RECORDS -->
+    @if($activeTab === 'services')
+    <div class="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
         <div class="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
             <div>
                 <h2 class="text-xl font-bold text-gray-800">Service & Repair History</h2>
                 <p class="text-sm text-gray-500">Track part replacements, software installations, and general repairs.</p>
             </div>
-            <button wire:click="showAddServiceForm" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm">
+            <button wire:click="showAddServiceForm" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold cursor-pointer">
                 + Log Service Record
             </button>
         </div>
@@ -369,9 +454,8 @@
             </div>
         @endif
 
-        <!-- Service Form -->
         @if($showServiceForm)
-            <div class="mb-6 p-4 bg-gray-50 rounded-xl border border-gray-100 animate-fadeIn">
+            <div class="mb-6 p-4 bg-gray-50 rounded-xl border border-gray-100">
                 <h3 class="text-md font-bold text-gray-800 mb-3">
                     {{ $editingServiceId ? 'Edit Service Record' : 'Log Service Record' }}
                 </h3>
@@ -477,7 +561,6 @@
             </div>
         @endif
 
-        <!-- Service Records List -->
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead>
@@ -554,6 +637,74 @@
             </table>
         </div>
     </div>
+    @endif
+
+    <!-- TAB: MAINTENANCE REPORTS -->
+    @if($activeTab === 'maintenance')
+    <div class="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 border-b border-gray-100 pb-4">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800">Maintenance Reports (Caturwulan)</h2>
+                <p class="text-sm text-gray-500">Periodic inspection history for this asset.</p>
+            </div>
+            <a
+                href="{{ route('assets.maintenance-reports', ['create' => 1, 'asset_id' => $asset->id]) }}"
+                class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold inline-flex items-center justify-center"
+            >
+                + New Maintenance Report
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="border-b border-gray-200 text-gray-500">
+                        <th class="pb-2">Document #</th>
+                        <th class="pb-2">Period</th>
+                        <th class="pb-2">Year</th>
+                        <th class="pb-2">Items Checked</th>
+                        <th class="pb-2">Summary</th>
+                        <th class="pb-2">Created</th>
+                        <th class="pb-2">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($asset->maintenanceReports as $report)
+                        @php
+                            $goodCount = $report->details->where('condition', 'good')->count();
+                            $badCount = $report->details->where('condition', 'bad')->count();
+                            $periodLabels = [1 => 'P1 (Jan–Apr)', 2 => 'P2 (May–Aug)', 3 => 'P3 (Sep–Dec)'];
+                        @endphp
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="py-3 font-mono font-semibold text-gray-800">{{ $report->document_number }}</td>
+                            <td class="py-3 text-gray-700">{{ $periodLabels[$report->period] ?? 'P' . $report->period }}</td>
+                            <td class="py-3 text-gray-700">{{ $report->year }}</td>
+                            <td class="py-3 text-gray-600">{{ $report->details->count() }}</td>
+                            <td class="py-3">
+                                <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-700 mr-1">{{ $goodCount }} good</span>
+                                @if($badCount > 0)
+                                    <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-700">{{ $badCount }} bad</span>
+                                @endif
+                            </td>
+                            <td class="py-3 text-gray-500">{{ optional($report->created_at)->format('Y-m-d') ?? '-' }}</td>
+                            <td class="py-3">
+                                <a href="{{ route('assets.maintenance-reports', ['search' => $asset->asset_tag]) }}" class="text-indigo-600 hover:text-indigo-900 font-medium">
+                                    Open in Reports
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="py-6 text-center text-gray-400">
+                                No maintenance reports recorded for this asset yet.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
 
     @include('livewire.assets.partials.qr-label-printer')
 </div>

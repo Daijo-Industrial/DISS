@@ -128,21 +128,7 @@ class NavigationService
                 'priority' => 80,
                 'children' => [
                     [
-                        'label' => 'Maintenance Inventory',
-                        'route' => 'assets.maintenance-reports',
-                        'icon' => 'wrench',
-                        'active' => request()->routeIs('assets.maintenance-reports'),
-                        'permission' => 'inventory.view',
-                    ],
-                    [
-                        'label' => 'Component Types',
-                        'route' => 'assets.component-types',
-                        'icon' => 'cog',
-                        'active' => request()->routeIs('assets.component-types'),
-                        'permission' => 'inventory.manage',
-                    ],
-                    [
-                        'label' => 'Asset Dashboard',
+                        'label' => 'Dashboard',
                         'route' => 'assets.dashboard',
                         'icon' => 'chart-bar',
                         'active' => request()->routeIs('assets.dashboard'),
@@ -152,7 +138,14 @@ class NavigationService
                         'label' => 'Assets',
                         'route' => 'assets.manage',
                         'icon' => 'cube',
-                        'active' => request()->routeIs('assets.manage'),
+                        'active' => request()->routeIs('assets.manage') || request()->routeIs('assets.show'),
+                        'permission' => 'inventory.view',
+                    ],
+                    [
+                        'label' => 'Maintenance Reports',
+                        'route' => 'assets.maintenance-reports',
+                        'icon' => 'wrench',
+                        'active' => request()->routeIs('assets.maintenance-reports'),
                         'permission' => 'inventory.view',
                     ],
                     [
@@ -163,25 +156,15 @@ class NavigationService
                         'permission' => 'inventory.view',
                     ],
                     [
-                        'label' => 'Locations',
-                        'route' => 'locations.manage',
-                        'icon' => 'map-pin',
-                        'active' => request()->routeIs('locations.manage'),
-                        'permission' => 'inventory.view',
-                    ],
-                    [
-                        'label' => 'Asset Categories',
-                        'route' => 'assets.categories',
-                        'icon' => 'tag',
-                        'active' => request()->routeIs('assets.categories'),
-                        'permission' => 'inventory.view',
-                    ],
-                    [
-                        'label' => 'Consumable Categories',
-                        'route' => 'consumables.categories',
-                        'icon' => 'tag',
-                        'active' => request()->routeIs('consumables.categories'),
-                        'permission' => 'inventory.view',
+                        'label' => 'Settings',
+                        'route' => 'assets.settings',
+                        'icon' => 'cog',
+                        'active' => request()->routeIs('assets.settings')
+                            || request()->routeIs('assets.categories')
+                            || request()->routeIs('assets.component-types')
+                            || request()->routeIs('locations.manage')
+                            || request()->routeIs('consumables.categories'),
+                        'permission' => 'inventory.manage',
                     ],
                 ],
             ],

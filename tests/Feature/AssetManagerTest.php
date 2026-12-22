@@ -32,16 +32,16 @@ class AssetManagerTest extends TestCase
         ]);
 
         Livewire::test(\App\Livewire\Assets\AssetManager::class)
-            ->set('name', 'IT Web Server')
-            ->set('brand', 'Dell')
-            ->set('category_id', $category->id)
-            ->set('status', 'in_stock')
-            ->set('location_id', $location->id)
-            ->set('ip_address', '192.168.1.100')
-            ->set('username', 'web-admin')
-            ->set('purpose', 'Web Server hosting intranet')
-            ->set('os', 'Ubuntu 22.04 LTS')
-            ->set('department_id', $department->id)
+            ->set('form.name', 'IT Web Server')
+            ->set('form.brand', 'Dell')
+            ->set('form.category_id', $category->id)
+            ->set('form.status', 'in_stock')
+            ->set('form.location_id', $location->id)
+            ->set('form.ip_address', '192.168.1.100')
+            ->set('form.username', 'web-admin')
+            ->set('form.purpose', 'Web Server hosting intranet')
+            ->set('form.os', 'Ubuntu 22.04 LTS')
+            ->set('form.department_id', $department->id)
             ->call('store')
             ->assertHasNoErrors();
 
@@ -124,5 +124,57 @@ class AssetManagerTest extends TestCase
 
         // The service record should be marked as applied
         $this->assertNotNull($record->refresh()->action_date);
+    }
+
+    public function test_asset_show_tabs_and_maintenance_reports_load()
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $category = AssetCategory::create(['name' => 'Laptops']);
+        $asset = Asset::create([
+            'name' => 'Hub Laptop',
+            'asset_tag' => 'IT-LAP-2026-099',
+            'category_id' => $category->id,
+            'status' => 'in_stock',
+        ]);
+
+        \App\Models\AssetMaintenanceReport::create([
+            'document_number' => 'MIR/261222/001',
+            'asset_id' => $asset->id,
+        ]);
+
+        Livewire::test(\App\Livewire\Assets\AssetShow::class, ['id' => $asset->id])
+            ->assertStatus(200)
+            ->assertSet('activeTab', 'overview')
+            ->call('setTab', 'maintenance')
+            ->assertSet('activeTab', 'maintenance')
+            ->assertSee('MIR/261222/001');
+    }
+
+    public function test_asset_settings_tabs_and_component_type_composite_uniqueness()
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        Livewire::test(\App\Livewire\Assets\AssetSettings::class)
+            ->assertStatus(200)
+            ->assertSet('activeTab', 'categories')
+            ->call('setTab', 'component-types')
+            ->assertSet('activeTab', 'component-types');
+
+        // Same name allowed across hardware and software
+        ComponentType::create(['category' => 'hardware', 'name' => 'Firewall']);
+
+        Livewire::test(\App\Livewire\Assets\ComponentTypeManager::class)
+            ->set('category', 'software')
+            ->set('name', 'Firewall')
+            ->call('store')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('component_types', [
+            'category' => 'software',
+            'name' => 'Firewall',
+        ]);
     }
 }

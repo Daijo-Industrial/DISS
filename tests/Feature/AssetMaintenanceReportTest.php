@@ -139,19 +139,13 @@ class AssetMaintenanceReportTest extends TestCase
             ->call('store')
             ->assertHasNoErrors();
 
-        // Check if custom item was persisted in checklist items table
-        $this->assertDatabaseHas('maintenance_checklist_items', [
-            'group_id' => $group->id,
-            'name' => 'Webcam',
-        ]);
-
-        $item = MaintenanceChecklistItem::where('name', 'Webcam')->first();
         $report = AssetMaintenanceReport::first();
 
-        // Check if detail record is mapped
+        // Custom items are persisted inline on maintenance_report_details without creating templates
         $this->assertDatabaseHas('maintenance_report_details', [
             'report_id' => $report->id,
-            'checklist_item_id' => $item->id,
+            'checklist_item_id' => null,
+            'custom_item_name' => 'Webcam',
             'condition' => 'bad',
             'remark' => 'Blurry',
             'checked_by' => 'vicky',
@@ -422,6 +416,25 @@ class AssetMaintenanceReportTest extends TestCase
             'remark' => 'Failed testing',
             'checked_by' => 'legacy-checker'
         ]);
+    }
+
+    public function test_can_prefill_new_report_from_query_string()
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $category = AssetCategory::create(['name' => 'Laptops']);
+        $asset = Asset::create([
+            'name' => 'DeepLink Laptop',
+            'asset_tag' => 'IT-LAP-2026-777',
+            'category_id' => $category->id,
+            'status' => 'in_stock',
+        ]);
+
+        Livewire::withQueryParams(['create' => 1, 'asset_id' => $asset->id])
+            ->test(\App\Livewire\Assets\AssetMaintenanceReportManager::class)
+            ->assertSet('showForm', true)
+            ->assertSet('assetId', $asset->id);
     }
 }
 

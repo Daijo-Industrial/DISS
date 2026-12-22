@@ -35,6 +35,12 @@ class Asset extends Model
         'department_id',
     ];
 
+    protected $casts = [
+        'purchase_date' => 'date',
+        'warranty_expiry' => 'date',
+        'purchase_cost' => 'decimal:2',
+    ];
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()
@@ -76,5 +82,10 @@ class Asset extends Model
     public function serviceRecords(): HasMany
     {
         return $this->hasMany(AssetServiceRecord::class);
+    }
+
+    public function maintenanceReports(): HasMany
+    {
+        return $this->hasMany(AssetMaintenanceReport::class);
     }
 }
