@@ -39,6 +39,21 @@
             <div class="text-center">
                 <div class="text-lg font-bold text-gray-800 font-mono">{{ $asset->asset_tag }}</div>
                 <p class="text-sm text-gray-500">Scan this code to identify the asset.</p>
+                @if($qrCodeBase64)
+                    <button
+                        type="button"
+                        onclick="printAssetQrLabel(this.dataset.qr, this.dataset.tag, this.dataset.name)"
+                        data-qr="{{ $qrCodeBase64 }}"
+                        data-tag="{{ $asset->asset_tag }}"
+                        data-name="{{ $asset->name }}"
+                        class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+                        </svg>
+                        Print Label (30×20mm)
+                    </button>
+                @endif
             </div>
 
             <div class="mt-6 w-full border-t border-gray-100 pt-4">
@@ -539,4 +554,90 @@
             </table>
         </div>
     </div>
+
+    <script>
+        function printAssetQrLabel(qrBase64, assetTag, assetName) {
+            if (!qrBase64) {
+                alert('QR Code data is not available.');
+                return;
+            }
+
+            const escapeHtml = (value) => String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+
+            let frame = document.getElementById('asset-qr-print-frame');
+            if (!frame) {
+                frame = document.createElement('iframe');
+                frame.id = 'asset-qr-print-frame';
+                frame.style.position = 'fixed';
+                frame.style.right = '0';
+                frame.style.bottom = '0';
+                frame.style.width = '0';
+                frame.style.height = '0';
+                frame.style.border = '0';
+                document.body.appendChild(frame);
+            }
+
+            const safeTag = escapeHtml(assetTag);
+            const safeName = escapeHtml(assetName);
+            const frameDoc = frame.contentWindow.document;
+
+            frameDoc.open();
+            frameDoc.write([
+                '\x3C!DOCTYPE html\x3E',
+                '\x3Chtml\x3E',
+                '\x3Chead\x3E',
+                '  \x3Cmeta charset="utf-8"\x3E',
+                '  \x3Ctitle\x3EAsset Label - ' + safeTag + '\x3C/title\x3E',
+                '  \x3Cstyle\x3E',
+                '    @page { size: 30mm 20mm; margin: 0; }',
+                '    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }',
+                '    html, body { width: 30mm; height: 20mm; max-height: 20mm; overflow: hidden; background: #ffffff; color: #000000; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
+                '    .label { width: 30mm; height: 20mm; padding: 1mm 1.2mm; display: flex; flex-direction: column; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }',
+                '    .header { font-size: 4.5pt; font-weight: 800; letter-spacing: 0.04em; text-align: center; text-transform: uppercase; line-height: 1.1; padding-bottom: 0.5mm; margin-bottom: 0.8mm; border-bottom: 0.25mm solid #000000; white-space: nowrap; overflow: hidden; }',
+                '    .body { display: flex; align-items: center; gap: 1.2mm; flex: 1; min-height: 0; }',
+                '    .qr { width: 14mm; height: 14mm; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; }',
+                '    .info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.6mm; overflow: hidden; }',
+                '    .tag { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 5.5pt; font-weight: 800; line-height: 1.1; word-break: break-all; }',
+                '    .name { font-size: 4.4pt; font-weight: 600; line-height: 1.15; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }',
+                '  \x3C/style\x3E',
+                '\x3C/head\x3E',
+                '\x3Cbody\x3E',
+                '  \x3Cdiv class="label"\x3E',
+                '    \x3Cdiv class="header"\x3EPT DAIJO INDUSTRIAL\x3C/div\x3E',
+                '    \x3Cdiv class="body"\x3E',
+                '      \x3Cimg id="asset-qr-img" src="data:image/png;base64,' + qrBase64 + '" class="qr" alt="QR Code"\x3E',
+                '      \x3Cdiv class="info"\x3E',
+                '        \x3Cdiv class="tag"\x3E' + safeTag + '\x3C/div\x3E',
+                '        \x3Cdiv class="name"\x3E' + safeName + '\x3C/div\x3E',
+                '      \x3C/div\x3E',
+                '    \x3C/div\x3E',
+                '  \x3C/div\x3E',
+                '\x3C/body\x3E',
+                '\x3C/html\x3E'
+            ].join('\n'));
+            frameDoc.close();
+
+            let printed = false;
+            const triggerPrint = () => {
+                if (printed) return;
+                printed = true;
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+            };
+
+            const qrImg = frameDoc.getElementById('asset-qr-img');
+            if (qrImg && !qrImg.complete) {
+                qrImg.onload = triggerPrint;
+                qrImg.onerror = triggerPrint;
+                setTimeout(triggerPrint, 250);
+            } else {
+                setTimeout(triggerPrint, 100);
+            }
+        }
+    </script>
 </div>
