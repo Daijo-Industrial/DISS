@@ -3,6 +3,7 @@
 namespace App\Livewire\Assets;
 
 use App\Models\ComponentType;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -49,8 +50,15 @@ class ComponentTypeManager extends Component
     public function store()
     {
         $this->validate([
-            'name' => 'required|string|max:255|unique:component_types,name,' . $this->editingComponentTypeId,
             'category' => 'required|in:hardware,software',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('component_types', 'name')
+                    ->where('category', $this->category)
+                    ->ignore($this->editingComponentTypeId),
+            ],
         ]);
 
         ComponentType::updateOrCreate(

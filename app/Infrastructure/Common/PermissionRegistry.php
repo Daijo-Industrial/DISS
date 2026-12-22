@@ -82,12 +82,12 @@ class PermissionRegistry
             ],
             'Inventory & Assets' => [
                 'permissions' => [
-                    'inventory.view', 'inventory.manage', 'inventory.view-maintenance',
+                    'inventory.view', 'inventory.manage',
                 ],
                 'roles' => [
-                    'inventory' => ['inventory.view', 'inventory.manage', 'inventory.view-maintenance'],
+                    'inventory' => ['inventory.view', 'inventory.manage'],
                     'operations' => ['inventory.view'],
-                    'manager' => ['inventory.view', 'inventory.view-maintenance'],
+                    'manager' => ['inventory.view'],
                 ],
             ],
             'Quality Control' => [

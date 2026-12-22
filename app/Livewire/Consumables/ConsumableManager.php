@@ -59,7 +59,7 @@ class ConsumableManager extends Component
             'locations' => AssetLocation::all(),
             'employees' => \App\Infrastructure\Persistence\Eloquent\Models\Employee::all(),
             'selectedConsumable' => $selectedConsumable,
-        ]);
+        ])->layout('layouts.itam');
     }
 
     public function resetFields()

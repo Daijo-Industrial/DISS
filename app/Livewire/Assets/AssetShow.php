@@ -12,6 +12,15 @@ class AssetShow extends Component
 {
     public $asset;
 
+    // Active tab: overview | components | services | maintenance
+    public string $activeTab = 'overview';
+
+    protected array $allowedTabs = ['overview', 'components', 'services', 'maintenance'];
+
+    protected $queryString = [
+        'activeTab' => ['as' => 'tab', 'except' => 'overview'],
+    ];
+
     // Component Form Properties
     public $showComponentForm = false;
     public $editingComponentId = null;
@@ -39,12 +48,33 @@ class AssetShow extends Component
 
     public function mount($id)
     {
+        $requestedTab = request()->query('tab', $this->activeTab);
+        if (in_array($requestedTab, $this->allowedTabs, true)) {
+            $this->activeTab = $requestedTab;
+        }
         $this->loadAsset($id);
+    }
+
+    public function setTab(string $tab): void
+    {
+        if (in_array($tab, $this->allowedTabs, true)) {
+            $this->activeTab = $tab;
+        }
     }
 
     public function loadAsset($id)
     {
-        $this->asset = Asset::with(['category', 'location', 'assignedTo', 'department', 'components', 'serviceRecords.performer'])->findOrFail($id);
+        $this->asset = Asset::with([
+            'category',
+            'location',
+            'assignedTo',
+            'employee',
+            'department',
+            'components',
+            'serviceRecords.performer',
+            'maintenanceReports' => fn ($q) => $q->orderByDesc('year')->orderByDesc('period'),
+            'maintenanceReports.details',
+        ])->findOrFail($id);
     }
 
     public function render()
@@ -53,7 +83,7 @@ class AssetShow extends Component
         return view('livewire.assets.asset-show', [
             'hardwareTypes' => $componentTypes->where('category', 'hardware'),
             'softwareTypes' => $componentTypes->where('category', 'software'),
-        ]);
+        ])->layout('layouts.itam');
     }
 
     // Component CRUD
@@ -73,6 +103,7 @@ class AssetShow extends Component
     public function showAddComponentForm()
     {
         $this->resetComponentFields();
+        $this->activeTab = 'components';
         $this->showComponentForm = true;
     }
 
@@ -153,6 +184,7 @@ class AssetShow extends Component
     public function showAddServiceForm()
     {
         $this->resetServiceFields();
+        $this->activeTab = 'services';
         $this->showServiceForm = true;
     }
 
