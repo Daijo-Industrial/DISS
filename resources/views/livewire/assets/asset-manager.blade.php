@@ -93,26 +93,39 @@
                 <i class="bi bi-search text-xs text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input
                     type="text"
-                    wire:model.debounce.300ms="search"
+                    wire:model.live.debounce.300ms="search"
                     placeholder="Search tag, name, serial, IP, username..."
                     class="w-full pl-8 pr-3 py-1.5 text-sm bg-white border border-slate-200 rounded-md text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                 >
             </div>
 
-            <select wire:model="selectedCategory" class="px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+            <select wire:model.live="selectedCategory" class="px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
                 <option value="">All Categories</option>
                 @foreach($categories as $category)
                     <option value="{{ $category->id }}">{{ $category->name }}</option>
                 @endforeach
             </select>
 
+            @php
+                $activeAdvancedCount = collect([
+                    $filterIpAddress,
+                    $filterUsername,
+                    $filterPurpose,
+                    $filterOs,
+                    $filterBrand,
+                    $filterDepartmentId,
+                ])->filter(fn ($v) => trim((string) $v) !== '')->count();
+            @endphp
             <button
                 type="button"
-                onclick="document.getElementById('advanced-filters').classList.toggle('hidden')"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition cursor-pointer"
+                wire:click="$toggle('showAdvancedFilters')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-md transition cursor-pointer {{ $showAdvancedFilters || $activeAdvancedCount > 0 ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'text-slate-700 bg-white border-slate-200 hover:bg-slate-50' }}"
             >
                 <i class="bi bi-funnel"></i>
                 Filters
+                @if($activeAdvancedCount > 0)
+                    <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-600 text-white leading-none">{{ $activeAdvancedCount }}</span>
+                @endif
             </button>
 
             <button
@@ -125,30 +138,31 @@
         </div>
 
         <!-- Advanced Filters -->
-        <div id="advanced-filters" class="hidden p-3 bg-slate-50 border-b border-slate-200 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        @if($showAdvancedFilters)
+        <div id="advanced-filters" class="p-3 bg-slate-50 border-b border-slate-200 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
             <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">IP Address</label>
-                <input type="text" wire:model.debounce.300ms="filterIpAddress" placeholder="192.168..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs font-mono bg-white">
+                <input type="text" wire:model.live.debounce.300ms="filterIpAddress" placeholder="192.168..." class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs font-mono bg-white">
             </div>
             <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Username</label>
-                <input type="text" wire:model.debounce.300ms="filterUsername" placeholder="op-01" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
+                <input type="text" wire:model.live.debounce.300ms="filterUsername" placeholder="op-01" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
             </div>
             <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Purpose</label>
-                <input type="text" wire:model.debounce.300ms="filterPurpose" placeholder="Production" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
+                <input type="text" wire:model.live.debounce.300ms="filterPurpose" placeholder="Production" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
             </div>
             <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">OS</label>
-                <input type="text" wire:model.debounce.300ms="filterOs" placeholder="Windows 11" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
+                <input type="text" wire:model.live.debounce.300ms="filterOs" placeholder="Windows 11" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
             </div>
             <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Brand</label>
-                <input type="text" wire:model.debounce.300ms="filterBrand" placeholder="Lenovo" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
+                <input type="text" wire:model.live.debounce.300ms="filterBrand" placeholder="Lenovo" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
             </div>
             <div>
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Department</label>
-                <select wire:model="filterDepartmentId" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
+                <select wire:model.live="filterDepartmentId" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-md text-xs bg-white">
                     <option value="">All...</option>
                     @foreach($departments as $dept)
                         <option value="{{ $dept->id }}">{{ $dept->name }}</option>
@@ -156,6 +170,7 @@
                 </select>
             </div>
         </div>
+        @endif
 
         <!-- Compact High-Density Table -->
         <div class="overflow-x-auto">
