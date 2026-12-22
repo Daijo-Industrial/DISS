@@ -127,14 +127,6 @@
                             <i class="bi bi-sliders text-base {{ $settingsActive ? 'text-indigo-600' : 'text-slate-400' }}"></i>
                             <span>Settings</span>
                         </a>
-                        <button
-                            type="button"
-                            onclick="window.openItamQrScanner && window.openItamQrScanner()"
-                            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
-                        >
-                            <i class="bi bi-qr-code-scan text-base text-slate-400"></i>
-                            <span>Scan QR Sticker</span>
-                        </button>
                     </div>
                 </div>
             </nav>
