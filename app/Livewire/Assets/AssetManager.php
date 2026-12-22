@@ -31,6 +31,11 @@ class AssetManager extends Component
     public array $selectedAssetIds = [];
     public bool $selectAll = false;
 
+    // Excel Import
+    public bool $showImportModal = false;
+    public $importFile = null;
+    public ?array $importReport = null;
+
     // Advanced Filters
     public $filterIpAddress = '';
     public $filterUsername = '';
@@ -291,5 +296,42 @@ class AssetManager extends Component
     public function export()
     {
         return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\AssetExport(), 'assets.xlsx');
+    }
+
+    public function openImportModal(): void
+    {
+        $this->resetValidation('importFile');
+        $this->importFile = null;
+        $this->importReport = null;
+        $this->showImportModal = true;
+    }
+
+    public function closeImportModal(): void
+    {
+        $this->resetValidation('importFile');
+        $this->importFile = null;
+        $this->showImportModal = false;
+    }
+
+    public function downloadImportTemplate()
+    {
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\AssetTemplateExport(),
+            'assets-import-template.xlsx'
+        );
+    }
+
+    public function importAssets(): void
+    {
+        $this->validate([
+            'importFile' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        ]);
+
+        $import = new \App\Imports\AssetImport();
+        \Maatwebsite\Excel\Facades\Excel::import($import, $this->importFile);
+
+        $this->importReport = $import->summary();
+        $this->importFile = null;
+        $this->resetPage();
     }
 }

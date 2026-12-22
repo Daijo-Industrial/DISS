@@ -177,4 +177,36 @@ class AssetManagerTest extends TestCase
             'name' => 'Firewall',
         ]);
     }
+
+    public function test_asset_import_creates_assets_lookups_and_skips_duplicates()
+    {
+        $category = AssetCategory::create(['name' => 'Laptops']);
+        Asset::create([
+            'name' => 'Existing Laptop',
+            'asset_tag' => 'IT-LAP-2026-001',
+            'category_id' => $category->id,
+            'status' => 'in_stock',
+        ]);
+
+        $import = new \App\Imports\AssetImport();
+        $import->collection(collect([
+            // Valid row with blank tag (auto-generated) and new location
+            collect(['name' => 'New Laptop', 'category' => 'Laptops', 'asset_tag' => '', 'location' => 'HQ Floor 2', 'status' => 'In Stock']),
+            // Valid row with new category
+            collect(['name' => 'Rack Switch', 'category' => 'Networking', 'asset_tag' => 'IT-NET-2026-010', 'location' => 'Server Room']),
+            // Duplicate tag (should skip)
+            collect(['name' => 'Duplicate Laptop', 'category' => 'Laptops', 'asset_tag' => 'IT-LAP-2026-001']),
+            // Missing required name (should skip)
+            collect(['name' => '', 'category' => 'Laptops', 'asset_tag' => 'IT-LAP-2026-999']),
+        ]));
+
+        $this->assertSame(2, $import->importedCount);
+        $this->assertSame(2, $import->skippedCount);
+        $this->assertSame(1, $import->createdCategoriesCount);
+        $this->assertSame(2, $import->createdLocationsCount);
+        $this->assertDatabaseHas('assets', ['name' => 'New Laptop', 'asset_tag' => 'IT-LAP-2026-002']);
+        $this->assertDatabaseHas('assets', ['name' => 'Rack Switch', 'asset_tag' => 'IT-NET-2026-010']);
+        $this->assertDatabaseHas('asset_categories', ['name' => 'Networking']);
+        $this->assertDatabaseHas('asset_locations', ['name' => 'HQ Floor 2']);
+    }
 }

@@ -25,6 +25,14 @@
             </button>
             <button
                 type="button"
+                wire:click="openImportModal"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition cursor-pointer"
+            >
+                <i class="bi bi-upload"></i>
+                Import
+            </button>
+            <button
+                type="button"
                 wire:click="export"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition cursor-pointer"
             >
@@ -440,6 +448,134 @@
                             </button>
                         </div>
                     </form>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- Import Excel Modal -->
+    @if($showImportModal)
+        <div class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+            <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]" wire:click="closeImportModal"></div>
+            <div class="relative z-10 flex min-h-full items-center justify-center p-4">
+                <div class="w-full max-w-2xl bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                        <div>
+                            <h2 class="text-base font-semibold text-slate-900">Import Assets from Excel</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Bulk add assets via <span class="font-mono">.xlsx</span>, <span class="font-mono">.xls</span>, or <span class="font-mono">.csv</span>. Duplicate tags are skipped automatically.</p>
+                        </div>
+                        <button type="button" wire:click="closeImportModal" class="p-1.5 text-slate-400 hover:text-slate-700 rounded cursor-pointer" aria-label="Close">
+                            <i class="bi bi-x-lg text-sm"></i>
+                        </button>
+                    </div>
+
+                    <div class="p-6 space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                            <div class="text-xs text-slate-600">
+                                <div class="font-semibold text-slate-800">Start with the template</div>
+                                <div class="mt-0.5">Required columns: <span class="font-mono font-semibold text-slate-800">name</span>, <span class="font-mono font-semibold text-slate-800">category</span>. Missing categories/locations are auto-created.</div>
+                            </div>
+                            <button
+                                type="button"
+                                wire:click="downloadImportTemplate"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 rounded-md hover:bg-indigo-50 transition shrink-0 cursor-pointer"
+                            >
+                                <i class="bi bi-file-earmark-spreadsheet"></i>
+                                Download Template
+                            </button>
+                        </div>
+
+                        <form wire:submit.prevent="importAssets" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-700 mb-1.5">Upload Spreadsheet</label>
+                                <input
+                                    type="file"
+                                    wire:model="importFile"
+                                    accept=".xlsx,.xls,.csv"
+                                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-md file:border file:border-slate-200 file:text-xs file:font-semibold file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100 cursor-pointer"
+                                >
+                                <div wire:loading wire:target="importFile" class="mt-1.5 text-xs text-indigo-600">Uploading file...</div>
+                                @error('importFile') <div class="mt-1.5 text-xs text-rose-600">{{ $message }}</div> @enderror
+                            </div>
+
+                            <div class="flex justify-end gap-2">
+                                <button type="button" wire:click="closeImportModal" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition cursor-pointer">
+                                    Close
+                                </button>
+                                <button
+                                    type="submit"
+                                    wire:loading.attr="disabled"
+                                    wire:target="importAssets,importFile"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-md hover:bg-indigo-700 transition disabled:opacity-60 cursor-pointer"
+                                >
+                                    <i class="bi bi-upload" wire:loading.remove wire:target="importAssets"></i>
+                                    <span wire:loading.remove wire:target="importAssets">Run Import</span>
+                                    <span wire:loading wire:target="importAssets">Importing...</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        @if($importReport)
+                            <div class="border-t border-slate-200 pt-4 space-y-3">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Import Summary</div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                                    <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                                        <div class="text-lg font-semibold font-mono text-emerald-700">{{ $importReport['imported'] }}</div>
+                                        <div class="text-[11px] font-medium text-emerald-700">Imported</div>
+                                    </div>
+                                    <div class="p-2.5 rounded-lg {{ $importReport['skipped'] > 0 ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-200' }}">
+                                        <div class="text-lg font-semibold font-mono {{ $importReport['skipped'] > 0 ? 'text-amber-700' : 'text-slate-600' }}">{{ $importReport['skipped'] }}</div>
+                                        <div class="text-[11px] font-medium {{ $importReport['skipped'] > 0 ? 'text-amber-700' : 'text-slate-500' }}">Skipped</div>
+                                    </div>
+                                    <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200">
+                                        <div class="text-lg font-semibold font-mono text-indigo-700">{{ $importReport['created_categories'] }}</div>
+                                        <div class="text-[11px] font-medium text-indigo-700">New Categories</div>
+                                    </div>
+                                    <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200">
+                                        <div class="text-lg font-semibold font-mono text-indigo-700">{{ $importReport['created_locations'] }}</div>
+                                        <div class="text-[11px] font-medium text-indigo-700">New Locations</div>
+                                    </div>
+                                </div>
+
+                                @if(!empty($importReport['skipped_rows']))
+                                    <div class="border border-amber-200 rounded-lg overflow-hidden">
+                                        <div class="px-3 py-2 bg-amber-50 text-[11px] font-semibold text-amber-800 border-b border-amber-200">
+                                            Skipped Rows
+                                        </div>
+                                        <div class="max-h-40 overflow-y-auto">
+                                            <table class="w-full text-left text-xs">
+                                                <thead class="bg-slate-50 text-[10px] uppercase text-slate-500 border-b border-slate-100">
+                                                    <tr>
+                                                        <th class="px-3 py-1.5 w-16">Row</th>
+                                                        <th class="px-3 py-1.5">Tag</th>
+                                                        <th class="px-3 py-1.5">Reason</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="divide-y divide-slate-100">
+                                                    @foreach($importReport['skipped_rows'] as $skipped)
+                                                        <tr>
+                                                            <td class="px-3 py-1.5 font-mono text-slate-500">#{{ $skipped['row'] }}</td>
+                                                            <td class="px-3 py-1.5 font-mono text-slate-800">{{ $skipped['tag'] }}</td>
+                                                            <td class="px-3 py-1.5 text-slate-600">{{ $skipped['reason'] }}</td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if(!empty($importReport['warnings']))
+                                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 max-h-28 overflow-y-auto space-y-1">
+                                        <div class="text-[11px] font-semibold text-slate-600">Notes</div>
+                                        @foreach($importReport['warnings'] as $warning)
+                                            <div class="text-[11px] text-slate-500">{{ $warning }}</div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
