@@ -6,6 +6,10 @@ use App\Models\Asset;
 use App\Models\AssetCategory;
 use App\Models\AssetLocation;
 use App\Models\User;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
@@ -23,6 +27,10 @@ class AssetManager extends Component
     public $editingAssetId = null;
     public $showForm = false;
 
+    // Bulk Label Printing
+    public array $selectedAssetIds = [];
+    public bool $selectAll = false;
+
     // Advanced Filters
     public $filterIpAddress = '';
     public $filterUsername = '';
@@ -39,14 +47,29 @@ class AssetManager extends Component
 
     public function render()
     {
-        $assets = Asset::query()
+        $assets = $this->buildFilteredQuery()->paginate(10);
+
+        return view('livewire.assets.asset-manager', [
+            'assets' => $assets,
+            'categories' => AssetCategory::all(),
+            'locations' => AssetLocation::all(),
+            'employees' => \App\Infrastructure\Persistence\Eloquent\Models\Employee::all(),
+            'departments' => \App\Infrastructure\Persistence\Eloquent\Models\Department::all(),
+        ]);
+    }
+
+    protected function buildFilteredQuery(): Builder
+    {
+        $query = Asset::query()
             ->with(['category', 'location', 'employee', 'assignedTo', 'department'])
             ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('asset_tag', 'like', '%' . $this->search . '%')
-                    ->orWhere('serial_number', 'like', '%' . $this->search . '%')
-                    ->orWhere('ip_address', 'like', '%' . $this->search . '%')
-                    ->orWhere('username', 'like', '%' . $this->search . '%');
+                $query->where(function ($q) {
+                    $q->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('asset_tag', 'like', '%' . $this->search . '%')
+                        ->orWhere('serial_number', 'like', '%' . $this->search . '%')
+                        ->orWhere('ip_address', 'like', '%' . $this->search . '%')
+                        ->orWhere('username', 'like', '%' . $this->search . '%');
+                });
             })
             ->when($this->selectedCategory, function ($query) {
                 $query->where('category_id', $this->selectedCategory);
@@ -57,7 +80,7 @@ class AssetManager extends Component
             ->when($this->filterDepartmentId, function ($query) {
                 $query->where('department_id', $this->filterDepartmentId);
             });
-            
+
         $filters = [
             'ip_address' => $this->filterIpAddress,
             'username' => $this->filterUsername,
@@ -67,20 +90,95 @@ class AssetManager extends Component
         ];
 
         foreach ($filters as $field => $value) {
-            $assets->when($value, function ($query) use ($field, $value) {
+            $query->when($value, function ($query) use ($field, $value) {
                 $query->where($field, 'like', '%' . $value . '%');
             });
         }
 
-        $assets = $assets->paginate(10);
+        return $query;
+    }
 
-        return view('livewire.assets.asset-manager', [
-            'assets' => $assets,
-            'categories' => AssetCategory::all(),
-            'locations' => AssetLocation::all(),
-            'employees' => \App\Infrastructure\Persistence\Eloquent\Models\Employee::all(),
-            'departments' => \App\Infrastructure\Persistence\Eloquent\Models\Department::all(),
-        ]);
+    public function updatedSelectAll($value): void
+    {
+        if ($value) {
+            $this->selectedAssetIds = $this->buildFilteredQuery()
+                ->paginate(10)
+                ->pluck('id')
+                ->map(fn ($id) => (string) $id)
+                ->toArray();
+        } else {
+            $this->selectedAssetIds = [];
+        }
+    }
+
+    public function updatedSelectedAssetIds(): void
+    {
+        $pageIds = $this->buildFilteredQuery()
+            ->paginate(10)
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->toArray();
+
+        $this->selectAll = !empty($pageIds) && count(array_diff($pageIds, array_map('strval', $this->selectedAssetIds))) === 0;
+    }
+
+    public function printSelectedLabels(): void
+    {
+        if (empty($this->selectedAssetIds)) {
+            session()->flash('message', 'Select at least one asset to print labels.');
+            return;
+        }
+
+        $assets = Asset::whereIn('id', $this->selectedAssetIds)
+            ->orderBy('asset_tag')
+            ->get(['id', 'asset_tag', 'name']);
+
+        $this->dispatchLabelsForAssets($assets);
+    }
+
+    public function printFilteredLabels(): void
+    {
+        $assets = $this->buildFilteredQuery()
+            ->orderBy('asset_tag')
+            ->get(['id', 'asset_tag', 'name']);
+
+        $this->dispatchLabelsForAssets($assets);
+    }
+
+    protected function dispatchLabelsForAssets($assets): void
+    {
+        $writer = new PngWriter();
+        $labels = [];
+
+        foreach ($assets as $asset) {
+            if (empty($asset->asset_tag)) {
+                continue;
+            }
+
+            try {
+                $qrCodeObj = new QrCode(
+                    data: $asset->asset_tag,
+                    errorCorrectionLevel: ErrorCorrectionLevel::High,
+                    size: 150,
+                    margin: 5
+                );
+                $qrCodeResult = $writer->write($qrCodeObj);
+                $labels[] = [
+                    'qr' => base64_encode($qrCodeResult->getString()),
+                    'tag' => $asset->asset_tag,
+                    'name' => $asset->name,
+                ];
+            } catch (\Exception $e) {
+                // Skip invalid QR entries without breaking the rest of the batch
+            }
+        }
+
+        if (empty($labels)) {
+            session()->flash('message', 'No printable QR labels found.');
+            return;
+        }
+
+        $this->dispatch('print-asset-labels', labels: $labels);
     }
 
     public function resetFields()
@@ -160,6 +258,8 @@ class AssetManager extends Component
         $this->filterOs = '';
         $this->filterDepartmentId = '';
         $this->filterBrand = '';
+        $this->selectedAssetIds = [];
+        $this->selectAll = false;
     }
 
     public function export()

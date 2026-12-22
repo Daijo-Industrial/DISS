@@ -4,7 +4,21 @@
             <h1 class="text-3xl font-bold text-gray-800">Assets</h1>
             <p class="text-gray-600">Manage your company assets.</p>
         </div>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
+            @if(count($selectedAssetIds) > 0)
+                <button wire:click="printSelectedLabels" wire:loading.attr="disabled" class="px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-900 transition flex items-center text-sm font-semibold disabled:opacity-60">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+                    </svg>
+                    Print Selected ({{ count($selectedAssetIds) }})
+                </button>
+            @endif
+            <button wire:click="printFilteredLabels" wire:loading.attr="disabled" class="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition flex items-center text-sm font-semibold disabled:opacity-60">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+                </svg>
+                Print All Filtered
+            </button>
             <button wire:click="export" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition flex items-center text-sm font-semibold">
                 <span class="mr-1">📊</span> Export Excel
             </button>
@@ -103,6 +117,9 @@
                 <table class="w-full text-left">
                     <thead class="bg-gray-50 text-gray-600 uppercase text-sm">
                         <tr>
+                            <th class="px-4 py-3 w-10">
+                                <input type="checkbox" wire:model.live="selectAll" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" title="Select all on this page">
+                            </th>
                             <th class="px-4 py-3">Tag</th>
                             <th class="px-4 py-3">Name</th>
                             <th class="px-4 py-3">Brand</th>
@@ -116,6 +133,9 @@
                     <tbody class="divide-y divide-gray-100">
                         @foreach($assets as $asset)
                             <tr class="hover:bg-gray-50 transition">
+                                <td class="px-4 py-3">
+                                    <input type="checkbox" wire:model.live="selectedAssetIds" value="{{ $asset->id }}" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                </td>
                                 <td class="px-4 py-3 font-mono text-sm text-gray-600">{{ $asset->asset_tag }}</td>
                                 <td class="px-4 py-3">
                                     <div class="text-gray-800 font-medium">{{ $asset->name }}</div>
@@ -151,7 +171,7 @@
 
                         @if($assets->isEmpty())
                             <tr>
-                                <td colspan="8" class="px-4 py-8 text-center text-gray-400">No assets found.</td>
+                                <td colspan="9" class="px-4 py-8 text-center text-gray-400">No assets found.</td>
                             </tr>
                         @endif
                     </tbody>
@@ -316,4 +336,6 @@
         </div>
         @endif
     </div>
+
+    @include('livewire.assets.partials.qr-label-printer')
 </div>
