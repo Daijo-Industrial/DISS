@@ -121,52 +121,13 @@ class NavigationService
             // Section: Operations & Assets
             ['type' => 'divider', 'label' => 'Operations'],
             [
-                'type' => 'group',
-                'label' => 'Inventory & Assets',
+                'type' => 'single',
+                'label' => 'IT Asset Console',
+                'route' => 'assets.dashboard',
                 'icon' => 'database',
+                'active' => request()->routeIs('assets.*') || request()->routeIs('consumables.*') || request()->routeIs('locations.*'),
                 'permission' => 'inventory.view',
                 'priority' => 80,
-                'children' => [
-                    [
-                        'label' => 'Dashboard',
-                        'route' => 'assets.dashboard',
-                        'icon' => 'chart-bar',
-                        'active' => request()->routeIs('assets.dashboard'),
-                        'permission' => 'inventory.view',
-                    ],
-                    [
-                        'label' => 'Assets',
-                        'route' => 'assets.manage',
-                        'icon' => 'cube',
-                        'active' => request()->routeIs('assets.manage') || request()->routeIs('assets.show'),
-                        'permission' => 'inventory.view',
-                    ],
-                    [
-                        'label' => 'Maintenance Reports',
-                        'route' => 'assets.maintenance-reports',
-                        'icon' => 'wrench',
-                        'active' => request()->routeIs('assets.maintenance-reports'),
-                        'permission' => 'inventory.view',
-                    ],
-                    [
-                        'label' => 'Consumables',
-                        'route' => 'consumables.manage',
-                        'icon' => 'archive-box',
-                        'active' => request()->routeIs('consumables.manage'),
-                        'permission' => 'inventory.view',
-                    ],
-                    [
-                        'label' => 'Settings',
-                        'route' => 'assets.settings',
-                        'icon' => 'cog',
-                        'active' => request()->routeIs('assets.settings')
-                            || request()->routeIs('assets.categories')
-                            || request()->routeIs('assets.component-types')
-                            || request()->routeIs('locations.manage')
-                            || request()->routeIs('consumables.categories'),
-                        'permission' => 'inventory.manage',
-                    ],
-                ],
             ],
             [
                 'type' => 'group',

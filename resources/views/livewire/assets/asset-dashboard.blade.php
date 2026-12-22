@@ -1,206 +1,348 @@
-<div class="p-6 bg-gray-50 min-h-screen">
-    <div class="mb-6 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">Asset Dashboard</h1>
-            <p class="text-gray-600">Overview and action queue for Period {{ $currentPeriod }} ({{ $currentYear }}).</p>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
+            <p class="text-sm text-slate-500 mt-0.5">
+                IT asset health &amp; maintenance queue for <span class="font-medium text-slate-700">Period {{ $currentPeriod }} · {{ $currentYear }}</span>
+            </p>
         </div>
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('assets.manage') }}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold">
-                + Add / Manage Assets
+        <div class="flex flex-wrap items-center gap-2">
+            <button
+                type="button"
+                onclick="window.openItamQrScanner && window.openItamQrScanner()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition cursor-pointer"
+            >
+                <i class="bi bi-qr-code-scan"></i>
+                Scan QR
+            </button>
+            <a
+                href="{{ route('assets.maintenance-reports', ['create' => 1]) }}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 transition"
+            >
+                <i class="bi bi-clipboard2-plus"></i>
+                New Report
             </a>
-            <a href="{{ route('assets.maintenance-reports', ['create' => 1]) }}" class="px-4 py-2 bg-white text-indigo-700 border border-indigo-200 rounded-lg hover:bg-indigo-50 transition text-sm font-semibold">
-                + New Maintenance Report
-            </a>
-            <a href="{{ route('assets.settings') }}" class="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition text-sm font-semibold">
-                Settings
+            <a
+                href="{{ route('assets.manage') }}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 rounded-md hover:bg-indigo-700 transition"
+            >
+                <i class="bi bi-plus-lg"></i>
+                Manage Assets
             </a>
         </div>
     </div>
 
-    <!-- Main Metrics Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <a href="{{ route('assets.manage') }}" class="bg-white rounded-2xl shadow-sm p-6 border-l-4 border-indigo-500 transform transition hover:scale-[1.02] hover:shadow-md block">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm uppercase font-semibold text-gray-500">Total Assets</p>
-                    <p class="text-4xl font-bold mt-2 text-gray-800">{{ $totalAssets }}</p>
-                </div>
-                <div class="p-3 bg-indigo-50 rounded-full text-indigo-600">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                </div>
+    <!-- Compact KPI Strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="{{ route('assets.manage') }}" class="bg-white rounded-lg border border-slate-200 p-4 hover:border-slate-300 transition block group">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Total Assets</span>
+                <i class="bi bi-laptop text-slate-400 group-hover:text-indigo-600 transition"></i>
+            </div>
+            <div class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{{ number_format($totalAssets) }}</div>
+            <div class="mt-1 text-xs text-slate-500">{{ number_format($inStockAssets) }} ready in stock</div>
+        </a>
+
+        <a href="{{ route('assets.manage', ['selectedStatus' => 'assigned']) }}" class="bg-white rounded-lg border border-slate-200 p-4 hover:border-slate-300 transition block group">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Assigned</span>
+                <i class="bi bi-person-check text-slate-400 group-hover:text-blue-600 transition"></i>
+            </div>
+            <div class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{{ number_format($assignedAssets) }}</div>
+            <div class="mt-1 text-xs text-slate-500">
+                {{ $totalAssets > 0 ? round(($assignedAssets / $totalAssets) * 100) : 0 }}% utilization
             </div>
         </a>
 
-        <a href="{{ route('assets.manage', ['selectedStatus' => 'assigned']) }}" class="bg-white rounded-2xl shadow-sm p-6 border-l-4 border-blue-500 transform transition hover:scale-[1.02] hover:shadow-md block">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm uppercase font-semibold text-gray-500">Assigned Assets</p>
-                    <p class="text-4xl font-bold mt-2 text-gray-800">{{ $assignedAssets }}</p>
-                </div>
-                <div class="p-3 bg-blue-50 rounded-full text-blue-600">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                </div>
+        <a href="{{ route('assets.maintenance-reports', ['selectedPeriod' => $currentPeriod, 'selectedYear' => $currentYear]) }}" class="bg-white rounded-lg border border-slate-200 p-4 hover:border-slate-300 transition block group">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Due Maintenance (P{{ $currentPeriod }})</span>
+                <i class="bi bi-clipboard2-check text-slate-400 group-hover:text-amber-600 transition"></i>
             </div>
+            <div class="mt-2 text-2xl font-semibold tracking-tight {{ $dueForMaintenanceCount > 0 ? 'text-amber-600' : 'text-slate-900' }} tabular-nums">{{ number_format($dueForMaintenanceCount) }}</div>
+            <div class="mt-1 text-xs text-slate-500">Active assets unchecked</div>
         </a>
 
-        <a href="{{ route('consumables.manage') }}" class="bg-white rounded-2xl shadow-sm p-6 border-l-4 border-teal-500 transform transition hover:scale-[1.02] hover:shadow-md block">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm uppercase font-semibold text-gray-500">Consumables in Stock</p>
-                    <p class="text-4xl font-bold mt-2 text-gray-800">{{ $totalConsumablesInStock }}</p>
-                </div>
-                <div class="p-3 bg-teal-50 rounded-full text-teal-600">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V7a2 2 0 00-2-2H6a2 2 0 00-2 2v6M8 21h8a2 2 0 002-2v-5H6v5a2 2 0 002 2z"></path></svg>
-                </div>
+        <a href="{{ route('consumables.manage') }}" class="bg-white rounded-lg border border-slate-200 p-4 hover:border-slate-300 transition block group">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Consumables Stock</span>
+                <i class="bi bi-box-seam text-slate-400 group-hover:text-rose-600 transition"></i>
             </div>
-        </a>
-
-        <a href="{{ route('consumables.manage') }}" class="bg-white rounded-2xl shadow-sm p-6 border-l-4 border-red-500 transform transition hover:scale-[1.02] hover:shadow-md block">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm uppercase font-semibold text-gray-500">Low Stock Items</p>
-                    <p class="text-4xl font-bold mt-2 text-gray-800">{{ $lowStockConsumables }}</p>
-                </div>
-                <div class="p-3 bg-red-50 rounded-full text-red-600">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                </div>
+            <div class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{{ number_format($totalConsumablesInStock) }}</div>
+            <div class="mt-1 text-xs {{ $lowStockConsumables > 0 ? 'text-rose-600 font-medium' : 'text-slate-500' }}">
+                {{ number_format($lowStockConsumables) }} low stock items
             </div>
         </a>
     </div>
 
-    <!-- Action Queue Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <a href="{{ route('assets.maintenance-reports', ['selectedPeriod' => $currentPeriod, 'selectedYear' => $currentYear]) }}" class="bg-white rounded-2xl shadow-sm p-6 border-l-4 border-purple-500 transform transition hover:scale-[1.02] hover:shadow-md block">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs uppercase font-semibold text-gray-500">Due for Maintenance (P{{ $currentPeriod }})</p>
-                    <p class="text-3xl font-bold mt-2 text-gray-800">{{ $dueForMaintenanceCount }}</p>
-                </div>
-                <div class="p-3 bg-purple-50 rounded-full text-purple-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                </div>
-            </div>
-        </a>
-
-        <a href="{{ route('assets.manage', ['selectedStatus' => 'maintenance']) }}" class="bg-white rounded-2xl shadow-sm p-6 border-l-4 border-orange-500 transform transition hover:scale-[1.02] hover:shadow-md block">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs uppercase font-semibold text-gray-500">Pending Service Actions</p>
-                    <p class="text-3xl font-bold mt-2 text-gray-800">{{ $pendingServicesCount }}</p>
-                </div>
-                <div class="p-3 bg-orange-50 rounded-full text-orange-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-            </div>
-        </a>
-
-        <div class="bg-white rounded-2xl shadow-sm p-6 border-l-4 border-amber-500">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs uppercase font-semibold text-gray-500">Warranty Expiring (30d)</p>
-                    <p class="text-3xl font-bold mt-2 text-gray-800">{{ $warrantyExpiring30 }}</p>
-                </div>
-                <div class="p-3 bg-amber-50 rounded-full text-amber-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-2xl shadow-sm p-6 border-l-4 border-yellow-500">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs uppercase font-semibold text-gray-500">Warranty Expiring (60d)</p>
-                    <p class="text-3xl font-bold mt-2 text-gray-800">{{ $warrantyExpiring60 }}</p>
-                </div>
-                <div class="p-3 bg-yellow-50 rounded-full text-yellow-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Recently Added Assets -->
-        <div class="col-span-1 lg:col-span-2 bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <!-- Assets by Status Donut -->
+        <div class="lg:col-span-2 bg-white rounded-lg border border-slate-200 p-5 flex flex-col">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-800">Recently Added Assets</h3>
-                <a href="{{ route('assets.manage') }}" class="text-sm text-indigo-600 hover:text-indigo-900 font-medium">View All</a>
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Assets by Status</h2>
+                    <p class="text-xs text-slate-500">Lifecycle distribution</p>
+                </div>
+            </div>
+            <div class="relative flex-1 min-h-[220px] flex items-center justify-center" wire:ignore>
+                <canvas id="itam-status-chart"></canvas>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 text-slate-600"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>In Stock</span>
+                    <span class="font-mono font-medium text-slate-900">{{ $statusCounts['in_stock'] ?? 0 }}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 text-slate-600"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Assigned</span>
+                    <span class="font-mono font-medium text-slate-900">{{ $statusCounts['assigned'] ?? 0 }}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 text-slate-600"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Maintenance</span>
+                    <span class="font-mono font-medium text-slate-900">{{ $statusCounts['maintenance'] ?? 0 }}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 text-slate-600"><span class="w-2 h-2 rounded-full bg-slate-400"></span>Retired</span>
+                    <span class="font-mono font-medium text-slate-900">{{ $statusCounts['retired'] ?? 0 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assets by Category Bar -->
+        <div class="lg:col-span-3 bg-white rounded-lg border border-slate-200 p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Top Categories</h2>
+                    <p class="text-xs text-slate-500">Asset count across top 6 categories</p>
+                </div>
+                <a href="{{ route('assets.settings', ['tab' => 'categories']) }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Manage</a>
+            </div>
+            <div class="relative flex-1 min-h-[240px]" wire:ignore>
+                <canvas id="itam-category-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Row: Attention Required + Recent Assets -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Attention Required Queue -->
+        <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200">
+                <h2 class="text-sm font-semibold text-slate-900">Attention Required</h2>
+                <p class="text-xs text-slate-500">Items needing IT admin action</p>
+            </div>
+            <div class="divide-y divide-slate-100">
+                <a href="{{ route('assets.maintenance-reports', ['selectedPeriod' => $currentPeriod, 'selectedYear' => $currentYear]) }}" class="px-5 py-3 flex items-center justify-between hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <i class="bi bi-clipboard2-check text-sm"></i>
+                        </span>
+                        <div>
+                            <div class="text-sm font-medium text-slate-900">Maintenance Due</div>
+                            <div class="text-xs text-slate-500">Unchecked in Period {{ $currentPeriod }}</div>
+                        </div>
+                    </div>
+                    <span class="font-mono text-sm font-semibold px-2 py-0.5 rounded-md {{ $dueForMaintenanceCount > 0 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500' }}">
+                        {{ $dueForMaintenanceCount }}
+                    </span>
+                </a>
+
+                <a href="{{ route('assets.manage', ['selectedStatus' => 'maintenance']) }}" class="px-5 py-3 flex items-center justify-between hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i class="bi bi-wrench-adjustable text-sm"></i>
+                        </span>
+                        <div>
+                            <div class="text-sm font-medium text-slate-900">Pending Services</div>
+                            <div class="text-xs text-slate-500">Service records awaiting apply</div>
+                        </div>
+                    </div>
+                    <span class="font-mono text-sm font-semibold px-2 py-0.5 rounded-md {{ $pendingServicesCount > 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-500' }}">
+                        {{ $pendingServicesCount }}
+                    </span>
+                </a>
+
+                <div class="px-5 py-3 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-md bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+                            <i class="bi bi-shield-exclamation text-sm"></i>
+                        </span>
+                        <div>
+                            <div class="text-sm font-medium text-slate-900">Warranty Expiring</div>
+                            <div class="text-xs text-slate-500">≤30d: {{ $warrantyExpiring30 }} · ≤60d: {{ $warrantyExpiring60 }}</div>
+                        </div>
+                    </div>
+                    <span class="font-mono text-sm font-semibold px-2 py-0.5 rounded-md {{ $warrantyExpiring30 > 0 ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-slate-500' }}">
+                        {{ $warrantyExpiring30 }}
+                    </span>
+                </div>
+
+                <a href="{{ route('consumables.manage') }}" class="px-5 py-3 flex items-center justify-between hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                            <i class="bi bi-exclamation-triangle text-sm"></i>
+                        </span>
+                        <div>
+                            <div class="text-sm font-medium text-slate-900">Low Stock Consumables</div>
+                            <div class="text-xs text-slate-500">At or below minimum stock</div>
+                        </div>
+                    </div>
+                    <span class="font-mono text-sm font-semibold px-2 py-0.5 rounded-md {{ $lowStockConsumables > 0 ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-500' }}">
+                        {{ $lowStockConsumables }}
+                    </span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recently Added Assets Table -->
+        <div class="lg:col-span-2 bg-white rounded-lg border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Recently Added Assets</h2>
+                    <p class="text-xs text-slate-500">Latest records registered in inventory</p>
+                </div>
+                <a href="{{ route('assets.manage') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">View all &rarr;</a>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    <thead class="text-gray-500 uppercase text-xs border-b border-gray-100">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="px-4 py-3">Tag</th>
-                            <th class="px-4 py-3">Name</th>
-                            <th class="px-4 py-3">Category</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Warranty</th>
+                            <th class="px-5 py-2.5">Asset</th>
+                            <th class="px-4 py-2.5">Category</th>
+                            <th class="px-4 py-2.5">Location</th>
+                            <th class="px-4 py-2.5">Status</th>
+                            <th class="px-5 py-2.5 text-right">Warranty</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach($recentAssets as $asset)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-4 py-3 font-mono">
-                                    <a href="{{ route('assets.show', $asset->id) }}" class="text-indigo-600 hover:text-indigo-900 hover:underline font-semibold">
-                                        {{ $asset->asset_tag ?? '-' }}
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($recentAssets as $asset)
+                            @php
+                                $pillMap = [
+                                    'in_stock' => ['label' => 'In Stock', 'dot' => 'bg-emerald-500', 'cls' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'],
+                                    'assigned' => ['label' => 'Assigned', 'dot' => 'bg-blue-500', 'cls' => 'bg-blue-50 text-blue-700 ring-blue-600/20'],
+                                    'maintenance' => ['label' => 'Maintenance', 'dot' => 'bg-amber-500', 'cls' => 'bg-amber-50 text-amber-700 ring-amber-600/20'],
+                                    'retired' => ['label' => 'Retired', 'dot' => 'bg-slate-400', 'cls' => 'bg-slate-100 text-slate-600 ring-slate-500/20'],
+                                ];
+                                $p = $pillMap[$asset->status] ?? ['label' => ucfirst($asset->status), 'dot' => 'bg-slate-400', 'cls' => 'bg-slate-100 text-slate-600 ring-slate-500/20'];
+                            @endphp
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="px-5 py-2.5">
+                                    <a href="{{ route('assets.show', $asset->id) }}" class="group block">
+                                        <span class="font-mono text-xs font-semibold text-indigo-600 group-hover:underline">{{ $asset->asset_tag }}</span>
+                                        <span class="block text-sm font-medium text-slate-900">{{ $asset->name }}</span>
                                     </a>
                                 </td>
-                                <td class="px-4 py-3 font-medium">
-                                    <a href="{{ route('assets.show', $asset->id) }}" class="text-gray-800 hover:text-indigo-600">
-                                        {{ $asset->name }}
-                                    </a>
-                                </td>
-                                <td class="px-4 py-3 text-gray-600">{{ $asset->category->name ?? '-' }}</td>
-                                <td class="px-4 py-3">
-                                    @php
-                                        $statusMap = [
-                                            'in_stock'    => ['label' => 'In Stock',    'class' => 'bg-green-100 text-green-700'],
-                                            'assigned'    => ['label' => 'Assigned',    'class' => 'bg-blue-100 text-blue-700'],
-                                            'maintenance' => ['label' => 'Maintenance', 'class' => 'bg-yellow-100 text-yellow-700'],
-                                            'retired'     => ['label' => 'Retired',     'class' => 'bg-gray-100 text-gray-600'],
-                                        ];
-                                        $s = $statusMap[$asset->status] ?? ['label' => $asset->status, 'class' => 'bg-gray-100 text-gray-600'];
-                                    @endphp
-                                    <span class="px-2 py-1 text-xs font-semibold rounded-full {{ $s['class'] }}">
-                                        {{ $s['label'] }}
+                                <td class="px-4 py-2.5 text-xs text-slate-600">{{ $asset->category->name ?? '-' }}</td>
+                                <td class="px-4 py-2.5 text-xs text-slate-600">{{ $asset->location->name ?? '-' }}</td>
+                                <td class="px-4 py-2.5">
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-medium rounded-full ring-1 ring-inset {{ $p['cls'] }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $p['dot'] }}"></span>
+                                        {{ $p['label'] }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-gray-600">{{ optional($asset->warranty_expiry)->format('Y-m-d') ?? '-' }}</td>
+                                <td class="px-5 py-2.5 text-right font-mono text-xs text-slate-500">
+                                    {{ optional($asset->warranty_expiry)->format('Y-m-d') ?? '-' }}
+                                </td>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Recently Issued Consumables -->
-        <div class="bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-800">Recently Issued</h3>
-                <a href="{{ route('consumables.manage') }}" class="text-sm text-indigo-600 hover:text-indigo-900 font-medium">View All</a>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="text-gray-500 uppercase text-xs border-b border-gray-100">
-                        <tr>
-                            <th class="px-4 py-3">Date</th>
-                            <th class="px-4 py-3">Consumable</th>
-                            <th class="px-4 py-3">Qty</th>
-                            <th class="px-4 py-3">To</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach($recentConsumableIssues as $tx)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-4 py-3 text-gray-600">{{ $tx->created_at->format('Y-m-d') }}</td>
-                                <td class="px-4 py-3 font-medium text-gray-800">{{ $tx->consumable->name ?? '-' }}</td>
-                                <td class="px-4 py-3 font-bold text-indigo-600">{{ $tx->quantity }}</td>
-                                <td class="px-4 py-3 text-gray-600">{{ $tx->targetUser->name ?? '-' }}</td>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-5 py-8 text-center text-sm text-slate-400">No assets registered yet.</td>
                             </tr>
-                        @endforeach
+                        @endforelse
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    (function () {
+        function renderItamDashboardCharts() {
+            if (typeof window.Chart === 'undefined') return;
+            window.__itamCharts = window.__itamCharts || {};
+
+            const statusCanvas = document.getElementById('itam-status-chart');
+            if (statusCanvas) {
+                if (window.__itamCharts.status) window.__itamCharts.status.destroy();
+                @php
+                    $statusChartData = [
+                        (int) ($statusCounts['in_stock'] ?? 0),
+                        (int) ($statusCounts['assigned'] ?? 0),
+                        (int) ($statusCounts['maintenance'] ?? 0),
+                        (int) ($statusCounts['retired'] ?? 0),
+                    ];
+                @endphp
+                const statusData = @json($statusChartData);
+                window.__itamCharts.status = new window.Chart(statusCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['In Stock', 'Assigned', 'Maintenance', 'Retired'],
+                        datasets: [{
+                            data: statusData,
+                            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#94a3b8'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            hoverOffset: 4,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '68%',
+                        plugins: {
+                            legend: { display: false },
+                        },
+                    },
+                });
+            }
+
+            const catCanvas = document.getElementById('itam-category-chart');
+            if (catCanvas) {
+                if (window.__itamCharts.category) window.__itamCharts.category.destroy();
+                window.__itamCharts.category = new window.Chart(catCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: @json($categoryChart['labels']),
+                        datasets: [{
+                            label: 'Assets',
+                            data: @json($categoryChart['data']),
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 5,
+                            barThickness: 20,
+                        }],
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+                                grid: { color: '#f1f5f9' },
+                            },
+                            y: {
+                                ticks: { color: '#334155', font: { size: 12, weight: '500' } },
+                                grid: { display: false },
+                            },
+                        },
+                    },
+                });
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', renderItamDashboardCharts);
+        } else {
+            renderItamDashboardCharts();
+        }
+        document.addEventListener('livewire:navigated', renderItamDashboardCharts);
+    })();
+</script>
+@endpush

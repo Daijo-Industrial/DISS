@@ -80,7 +80,7 @@ class AssetMaintenanceReportManager extends Component
             'assets' => Asset::all(),
             'users' => User::all(),
             'checklistGroups' => MaintenanceChecklistGroup::with('items')->get(),
-        ]);
+        ])->layout('layouts.itam');
     }
 
     public function resetFields()

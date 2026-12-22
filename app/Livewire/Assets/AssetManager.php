@@ -49,13 +49,39 @@ class AssetManager extends Component
     {
         $assets = $this->buildFilteredQuery()->paginate(10);
 
+        $rawStatus = Asset::select('status', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
+
+        $statusCounts = [
+            'all' => array_sum($rawStatus),
+            'in_stock' => (int) ($rawStatus['in_stock'] ?? 0),
+            'assigned' => (int) ($rawStatus['assigned'] ?? 0),
+            'maintenance' => (int) ($rawStatus['maintenance'] ?? 0),
+            'retired' => (int) ($rawStatus['retired'] ?? 0),
+        ];
+
         return view('livewire.assets.asset-manager', [
             'assets' => $assets,
+            'statusCounts' => $statusCounts,
             'categories' => AssetCategory::all(),
             'locations' => AssetLocation::all(),
             'employees' => \App\Infrastructure\Persistence\Eloquent\Models\Employee::all(),
             'departments' => \App\Infrastructure\Persistence\Eloquent\Models\Department::all(),
-        ]);
+        ])->layout('layouts.itam');
+    }
+
+    public function setStatusFilter(string $status): void
+    {
+        $this->selectedStatus = $status === 'all' ? '' : $status;
+        $this->resetPage();
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selectedAssetIds = [];
+        $this->selectAll = false;
     }
 
     protected function buildFilteredQuery(): Builder

@@ -38,6 +38,7 @@ class AssetSettings extends Component
 
     public function render()
     {
-        return view('livewire.assets.asset-settings');
+        return view('livewire.assets.asset-settings')
+            ->layout('layouts.itam');
     }
 }

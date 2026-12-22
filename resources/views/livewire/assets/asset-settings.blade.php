@@ -1,41 +1,33 @@
-<div class="p-6 bg-gray-50 min-h-screen">
-    <!-- Breadcrumb -->
-    <nav class="text-sm text-gray-500 mb-3 flex items-center gap-2">
-        <a href="{{ route('assets.dashboard') }}" class="hover:text-indigo-600 transition">Dashboard</a>
-        <span>/</span>
-        <span class="text-gray-800 font-medium">Settings</span>
-    </nav>
-
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-800">Asset Settings</h1>
-        <p class="text-gray-600">Manage lookup data for categories, component types, locations, and consumables.</p>
+<div class="space-y-5">
+    <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Settings</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Lookup tables for categories, component types, locations, and consumables.</p>
     </div>
 
-    <!-- Tabs -->
-    <div class="mb-6 border-b border-gray-200">
-        <nav class="-mb-px flex flex-wrap gap-2" aria-label="Settings tabs">
+    <div class="border-b border-slate-200">
+        <nav class="-mb-px flex flex-wrap gap-1" aria-label="Settings tabs">
             @php
                 $tabs = [
-                    'categories' => 'Asset Categories',
-                    'component-types' => 'Component Types',
-                    'locations' => 'Locations',
-                    'consumable-categories' => 'Consumable Categories',
+                    'categories' => ['label' => 'Asset Categories', 'icon' => 'bi-tag'],
+                    'component-types' => ['label' => 'Component Types', 'icon' => 'bi-cpu'],
+                    'locations' => ['label' => 'Locations', 'icon' => 'bi-geo-alt'],
+                    'consumable-categories' => ['label' => 'Consumable Categories', 'icon' => 'bi-box-seam'],
                 ];
             @endphp
-            @foreach($tabs as $key => $label)
+            @foreach($tabs as $key => $tab)
                 <button
                     type="button"
                     wire:click="setTab('{{ $key }}')"
-                    class="px-4 py-2.5 text-sm font-semibold border-b-2 transition cursor-pointer {{ $activeTab === $key ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium border-b-2 transition cursor-pointer {{ $activeTab === $key ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300' }}"
                 >
-                    {{ $label }}
+                    <i class="bi {{ $tab['icon'] }} text-xs"></i>
+                    <span>{{ $tab['label'] }}</span>
                 </button>
             @endforeach
         </nav>
     </div>
 
-    <!-- Active Tab Content (mount only active child to prevent query/pagination collisions) -->
-    <div>
+    <div class="bg-white rounded-lg border border-slate-200 p-4 lg:p-5">
         @if($activeTab === 'categories')
             @livewire(\App\Livewire\Assets\AssetCategoryManager::class, key('settings-categories'))
         @elseif($activeTab === 'component-types')

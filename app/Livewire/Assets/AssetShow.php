@@ -83,7 +83,7 @@ class AssetShow extends Component
         return view('livewire.assets.asset-show', [
             'hardwareTypes' => $componentTypes->where('category', 'hardware'),
             'softwareTypes' => $componentTypes->where('category', 'software'),
-        ]);
+        ])->layout('layouts.itam');
     }
 
     // Component CRUD

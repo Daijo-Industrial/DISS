@@ -1,18 +1,20 @@
-<div class="p-6 bg-gray-50 min-h-screen">
+<div class="space-y-5">
     <!-- Header -->
-    <div class="mb-6 flex justify-between items-center">
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-            <h1 class="text-3xl font-bold text-gray-800">Maintenance Reports</h1>
-            <p class="text-gray-600">Track and manage periodic (caturwulan) inspections of company assets.</p>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Maintenance Reports</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Periodic (caturwulan) inspection records across all IT assets.</p>
         </div>
         <div>
             @if($showForm || $showDetail)
-                <button wire:click="resetFields" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition text-sm font-semibold">
-                    ← Back to List
+                <button wire:click="resetFields" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-slate-700 rounded-md hover:bg-slate-50 transition text-xs font-semibold cursor-pointer">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to List
                 </button>
             @else
-                <button wire:click="showAddForm()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-semibold">
-                    + Create Report
+                <button wire:click="showAddForm()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition text-xs font-semibold cursor-pointer">
+                    <i class="bi bi-plus-lg"></i>
+                    Create Report
                 </button>
             @endif
         </div>
@@ -20,12 +22,12 @@
 
     <!-- Feedback messages -->
     @if (session()->has('message'))
-        <div class="mb-4 p-4 bg-green-100 text-green-700 rounded-lg shadow-sm">
+        <div class="px-4 py-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md text-sm">
             {{ session('message') }}
         </div>
     @endif
     @if (session()->has('error'))
-        <div class="mb-4 p-4 bg-red-100 text-red-700 rounded-lg shadow-sm">
+        <div class="px-4 py-2.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-md text-sm">
             {{ session('error') }}
         </div>
     @endif
