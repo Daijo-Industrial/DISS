@@ -37,6 +37,7 @@ class AssetManager extends Component
     public ?array $importReport = null;
 
     // Advanced Filters
+    public bool $showAdvancedFilters = false;
     public $filterIpAddress = '';
     public $filterUsername = '';
     public $filterPurpose = '';
@@ -44,11 +45,37 @@ class AssetManager extends Component
     public $filterDepartmentId = '';
     public $filterBrand = '';
 
-    protected $updatesQueryString = [
-        'search', 'selectedCategory', 'selectedStatus',
-        'filterIpAddress', 'filterUsername', 'filterPurpose',
-        'filterOs', 'filterDepartmentId', 'filterBrand'
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'selectedCategory' => ['except' => ''],
+        'selectedStatus' => ['except' => ''],
+        'filterIpAddress' => ['except' => ''],
+        'filterUsername' => ['except' => ''],
+        'filterPurpose' => ['except' => ''],
+        'filterOs' => ['except' => ''],
+        'filterDepartmentId' => ['except' => ''],
+        'filterBrand' => ['except' => ''],
     ];
+
+    public function updating($property): void
+    {
+        $filterProperties = [
+            'search',
+            'selectedCategory',
+            'selectedStatus',
+            'filterIpAddress',
+            'filterUsername',
+            'filterPurpose',
+            'filterOs',
+            'filterDepartmentId',
+            'filterBrand',
+        ];
+
+        if (in_array($property, $filterProperties, true)) {
+            $this->resetPage();
+            $this->clearSelection();
+        }
+    }
 
     public function render()
     {
@@ -91,37 +118,39 @@ class AssetManager extends Component
 
     protected function buildFilteredQuery(): Builder
     {
+        $search = trim((string) $this->search);
+
         $query = Asset::query()
             ->with(['category', 'location', 'employee', 'assignedTo', 'department'])
-            ->when($this->search, function ($query) {
-                $query->where(function ($q) {
-                    $q->where('name', 'like', '%' . $this->search . '%')
-                        ->orWhere('asset_tag', 'like', '%' . $this->search . '%')
-                        ->orWhere('serial_number', 'like', '%' . $this->search . '%')
-                        ->orWhere('ip_address', 'like', '%' . $this->search . '%')
-                        ->orWhere('username', 'like', '%' . $this->search . '%');
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', '%' . $search . '%')
+                        ->orWhere('asset_tag', 'like', '%' . $search . '%')
+                        ->orWhere('serial_number', 'like', '%' . $search . '%')
+                        ->orWhere('ip_address', 'like', '%' . $search . '%')
+                        ->orWhere('username', 'like', '%' . $search . '%');
                 });
             })
-            ->when($this->selectedCategory, function ($query) {
+            ->when($this->selectedCategory !== '' && $this->selectedCategory !== null, function ($query) {
                 $query->where('category_id', $this->selectedCategory);
             })
-            ->when($this->selectedStatus, function ($query) {
+            ->when($this->selectedStatus !== '' && $this->selectedStatus !== null, function ($query) {
                 $query->where('status', $this->selectedStatus);
             })
-            ->when($this->filterDepartmentId, function ($query) {
+            ->when($this->filterDepartmentId !== '' && $this->filterDepartmentId !== null, function ($query) {
                 $query->where('department_id', $this->filterDepartmentId);
             });
 
         $filters = [
-            'ip_address' => $this->filterIpAddress,
-            'username' => $this->filterUsername,
-            'purpose' => $this->filterPurpose,
-            'os' => $this->filterOs,
-            'brand' => $this->filterBrand,
+            'ip_address' => trim((string) $this->filterIpAddress),
+            'username' => trim((string) $this->filterUsername),
+            'purpose' => trim((string) $this->filterPurpose),
+            'os' => trim((string) $this->filterOs),
+            'brand' => trim((string) $this->filterBrand),
         ];
 
         foreach ($filters as $field => $value) {
-            $query->when($value, function ($query) use ($field, $value) {
+            $query->when($value !== '', function ($query) use ($field, $value) {
                 $query->where($field, 'like', '%' . $value . '%');
             });
         }
@@ -291,6 +320,7 @@ class AssetManager extends Component
         $this->filterBrand = '';
         $this->selectedAssetIds = [];
         $this->selectAll = false;
+        $this->resetPage();
     }
 
     public function export()
