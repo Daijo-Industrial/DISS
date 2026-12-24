@@ -106,6 +106,7 @@ class OvertimeFormService
 
         $existing = OvertimeFormDetail::query()
             ->join('header_form_overtime', 'detail_form_overtime.header_id', '=', 'header_form_overtime.id')
+            ->activeForConflictCheck()
             ->whereIn('detail_form_overtime.NIK', $pairs->pluck(0))
             ->whereIn('detail_form_overtime.overtime_date', $pairs->pluck(1))
             ->where('detail_form_overtime.header_id', '!=', $headerId) // Edit Mode Safety
@@ -123,6 +124,7 @@ class OvertimeFormService
 
             // Check for time overlaps
             $overlaps = OvertimeFormDetail::query()
+                ->activeForConflictCheck()
                 ->where('NIK', $i['nik'])
                 ->where('header_id', '!=', $headerId)
                 ->whereRaw('? < CONCAT(end_date, " ", end_time)', [$i['_start']->format('Y-m-d H:i:s')])

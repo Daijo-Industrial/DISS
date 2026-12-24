@@ -661,6 +661,7 @@ class Form extends Component
             // 2c.i Check for exact overtime_date match with same is_after_hour (existing logic)
             $existsExact = OvertimeFormDetail::query()
                 ->join('header_form_overtime', 'detail_form_overtime.header_id', '=', 'header_form_overtime.id')
+                ->activeForConflictCheck()
                 ->where('detail_form_overtime.NIK', $item['nik'])
                 ->where('detail_form_overtime.overtime_date', $item['overtime_date'])
                 ->where('header_form_overtime.is_after_hour', $this->is_after_hour)
@@ -680,6 +681,7 @@ class Form extends Component
                 $newEnd = \Carbon\Carbon::parse($item['end_date'] . ' ' . $item['end_time']);
 
                 $overlaps = OvertimeFormDetail::query()
+                    ->activeForConflictCheck()
                     ->where('NIK', $item['nik'])
                     ->whereNull('payroll_voucher_id') // Not yet pushed
                     ->when($this->formId, fn ($q) => $q->where('header_id', '!=', $this->formId)) // Edit Mode Safety

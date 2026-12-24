@@ -613,6 +613,7 @@ class BulkImport extends Component
 
         $existing = OvertimeFormDetail::query()
             ->join('header_form_overtime', 'detail_form_overtime.header_id', '=', 'header_form_overtime.id')
+            ->activeForConflictCheck()
             ->whereIn('detail_form_overtime.NIK', $niks)
             ->whereIn('detail_form_overtime.overtime_date', $dates)
             ->whereNull('detail_form_overtime.payroll_voucher_id') // Only check local drafts/pending
@@ -633,6 +634,7 @@ class BulkImport extends Component
                 $newEnd = \Carbon\Carbon::parse($row['end_date'] . ' ' . $row['end_time']);
 
                 $overlaps = OvertimeFormDetail::query()
+                    ->activeForConflictCheck()
                     ->where('NIK', $row['nik'])
                     ->whereNull('payroll_voucher_id')
                     ->whereRaw('? < CONCAT(end_date, " ", end_time)', [$newStart->format('Y-m-d H:i:s')])
