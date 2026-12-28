@@ -108,6 +108,19 @@ class Kernel extends ConsoleKernel
             ->withoutOverlapping()
             ->appendOutputTo(storage_path('logs/sap-sync.log'));
 
+        // SAP Inventory FG Master Sync (jam 12:00 & 18:00 WIB, upsert-only)
+        $schedule->command('sap:sync-inventory-fg')
+            ->dailyAt('12:00')
+            ->timezone('Asia/Jakarta')
+            ->withoutOverlapping()
+            ->appendOutputTo(storage_path('logs/sap-sync.log'));
+
+        $schedule->command('sap:sync-inventory-fg')
+            ->dailyAt('18:00')
+            ->timezone('Asia/Jakarta')
+            ->withoutOverlapping()
+            ->appendOutputTo(storage_path('logs/sap-sync.log'));
+
         $schedule->command('queue:prune-failed --hours=72')->daily();
 
         // Automated Application Backups

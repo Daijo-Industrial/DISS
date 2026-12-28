@@ -42,6 +42,7 @@ return [
         'company_db' => env('SAP_COMPANY_DB'),
         'username' => env('SAP_USERNAME'),
         'password' => env('SAP_PASSWORD'),
+        'inventory_fg_item_groups' => env('SAP_INVENTORY_FG_ITEM_GROUPS'),
     ],
 
     'github' => [
