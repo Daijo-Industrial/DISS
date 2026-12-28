@@ -239,6 +239,10 @@ final class SapSyncService
             return $this->syncInventoryFgUnion($startDate);
         }
 
+        if ($key === 'sap_inventory_fg') {
+            return $this->syncInventoryFg($startDate);
+        }
+
         if ($key === 'sap_fct_lineproduction') {
             return $this->syncLineProductionUnion($startDate);
         }
@@ -832,6 +836,168 @@ final class SapSyncService
     }
 
     /**
+     * Sync the legacy/master sap_inventory_fg table by unioning 4 SAP endpoints.
+     * Uses upsert-only (no delete/truncate) so existing rows referenced by future
+     * cost configurations or other modules are preserved.
+     */
+    public function syncInventoryFg(?string $startDate = null, ?string $itemGroupCodes = null): array
+    {
+        if ($this->token === null) {
+            if (!$this->login()) {
+                return [
+                    'success' => false,
+                    'message' => 'Authentication failed. Cannot run sync.',
+                ];
+            }
+        }
+
+        $effectiveStartDate = $startDate ?: $this->getStartDate();
+        $effectiveItemGroupCodes = $itemGroupCodes !== null
+            ? trim($itemGroupCodes)
+            : trim((string) config('services.sap.inventory_fg_item_groups', ''));
+
+        $endpoints = [
+            'sap_inventory_fg' => 'sap_inventory_fg/list',
+            'sap_inventory_fg_semi' => 'sap_inventory_fg_semi/list',
+            'sap_inventory_fg_semi_wip' => 'sap_inventory_fg_semi_wip/list',
+            'sap_inventory_fg_semi_semi_wip' => 'sap_inventory_fg_semi_semi_wip/list',
+        ];
+
+        $queryParams = ['startDate' => $effectiveStartDate];
+        if ($effectiveItemGroupCodes !== '') {
+            $queryParams['itemGroupCodes'] = $effectiveItemGroupCodes;
+        }
+
+        $allRows = [];
+
+        foreach ($endpoints as $name => $path) {
+            $url = $this->baseUrl . '/' . $path;
+
+            Log::info("SAP Sync (Inventory FG): Fetching '{$name}'", [
+                'url' => $url,
+                'params' => $queryParams,
+            ]);
+
+            try {
+                $response = Http::withToken($this->token ?? '')
+                    ->timeout(60)
+                    ->retry(3, 1000)
+                    ->get($url, $queryParams);
+
+                if (!$response->successful()) {
+                    $errorMsg = "API request for '{$name}' failed with status: {$response->status()}";
+                    Log::error("SAP Sync Error: {$errorMsg}", ['body' => $response->body()]);
+                    return ['success' => false, 'message' => $errorMsg];
+                }
+
+                $body = $response->json();
+                $rows = is_array($body) && array_key_exists('data', $body) ? $body['data'] : $body;
+
+                if (!is_array($rows)) {
+                    Log::warning("SAP Sync (Inventory FG): '{$name}' returned non-array response.");
+                    continue;
+                }
+
+                foreach ($rows as $row) {
+                    if (is_array($row)) {
+                        $allRows[] = $row;
+                    }
+                }
+
+                Log::info("SAP Sync (Inventory FG): '{$name}' fetched. Rows: " . count($rows));
+            } catch (Throwable $e) {
+                Log::error("SAP Sync Exception on '{$name}': " . $e->getMessage());
+                return [
+                    'success' => false,
+                    'message' => "Exception on '{$name}': " . $e->getMessage(),
+                ];
+            }
+        }
+
+        $tableName = 'sap_inventory_fg';
+        if (!Schema::hasTable($tableName)) {
+            return [
+                'success' => false,
+                'message' => "Table '{$tableName}' does not exist.",
+            ];
+        }
+
+        $toInt = static fn (mixed $value): ?int => is_numeric($value) ? (int) $value : null;
+        $toDecimal5 = static fn (mixed $value): ?float => is_numeric($value) ? round((float) $value, 5) : null;
+
+        $deduped = [];
+        foreach ($allRows as $row) {
+            $itemCode = trim((string) ($row['ItemCode'] ?? $row['Code'] ?? ''));
+            if ($itemCode === '') {
+                continue;
+            }
+
+            $deduped[$itemCode] = [
+                'item_code' => $itemCode,
+                'item_name' => $row['ItemName'] ?? null,
+                'item_group' => $toInt($row['ItmsGrpCod'] ?? $row['ItemGroup'] ?? null),
+                'day_set_pps' => $toInt($row['U_DAYSETPPS'] ?? null),
+                'setup_time' => $toInt($row['U_STPTIME'] ?? null),
+                'cycle_time' => $toDecimal5($row['StandardTime'] ?? null),
+                'cavity' => $toInt($row['U_KVT'] ?? null),
+                'safety_stock' => $toInt($row['U_SAFETYSTOCK'] ?? null),
+                'daily_limit' => $toInt($row['U_DAILYLIMIT'] ?? null),
+                'stock' => $toInt($row['OnHand'] ?? null),
+                'total_spk' => $toInt($row['ONORDER'] ?? $row['OnOrder'] ?? null),
+                'production_min_qty' => $toInt($row['U_PROD_MIN_QTY'] ?? null),
+                'standar_packing' => $toInt($row['SALPACKUN'] ?? null),
+                'pair' => $row['U_PAIR'] ?? null,
+                'man_power' => $toInt($row['ManPower'] ?? null),
+                'warehouse' => $row['TOWH'] ?? $row['ToWH'] ?? null,
+                'process_owner' => $row['ProcessOwner'] ?? null,
+                'owner_code' => $toInt($row['OwnerCode'] ?? null),
+                'special_condition' => $toInt($row['U_Special_Code'] ?? null),
+                'fg_code_1' => $row['U_FG_CODE_1'] ?? null,
+                'fg_code_2' => $row['U_FG_CODE_2'] ?? null,
+                'wip_code' => $row['U_WIP_CODE_1'] ?? null,
+                'material_percentage' => $toInt($row['U_MATERIAL_PERCENT'] ?? null),
+                'continue_production' => $toInt($row['U_CONTINUE_PROD'] ?? null),
+                'family' => $row['U_FAMILY'] ?? null,
+                'material_group' => $row['U_MATGROUPING'] ?? null,
+                'old_mould' => $row['U_old_mould'] ?? null,
+                'packaging' => $row['U_carton'] ?? $row['U_Carton'] ?? null,
+                'bom_level' => $toInt($row['BOM_LEVEL'] ?? $row['BOMLevel'] ?? null),
+            ];
+        }
+
+        $insertData = array_values($deduped);
+
+        if (empty($insertData)) {
+            return [
+                'success' => true,
+                'message' => "No valid rows returned for '{$tableName}'. Existing records preserved.",
+            ];
+        }
+
+        $uniqueBy = ['item_code'];
+        $updateColumns = array_values(array_diff(array_keys($insertData[0]), $uniqueBy));
+
+        try {
+            DB::transaction(function () use ($tableName, $insertData, $uniqueBy, $updateColumns) {
+                foreach (array_chunk($insertData, 500) as $chunk) {
+                    DB::table($tableName)->upsert($chunk, $uniqueBy, $updateColumns);
+                }
+            });
+
+            return [
+                'success' => true,
+                'message' => "Synced '{$tableName}' successfully. Upserted " . count($insertData) . ' rows.',
+            ];
+        } catch (Throwable $e) {
+            Log::error("SAP Sync Exception during DB upsert for {$tableName}: " . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'DB Upsert Exception: ' . $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
      * Sync the sap_fct_lineproduction endpoint by unioning data from 4 API endpoints.
      */
     public function syncLineProductionUnion(string $startDate): array
@@ -985,4 +1151,5 @@ final class SapSyncService
             ];
         }
     }
+
 }
