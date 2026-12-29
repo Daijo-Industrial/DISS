@@ -16,7 +16,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
 
 
@@ -70,7 +70,7 @@
 @endphp
 
 <body
-    class="min-h-screen main-gradient text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900 overflow-x-clip"
+    class="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 overflow-x-clip"
     :class="{ 'overflow-hidden': sidebarOpen }"
     x-data='{
         sidebarOpen: false,
@@ -92,29 +92,29 @@
     {{-- Top-level Progress Bar for any Livewire transition --}}
     <div wire:loading.delay.shorter class="fixed top-0 left-0 right-0 z-[200] pointer-events-none">
         <div
-            class="h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600 w-full animate-[progress_1s_ease-in-out_infinite] origin-left">
+            class="h-0.5 bg-indigo-600 w-full animate-[progress_1s_ease-in-out_infinite] origin-left">
         </div>
     </div>
 
 
     {{-- Mobile & Tablet sidebar drawer (< lg / < 1024px) --}}
     <div class="relative z-[140] lg:hidden" x-show="sidebarOpen" role="dialog" aria-modal="true" x-cloak>
-        {{-- Snappy Backdrop Fade --}}
-        <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+        {{-- Backdrop Fade --}}
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
             x-show="sidebarOpen"
-            x-transition:enter="transition-opacity ease-out duration-200"
+            x-transition:enter="transition-opacity ease-out duration-150"
             x-transition:enter-start="opacity-0"
             x-transition:enter-end="opacity-100"
-            x-transition:leave="transition-opacity ease-in duration-150"
+            x-transition:leave="transition-opacity ease-in duration-100"
             x-transition:leave-start="opacity-100"
             x-transition:leave-end="opacity-0"
             @click="sidebarOpen = false"></div>
 
         {{-- Mobile Fullscreen & Tablet Drawer Menu (exclusively < lg) --}}
         <aside
-            class="fixed inset-y-0 left-0 z-[150] flex w-full sm:w-72 flex-col bg-white border-r border-slate-200/80 shadow-2xl will-change-transform overflow-hidden"
+            class="fixed inset-y-0 left-0 z-[150] flex w-full sm:w-64 flex-col bg-white border-r border-slate-200 shadow-lg will-change-transform overflow-hidden"
             x-show="sidebarOpen"
-            x-transition:enter="transform transition ease-out duration-200"
+            x-transition:enter="transform transition ease-out duration-150"
             x-transition:enter-start="-translate-x-full"
             x-transition:enter-end="translate-x-0"
             x-transition:leave="transform transition ease-in duration-150"
@@ -123,28 +123,26 @@
             @touchstart="touchStartX = $event.touches[0].clientX"
             @touchend="if ($event.changedTouches[0].clientX - touchStartX < -50) sidebarOpen = false">
             {{-- Header --}}
-            <div class="flex items-center justify-between h-16 px-4 sm:px-5 border-b border-slate-100 bg-white/80 backdrop-blur-sm shrink-0 gap-2">
-                <a href="{{ url('/') }}" class="flex items-center gap-2.5 min-w-0 flex-1 group">
+            <div class="flex items-center justify-between h-14 px-4 border-b border-slate-200 bg-white shrink-0 gap-2">
+                <a href="{{ url('/') }}" class="flex items-center gap-2.5 min-w-0 flex-1">
                     <div
-                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 via-blue-600 to-violet-600 shadow-md shadow-blue-200/60 transition-transform duration-200 group-hover:scale-105 shrink-0">
-                        <img class="h-5 w-5 brightness-0 invert" src="{{ asset('image/Asset 1.svg') }}" alt="logo">
+                        class="flex h-7 w-7 items-center justify-center rounded-md bg-slate-900 text-white shrink-0">
+                        <img class="h-4 w-4 brightness-0 invert" src="{{ asset('image/Asset 1.svg') }}" alt="logo">
                     </div>
-                    <div class="flex flex-col justify-center min-w-0 flex-1">
-                        <span class="text-sm font-extrabold text-slate-900 leading-tight tracking-tight truncate block">
+                    <div class="leading-tight min-w-0 flex-1">
+                        <span class="text-sm font-semibold text-slate-900 tracking-tight truncate block">
                             {{ $appName }}
                         </span>
-                        <span class="text-[9px] font-bold text-blue-600 uppercase tracking-widest leading-none mt-0.5 truncate block">
-                            {{ strtoupper($appAcronym) }} System
+                        <span class="text-[10px] font-medium text-slate-400 uppercase tracking-wider truncate block">
+                            {{ strtoupper($appAcronym) }} Workspace
                         </span>
                     </div>
                 </a>
                 <button type="button"
-                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/80 text-slate-400 hover:text-rose-600 hover:bg-rose-50/70 hover:border-rose-200 active:scale-95 transition-all duration-200 shadow-2xs group"
+                    class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors shrink-0"
                     aria-label="Close menu"
                     @click="sidebarOpen = false">
-                    <svg class="h-5 w-5 text-slate-500 group-hover:text-rose-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    <i class="bi bi-x-lg text-sm"></i>
                 </button>
             </div>
 
@@ -154,56 +152,56 @@
             </div>
 
             {{-- Concise Drawer Footer with Clickable User Profile Menu --}}
-            <div class="border-t border-slate-200/80 p-3 bg-slate-50/80 shrink-0"
+            <div class="border-t border-slate-200 p-2.5 bg-white shrink-0"
                 x-data="{ userMenuOpen: false }"
                 @click.outside="userMenuOpen = false">
                     {{-- Collapsible User Menu (Manage Signature, Security, Sign Out) --}}
                     <div x-show="userMenuOpen"
-                        x-transition:enter="transition ease-out duration-200"
-                        x-transition:enter-start="opacity-0 -translate-y-2 scale-98"
-                        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                        x-transition:leave="transition ease-in duration-150"
-                        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-                        x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
-                        class="mb-2.5 p-1.5 bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-900/10 space-y-1"
+                        x-transition:enter="transition ease-out duration-100"
+                        x-transition:enter-start="opacity-0 translate-y-1"
+                        x-transition:enter-end="opacity-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-75"
+                        x-transition:leave-start="opacity-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 translate-y-1"
+                        class="mb-2 p-1 bg-white rounded-lg border border-slate-200 shadow-lg space-y-0.5"
                         x-cloak>
                         <a href="{{ route('account.settings', ['tab' => 'profile']) }}"
-                            class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors">
+                            class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                             <span class="w-4 h-4 text-slate-400 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'user'])</span>
                             <span>Profile & Account</span>
                         </a>
                         <a href="{{ route('account.settings', ['tab' => 'security']) }}"
-                            class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors">
+                            class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                             <span class="w-4 h-4 text-slate-400 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'lock'])</span>
                             <span>Security & Password</span>
                         </a>
                         <a href="{{ route('account.settings', ['tab' => 'notifications']) }}"
-                            class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors">
+                            class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                             <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
                             </svg>
                             <span>Notifications</span>
                         </a>
                         <a href="{{ route('signatures.manage') }}"
-                            class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors">
+                            class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                             <span class="w-4 h-4 text-slate-400 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'document-text'])</span>
                             <span>Manage Signature</span>
                         </a>
                         @if ($user?->hasRole('super-admin'))
                             <a href="{{ route('account.settings', ['tab' => 'abilities']) }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 transition-colors">
-                                <div class="flex items-center gap-2.5">
+                                class="flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors">
+                                <div class="flex items-center gap-2">
                                     <span class="w-4 h-4 text-indigo-600 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'shield'])</span>
                                     <span>System Abilities</span>
                                 </div>
-                                <span class="text-[9px] font-black uppercase tracking-wider bg-indigo-200/80 text-indigo-900 px-1.5 py-0.5 rounded">Admin</span>
+                                <span class="text-[10px] font-medium uppercase tracking-wider bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Admin</span>
                             </a>
                         @endif
-                        <div class="h-[1px] bg-slate-100 my-1"></div>
+                        <div class="h-px bg-slate-100 my-1"></div>
                         <form method="POST" action="{{ route('logout') }}" class="w-full">
                             @csrf
                             <button type="submit"
-                                class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors text-left">
+                                class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left">
                                 <span class="w-4 h-4 text-rose-500 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'logout'])</span>
                                 <span>Sign out</span>
                             </button>
@@ -211,35 +209,32 @@
                     </div>
 
                     {{-- User Profile Row (Clickable) + Language Selector --}}
-                    <div class="flex items-center justify-between gap-2.5 px-0.5">
+                    <div class="flex items-center justify-between gap-2">
                         <button type="button"
                             @click="userMenuOpen = !userMenuOpen"
-                            class="flex items-center gap-3 min-w-0 flex-1 p-1.5 -m-1 rounded-xl hover:bg-slate-200/60 active:scale-[0.99] transition-all text-left group"
-                            :class="{ 'bg-slate-200/60': userMenuOpen }"
+                            class="flex items-center gap-2.5 min-w-0 flex-1 p-1.5 rounded-md hover:bg-slate-100 transition-colors text-left"
+                            :class="{ 'bg-slate-100': userMenuOpen }"
                             aria-label="Toggle user menu"
                             :aria-expanded="userMenuOpen">
-                            <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500 via-blue-600 to-violet-600 flex items-center justify-center text-white text-xs font-bold shadow-sm shadow-blue-200 shrink-0 group-hover:scale-105 transition-transform">
+                            <div class="h-7 w-7 rounded-full bg-slate-200 flex items-center justify-center text-slate-700 text-[11px] font-semibold shrink-0">
                                 {{ strtoupper(mb_substr($initials, 0, 2)) }}
                             </div>
-                            <div class="min-w-0 flex-1 flex flex-col justify-center">
-                                <span class="block text-xs font-bold text-slate-900 truncate leading-tight group-hover:text-blue-600 transition-colors m-0 p-0">{{ $user->name ?? 'User' }}</span>
-                                <span class="block text-[11px] font-medium text-slate-400 truncate leading-tight mt-0.5 m-0 p-0">{{ $user->email ?? '' }}</span>
+                            <div class="min-w-0 flex-1 leading-tight">
+                                <span class="block text-xs font-semibold text-slate-900 truncate">{{ $user->name ?? 'User' }}</span>
+                                <span class="block text-[11px] text-slate-400 truncate">{{ $user->email ?? '' }}</span>
                             </div>
-                            <svg class="h-4 w-4 text-slate-400 group-hover:text-slate-600 transition-transform duration-200 mr-0.5 shrink-0"
-                                :class="userMenuOpen ? 'rotate-180 text-blue-600' : ''"
-                                fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
+                            <i class="bi bi-chevron-down text-[10px] text-slate-400 transition-transform duration-150 shrink-0"
+                                :class="userMenuOpen ? 'rotate-180' : ''"></i>
                         </button>
 
                         {{-- Segmented Language Pill (ID | EN) --}}
-                        <div class="flex items-center rounded-lg bg-slate-200/60 p-0.5 border border-slate-200/80 text-[10px] font-bold shrink-0">
+                        <div class="flex items-center rounded-md bg-slate-100 p-0.5 border border-slate-200 text-[10px] font-semibold shrink-0">
                             <a href="{{ route('locale.switch', 'id') }}"
-                                class="px-2 py-0.5 rounded-md transition-all {{ app()->getLocale() === 'id' ? 'bg-white text-blue-700 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-900' }}">
+                                class="px-1.5 py-0.5 rounded transition-colors {{ app()->getLocale() === 'id' ? 'bg-white text-slate-900 border border-slate-200' : 'text-slate-500 hover:text-slate-900' }}">
                                 ID
                             </a>
                             <a href="{{ route('locale.switch', 'en') }}"
-                                class="px-2 py-0.5 rounded-md transition-all {{ app()->getLocale() === 'en' ? 'bg-white text-blue-700 shadow-2xs font-extrabold' : 'text-slate-500 hover:text-slate-900' }}">
+                                class="px-1.5 py-0.5 rounded transition-colors {{ app()->getLocale() === 'en' ? 'bg-white text-slate-900 border border-slate-200' : 'text-slate-500 hover:text-slate-900' }}">
                                 EN
                             </a>
                         </div>
@@ -248,26 +243,22 @@
             </aside>
     </div>
 
-    <div class="min-h-screen flex w-full">
+    <div class="h-screen flex w-full overflow-hidden">
         {{-- Desktop sidebar (>= lg / >= 1024px) --}}
         <aside
-            class="hidden lg:flex flex-col border-r border-slate-200/60 bg-white/95 backdrop-blur-sm transition-[width] duration-300 ease-in-out sticky top-0 h-screen z-50 overflow-hidden"
-            :class="sidebarCollapsed ? 'w-[5rem]' : 'w-72'">
+            class="hidden lg:flex flex-col border-r border-slate-200 bg-white transition-[width] duration-150 ease-out h-screen z-50 shrink-0 overflow-hidden"
+            :class="sidebarCollapsed ? 'w-16' : 'w-60'">
             {{-- Header --}}
-            <div class="flex items-center h-16 border-b border-slate-100"
-                :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-5'">
-                <a href="{{ url('/') }}" class="flex items-center gap-3.5 group">
+            <div class="flex items-center h-14 border-b border-slate-200 shrink-0"
+                :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-4'">
+                <a href="{{ url('/') }}" class="flex items-center gap-2.5 min-w-0">
                     <div
-                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 via-blue-600 to-violet-600 shadow-lg shadow-blue-100 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 shrink-0">
-                        <img class="h-6 w-6 brightness-0 invert" src="{{ asset('image/Asset 1.svg') }}" alt="logo">
+                        class="flex h-7 w-7 items-center justify-center rounded-md bg-slate-900 text-white shrink-0">
+                        <img class="h-4 w-4 brightness-0 invert" src="{{ asset('image/Asset 1.svg') }}" alt="logo">
                     </div>
-                    <div x-show="!sidebarCollapsed" x-cloak
-                        class="transition-opacity duration-300 flex flex-col justify-center">
-                        <span
-                            class="text-base font-extrabold tracking-tight text-slate-900 block leading-none">{{ $appName }}</span>
-                        <span
-                            class="text-[10px] font-bold text-blue-500 uppercase tracking-[0.2em] mt-1 block leading-none">{{ strtoupper($appAcronym) }}
-                            SYSTEM</span>
+                    <div x-show="!sidebarCollapsed" x-cloak class="leading-tight min-w-0">
+                        <span class="text-sm font-semibold tracking-tight text-slate-900 block truncate">{{ $appName }}</span>
+                        <span class="text-[10px] font-medium text-slate-400 uppercase tracking-wider block truncate">{{ strtoupper($appAcronym) }} Workspace</span>
                     </div>
                 </a>
             </div>
@@ -276,109 +267,101 @@
                 @include('new.layouts.partials.sidebar-nav')
             </div>
 
-            <div class="border-t border-slate-100 p-4">
+            <div class="border-t border-slate-200 p-2 shrink-0">
                 <button @click="sidebarCollapsed = !sidebarCollapsed"
-                    class="w-full flex items-center justify-center h-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-all duration-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transition-transform duration-500"
-                        :class="sidebarCollapsed ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd"
-                            d="M12.79 4.21a.75.75 0 010 1.06L9.06 9l3.73 3.73a.75.75 0 11-1.06 1.06L7.47 9.53a.75.75 0 010-1.06l4.26-4.26a.75.75 0 011.06 0z"
-                            clip-rule="evenodd" />
-                    </svg>
+                    type="button"
+                    aria-label="Toggle sidebar"
+                    class="w-full flex items-center justify-center gap-2 h-8 rounded-md text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors">
+                    <i class="bi bi-layout-sidebar text-sm"></i>
+                    <span x-show="!sidebarCollapsed" x-cloak>Collapse</span>
                 </button>
             </div>
         </aside>
 
         {{-- Main area --}}
-        <div class="flex-1 flex flex-col min-w-0 w-full">
-            {{-- Desktop Minimal Topbar (>= lg) --}}
-            <header class="hidden lg:flex h-16 items-center justify-between border-b border-slate-200/60 bg-white/90 backdrop-blur-sm px-6 sticky top-0 z-40 transition-all duration-300">
+        <div class="flex-1 flex flex-col min-w-0 min-h-0">
+            {{-- Desktop Slim Topbar (>= lg) --}}
+            <header class="hidden lg:flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-6 z-40">
                 {{-- Command Palette Trigger --}}
                 <button type="button" @click="$dispatch('open-cmd-k')"
-                    class="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-slate-100/80 hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-all duration-200 group border border-slate-200/60">
-                    <svg class="h-4 w-4 text-slate-400 group-hover:text-blue-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                    </svg>
-                    <span class="text-xs font-semibold text-slate-500">Quick search commands...</span>
-                    <span class="ml-4 rounded-md bg-white px-2 py-0.5 text-xs font-bold text-slate-400 shadow-sm border border-slate-200">Ctrl K</span>
+                    class="flex items-center gap-2.5 w-72 px-3 py-1.5 rounded-md bg-slate-50 hover:bg-slate-100/80 text-slate-400 hover:text-slate-600 transition-colors border border-slate-200">
+                    <i class="bi bi-search text-xs text-slate-400"></i>
+                    <span class="text-xs font-normal text-slate-500 flex-1 text-left">Search commands...</span>
+                    <kbd class="rounded bg-white px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-400 border border-slate-200">Ctrl K</kbd>
                 </button>
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5">
                     @livewire('notifications.bell', key('bell-desktop'))
                     <x-locale-switcher />
 
                     <div class="relative" x-data="{ userMenuOpen: false }">
                         <button type="button" @click="userMenuOpen = !userMenuOpen"
                             @click.outside="userMenuOpen = false"
-                            class="flex items-center gap-3 p-1 rounded-2xl hover:bg-slate-50 transition-all duration-300 group">
-                            <div class="text-right pr-1.5 hidden lg:block">
-                                <div class="text-[13px] font-bold text-slate-900 leading-tight">{{ $user?->name ?? 'User' }}</div>
-                                <div class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{{ $user?->email ?? '' }}</div>
+                            class="flex items-center gap-2.5 pl-2 pr-1.5 py-1 rounded-md hover:bg-slate-100 transition-colors">
+                            <div class="text-right hidden lg:block leading-tight">
+                                <div class="text-xs font-semibold text-slate-900">{{ $user?->name ?? 'User' }}</div>
+                                <div class="text-[11px] text-slate-400">{{ $user?->email ?? '' }}</div>
                             </div>
-                            <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-blue-500 via-blue-600 to-violet-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-100 group-hover:scale-105 transition-all shrink-0">
+                            <div class="h-7 w-7 rounded-full bg-slate-200 text-slate-700 text-[11px] font-semibold flex items-center justify-center shrink-0">
                                 {{ strtoupper(mb_substr($initials ?? 'U', 0, 2)) }}
                             </div>
-                            <svg class="h-4 w-4 text-slate-400 transition-transform duration-300"
-                                :class="userMenuOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
+                            <i class="bi bi-chevron-down text-[10px] text-slate-400 transition-transform duration-150"
+                                :class="userMenuOpen ? 'rotate-180' : ''"></i>
                         </button>
 
                         {{-- Profile Dropdown --}}
-                        <div x-show="userMenuOpen" x-transition:enter="transition ease-out duration-200"
-                            x-transition:enter-start="opacity-0 scale-95 translate-y-2"
-                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                            x-transition:leave="transition ease-in duration-150"
-                            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                            x-transition:leave-end="opacity-0 scale-95 translate-y-2"
-                            class="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white p-2 premium-shadow ring-1 ring-slate-900/5 focus:outline-none z-[100]"
+                        <div x-show="userMenuOpen" x-transition:enter="transition ease-out duration-100"
+                            x-transition:enter-start="opacity-0 translate-y-1"
+                            x-transition:enter-end="opacity-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-75"
+                            x-transition:leave-start="opacity-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 translate-y-1"
+                            class="absolute right-0 top-full mt-1.5 w-60 rounded-lg bg-white p-1.5 shadow-lg border border-slate-200 focus:outline-none z-[100]"
                             x-cloak>
                             
                             {{-- Dropdown Identity Header --}}
-                            <div class="px-3 py-2.5 mb-1 border-b border-slate-100 bg-slate-50/60 rounded-xl">
-                                <p class="text-xs font-bold text-slate-900 truncate">{{ $user?->name ?? 'User' }}</p>
-                                <p class="text-[11px] font-medium text-slate-400 truncate mt-0.5">{{ $user?->email ?? '' }}</p>
+                            <div class="px-2.5 py-2 mb-1 border-b border-slate-100">
+                                <p class="text-xs font-semibold text-slate-900 truncate">{{ $user?->name ?? 'User' }}</p>
+                                <p class="text-[11px] text-slate-400 truncate">{{ $user?->email ?? '' }}</p>
                                 @if ($user?->department)
-                                    <div class="mt-2 flex items-center gap-1.5 flex-wrap">
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-200/70 text-slate-700">
-                                            {{ $user->department->name }}
-                                        </span>
-                                    </div>
+                                    <span class="inline-flex items-center mt-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">
+                                        {{ $user->department->name }}
+                                    </span>
                                 @endif
                             </div>
                             
                             <div class="space-y-0.5">
-                                <a href="{{ route('account.settings', ['tab' => 'profile']) }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
+                                <a href="{{ route('account.settings', ['tab' => 'profile']) }}" class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                                     <span class="w-4 h-4 text-slate-400 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'user'])</span>
                                     <span>Profile & Account</span>
                                 </a>
-                                <a href="{{ route('account.settings', ['tab' => 'security']) }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
+                                <a href="{{ route('account.settings', ['tab' => 'security']) }}" class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                                     <span class="w-4 h-4 text-slate-400 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'lock'])</span>
                                     <span>Security & Password</span>
                                 </a>
-                                <a href="{{ route('account.settings', ['tab' => 'notifications']) }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
+                                <a href="{{ route('account.settings', ['tab' => 'notifications']) }}" class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                                     <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
                                     </svg>
                                     <span>Notifications</span>
                                 </a>
-                                <a href="{{ route('signatures.manage') }}" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
+                                <a href="{{ route('signatures.manage') }}" class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors">
                                     <span class="w-4 h-4 text-slate-400 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'document-text'])</span>
                                     <span>Manage Signature</span>
                                 </a>
                                 @if ($user?->hasRole('super-admin'))
-                                    <a href="{{ route('account.settings', ['tab' => 'abilities']) }}" class="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 transition-colors">
-                                        <div class="flex items-center gap-2.5">
+                                    <a href="{{ route('account.settings', ['tab' => 'abilities']) }}" class="flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors">
+                                        <div class="flex items-center gap-2">
                                             <span class="w-4 h-4 text-indigo-600 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'shield'])</span>
                                             <span>System Abilities</span>
                                         </div>
-                                        <span class="text-[9px] font-black uppercase tracking-wider bg-indigo-200/80 text-indigo-900 px-1.5 py-0.5 rounded">Admin</span>
+                                        <span class="text-[10px] font-medium uppercase tracking-wider bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">Admin</span>
                                     </a>
                                 @endif
                             </div>
 
                             <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-slate-100 pt-1">
                                 @csrf
-                                <button type="submit" class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                                <button type="submit" class="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors">
                                     <span class="w-4 h-4 text-rose-500 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'logout'])</span>
                                     <span>Sign out</span>
                                 </button>
@@ -388,40 +371,28 @@
                 </div>
             </header>
 
-            {{-- Mobile & Tablet Minimal Header (< lg) --}}
-            <header class="lg:hidden h-16 flex items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-3 sm:px-6 sticky top-0 z-40 transition-colors w-full">
-                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            {{-- Mobile & Tablet Slim Header (< lg) --}}
+            <header class="lg:hidden h-14 shrink-0 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-4 z-40 w-full">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
                     <button type="button" @click="sidebarOpen = true"
-                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/80 text-slate-700 hover:text-blue-600 hover:bg-blue-50/50 hover:border-blue-200 transition-all active:scale-95 shadow-sm"
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
                         aria-label="Open sidebar menu">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
+                        <i class="bi bi-list text-lg"></i>
                     </button>
-                    <a href="{{ url('/') }}" class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 group">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 via-blue-600 to-violet-600 shadow-sm shrink-0">
-                            <img class="h-5 w-5 brightness-0 invert" src="{{ asset('image/Asset 1.svg') }}" alt="logo">
+                    <a href="{{ url('/') }}" class="flex items-center gap-2 min-w-0 flex-1">
+                        <div class="flex h-7 w-7 items-center justify-center rounded-md bg-slate-900 shrink-0">
+                            <img class="h-4 w-4 brightness-0 invert" src="{{ asset('image/Asset 1.svg') }}" alt="logo">
                         </div>
-                        <div class="flex flex-col justify-center min-w-0 flex-1">
-                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight tracking-tight truncate block">{{ $appName }}</span>
-                            <span class="text-[9px] font-bold text-blue-600 uppercase tracking-widest leading-none mt-0.5 truncate block">{{ strtoupper($appAcronym) }} System</span>
-                        </div>
+                        <span class="text-sm font-semibold text-slate-900 leading-tight tracking-tight truncate">{{ $appName }}</span>
                     </a>
                 </div>
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    {{-- Quick Search / Command Palette Trigger on Mobile & Tablet --}}
+                <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" @click="$dispatch('open-cmd-k')"
-                        class="flex h-10 w-10 sm:w-auto sm:px-3 sm:gap-2.5 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/80 hover:bg-blue-50/50 hover:border-blue-200 text-slate-500 hover:text-blue-600 transition-all active:scale-95 shadow-2xs group shrink-0"
+                        class="flex h-8 w-8 sm:w-auto sm:px-2.5 sm:gap-2 items-center justify-center rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-slate-700 transition-colors shrink-0"
                         aria-label="Quick search commands">
-                        <svg class="h-5 w-5 shrink-0 text-slate-500 group-hover:text-blue-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                        </svg>
-                        <span class="hidden sm:inline text-xs font-semibold text-slate-400 group-hover:text-slate-600 transition-colors">
-                            Search commands...
-                        </span>
-                        <kbd class="hidden sm:inline-flex items-center gap-0.5 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-400 border border-slate-200 shadow-2xs">
-                            ⌘K
-                        </kbd>
+                        <i class="bi bi-search text-xs"></i>
+                        <span class="hidden sm:inline text-xs font-normal text-slate-500">Search...</span>
+                        <kbd class="hidden sm:inline-flex items-center rounded bg-white px-1 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200">⌘K</kbd>
                     </button>
 
                     <div class="shrink-0">
@@ -431,10 +402,8 @@
             </header>
 
             {{-- Main content --}}
-            <main class="flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 scroll-smooth custom-scrollbar">
-                <div x-data="{ loaded: false }" x-init="$nextTick(() => { setTimeout(() => loaded = true, 50) })"
-                    :class="loaded ? 'opacity-100' : 'opacity-0 translate-y-4'"
-                    class="transition-all duration-700 cubic-bezier(0.4, 0, 0.2, 1)">
+            <main class="flex-1 overflow-y-auto p-4 lg:p-6 custom-scrollbar">
+                <div class="max-w-[1600px] w-full mx-auto">
                     @yield('content')
                     {{ $slot ?? '' }}
                 </div>
@@ -740,40 +709,50 @@
         });
     </script>
 
-    <div x-data="toastManager()" class="fixed bottom-6 right-6 z-[9999] space-y-3 max-w-sm pointer-events-none"
+    <div x-data="toastManager()" class="fixed bottom-4 right-4 z-[9999] space-y-2 max-w-sm pointer-events-none"
         x-cloak>
         <template x-for="toast in toasts" :key="toast.id">
-            <div x-show="toast.visible" x-transition:enter="transform transition ease-out duration-500"
-                x-transition:enter-start="translate-x-full opacity-0 scale-90"
-                x-transition:enter-end="translate-x-0 opacity-100 scale-100"
-                x-transition:leave="transform transition ease-in duration-300"
-                x-transition:leave-start="translate-x-0 opacity-100 scale-100"
-                x-transition:leave-end="translate-x-full opacity-0 scale-90"
-                class="pointer-events-auto flex items-start gap-4 rounded-2xl px-5 py-4 shadow-2xl backdrop-blur-xl border min-w-[320px] max-w-sm overflow-hidden relative"
+            <div x-show="toast.visible" x-transition:enter="transition ease-out duration-150"
+                x-transition:enter-start="translate-y-2 opacity-0"
+                x-transition:enter-end="translate-y-0 opacity-100"
+                x-transition:leave="transition ease-in duration-100"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                class="pointer-events-auto flex items-start gap-2.5 rounded-lg px-3.5 py-2.5 shadow-lg border bg-white text-slate-900 min-w-[280px] max-w-sm overflow-hidden relative"
                 :class="{
-                    'bg-emerald-600/90 text-white border-emerald-400/30': toast.type === 'success',
-                    'bg-rose-600/90 text-white border-rose-400/30': toast.type === 'error',
-                    'bg-amber-500/90 text-white border-amber-400/30': toast.type === 'warning',
-                    'bg-blue-600/90 text-white border-blue-400/30': toast.type === 'info'
+                    'border-emerald-200': toast.type === 'success',
+                    'border-rose-200': toast.type === 'error',
+                    'border-amber-200': toast.type === 'warning',
+                    'border-slate-200': toast.type === 'info'
                 }">
                 {{-- Progress Bar --}}
-                <div class="absolute top-0 left-0 h-1 bg-white/20 w-full">
-                    <div class="h-full bg-white/40 transition-all ease-linear"
+                <div class="absolute bottom-0 left-0 h-0.5 bg-slate-100 w-full">
+                    <div class="h-full transition-all ease-linear"
+                        :class="{
+                            'bg-emerald-500': toast.type === 'success',
+                            'bg-rose-500': toast.type === 'error',
+                            'bg-amber-500': toast.type === 'warning',
+                            'bg-indigo-500': toast.type === 'info'
+                        }"
                         :style="`width: ${toast.progress}%; transition-duration: 100ms`"></div>
                 </div>
 
-                <div class="flex-shrink-0 mt-1" x-html="icon(toast.type)"></div>
+                <div class="flex-shrink-0 mt-0.5"
+                    :class="{
+                        'text-emerald-600': toast.type === 'success',
+                        'text-rose-600': toast.type === 'error',
+                        'text-amber-600': toast.type === 'warning',
+                        'text-indigo-600': toast.type === 'info'
+                    }"
+                    x-html="icon(toast.type)"></div>
 
-                <div class="flex-1 min-w-0 py-0.5">
-                    <p class="text-sm font-bold leading-tight tracking-tight" x-text="toast.message"></p>
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-medium leading-snug text-slate-800" x-text="toast.message"></p>
                 </div>
 
                 <button @click="removeToast(toast.id)"
-                    class="flex-shrink-0 opacity-70 hover:opacity-100 transition-all hover:scale-110 mt-0.5">
-                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path
-                            d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-                    </svg>
+                    class="flex-shrink-0 text-slate-400 hover:text-slate-700 transition-colors">
+                    <i class="bi bi-x-lg text-xs"></i>
                 </button>
             </div>
         </template>

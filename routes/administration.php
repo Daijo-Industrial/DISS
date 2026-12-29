@@ -37,10 +37,6 @@ Route::middleware('auth')->group(function () {
                 ->name('roles.edit')
                 ->middleware('can:role.update');
 
-            Route::view('/permission-sync', 'admin.permission-sync.index')
-                ->name('permission-sync.index')
-                ->middleware('can:system.admin');
-
             Route::get('/audit-logs', \App\Livewire\Admin\AuditLogPage::class)
                 ->name('audit-logs.index')
                 ->middleware('can:system.admin');
@@ -64,15 +60,6 @@ Route::middleware('auth')->group(function () {
             Route::view('/employees', 'admin.employees.index')
                 ->name('employees.index')
                 ->middleware('can:employee.view-any');
-
-
-
-            // Weekly Evaluation Data Management (Admin)
-            Route::get('/evaluation-data-weekly', [\App\Http\Controllers\Admin\EvaluationDataWeeklyManagementController::class, 'index'])->name('evaluation-data-weekly.index');
-            Route::post('/evaluation-data-weekly/upload', [\App\Http\Controllers\Admin\EvaluationDataWeeklyManagementController::class, 'upload'])->name('evaluation-data-weekly.upload');
-            Route::post('/evaluation-data-weekly/commit', [\App\Http\Controllers\Admin\EvaluationDataWeeklyManagementController::class, 'commit'])->name('evaluation-data-weekly.commit');
-            Route::delete('/evaluation-data-weekly/truncate', [\App\Http\Controllers\Admin\EvaluationDataWeeklyManagementController::class, 'truncate'])->name('evaluation-data-weekly.truncate');
-            Route::delete('/evaluation-data-weekly/{id}', [\App\Http\Controllers\Admin\EvaluationDataWeeklyManagementController::class, 'destroy'])->name('evaluation-data-weekly.destroy');
         });
     });
 

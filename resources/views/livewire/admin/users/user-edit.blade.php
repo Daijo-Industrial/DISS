@@ -9,53 +9,36 @@
     </nav>
 
     {{-- User Header Card --}}
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div class="flex items-start sm:items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold text-xl shadow-xs flex-shrink-0 select-none">
+    <div class="bg-white p-4 rounded-lg border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+            <div class="w-11 h-11 rounded-lg bg-slate-900 text-white flex items-center justify-center font-semibold text-base flex-shrink-0 select-none">
                 {{ strtoupper(substr($name ?: 'U', 0, 1)) }}
             </div>
             <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">
-                        Edit User: {{ $name }}
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-lg font-semibold text-slate-900 tracking-tight">
+                        {{ $name }}
                     </h1>
-                    @if ($emailVerifiedAt)
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/80" title="Verified at {{ $emailVerifiedAt->format('Y-m-d H:i:s') }}">
-                            <svg class="w-3 h-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                            </svg>
-                            Verified {{ $emailVerifiedAt->format('M d, Y') }}
-                        </span>
-                    @else
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200/80">
-                            Unverified
-                        </span>
+                    @if (!$emailVerifiedAt)
+                        <x-console.status-badge tone="warning" :dot="false">Unverified</x-console.status-badge>
                     @endif
 
                     @if ($active)
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50/60 px-2.5 py-0.5 rounded-full border border-emerald-200/60">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            Active
-                        </span>
+                        <x-console.status-badge tone="success">Active</x-console.status-badge>
                     @else
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
-                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                            Suspended
-                        </span>
+                        <x-console.status-badge tone="neutral">Suspended</x-console.status-badge>
                     @endif
 
                     @if ($isDormant)
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-100/70 px-2.5 py-0.5 rounded-full border border-amber-300">
-                            ⚠️ Inactive >30d
-                        </span>
+                        <x-console.status-badge tone="warning">Dormant &gt;30d</x-console.status-badge>
                     @endif
                 </div>
 
-                <div class="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-slate-500 mt-1.5">
+                <div class="flex flex-wrap items-center gap-y-1 gap-x-2.5 text-xs text-slate-500 mt-1">
                     <span class="font-mono text-slate-600">{{ $email }}</span>
                     @if ($selectedEmployeeLabel)
-                        <span>•</span>
-                        <span class="text-blue-700 font-medium">Linked: {{ $selectedEmployeeLabel }}</span>
+                        <span>·</span>
+                        <span class="text-indigo-700 font-medium">{{ $selectedEmployeeLabel }}</span>
                     @endif
                     @if ($createdAt)
                         <span>•</span>

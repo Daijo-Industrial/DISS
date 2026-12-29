@@ -4,7 +4,6 @@ namespace App\Domain\Evaluation\Services;
 
 use App\Infrastructure\Persistence\Eloquent\Models\Employee;
 use App\Models\EvaluationData;
-use App\Models\EvaluationDataWeekly;
 
 class EvaluationDataSyncService
 {
@@ -32,27 +31,6 @@ class EvaluationDataSyncService
     }
 
     /**
-     * Sync department field in EvaluationDataWeekly from Employee master data.
-     *
-     * @return int Number of records updated
-     */
-    public function syncDepartmentsInWeeklyData(): int
-    {
-        $weeklyDataRecords = EvaluationDataWeekly::with('karyawan')->get();
-        $updatedCount = 0;
-
-        foreach ($weeklyDataRecords as $weeklyData) {
-            if ($weeklyData->karyawan && $weeklyData->dept !== $weeklyData->karyawan->dept_code) {
-                $weeklyData->dept = $weeklyData->karyawan->dept_code;
-                $weeklyData->save();
-                $updatedCount++;
-            }
-        }
-
-        return $updatedCount;
-    }
-
-    /**
      * Sync departments from EvaluationData using employee relationships.
      * This is an alternative approach that uses eager loading.
      *
@@ -61,7 +39,6 @@ class EvaluationDataSyncService
     public function syncDepartmentsUsingRelationships(): int
     {
         $datas = EvaluationData::with('karyawan')->get();
-        $weeklyDatas = EvaluationDataWeekly::with('karyawan')->get();
         $updatedCount = 0;
 
         foreach ($datas as $data) {
@@ -72,31 +49,21 @@ class EvaluationDataSyncService
             }
         }
 
-        foreach ($weeklyDatas as $weeklyData) {
-            if ($weeklyData->karyawan && $weeklyData->dept !== $weeklyData->karyawan->dept_code) {
-                $weeklyData->dept = $weeklyData->karyawan->dept_code;
-                $weeklyData->save();
-                $updatedCount++;
-            }
-        }
-
         return $updatedCount;
     }
 
     /**
-     * Sync all department data across both tables.
+     * Sync all department data in EvaluationData.
      *
      * @return array Statistics about sync operation
      */
     public function syncAllDepartments(): array
     {
         $evaluationCount = $this->syncDepartmentsFromEmployees();
-        $weeklyCount = $this->syncDepartmentsInWeeklyData();
 
         return [
             'evaluation_data_updated' => $evaluationCount,
-            'weekly_data_updated' => $weeklyCount,
-            'total_updated' => $evaluationCount + $weeklyCount,
+            'total_updated' => $evaluationCount,
         ];
     }
 }

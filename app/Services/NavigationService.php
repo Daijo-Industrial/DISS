@@ -56,35 +56,63 @@ class NavigationService
                 'priority' => 100,
             ],
 
-            // Section: Administration & Management
-            ['type' => 'divider', 'label' => 'Management'],
+            // Section: System Configuration
+            ['type' => 'divider', 'label' => 'System'],
             [
                 'type' => 'group',
-                'label' => 'Administration',
-                'icon' => 'cog-6-tooth',
-                // Removed group-level roles to allow partial access (if a user has any child permission, they'll see the group)
-                'priority' => 90,
+                'label' => 'Access & Users',
+                'icon' => 'shield',
+                'priority' => 91,
                 'children' => [
                     [
                         'label' => 'Access Overview',
                         'route' => 'admin.access-overview.index',
                         'icon' => 'shield',
-                        'active' => request()->routeIs('admin.access-overview.index'),
-                        'permission' => 'role.view-any', // Auditors or whoever manages roles
+                        'active' => request()->routeIs('admin.access-overview.*'),
+                        'permission' => ['system.admin', 'role.view-any'],
                     ],
                     [
-                        'label' => 'System Settings',
+                        'label' => 'Users',
                         'route' => 'admin.users.index',
-                        'icon' => 'adjustments-horizontal',
-                        'active' => request()->routeIs('admin.users.*') || request()->routeIs('admin.roles.*') || request()->routeIs('admin.permission-sync.*') || request()->routeIs('admin.approval-rules.*') || request()->routeIs('admin.departments.*') || request()->routeIs('admin.employees.*'),
-                        'permission' => ['role.view-any', 'user.view-any', 'system.admin', 'approval.manage-rules', 'department.view-any', 'employee.view-any'],
+                        'icon' => 'users',
+                        'active' => request()->routeIs('admin.users.*'),
+                        'permission' => 'user.view-any',
                     ],
                     [
-                        'label' => 'P&E Data (Weekly)',
-                        'route' => 'admin.evaluation-data-weekly.index',
-                        'icon' => 'table-cells',
-                        'active' => request()->routeIs('admin.evaluation-data-weekly.*'),
-                        'permission' => 'evaluation.view-any',
+                        'label' => 'Roles',
+                        'route' => 'admin.roles.index',
+                        'icon' => 'key',
+                        'active' => request()->routeIs('admin.roles.*'),
+                        'permission' => 'role.view-any',
+                    ],
+                ],
+            ],
+            [
+                'type' => 'group',
+                'label' => 'Organization',
+                'icon' => 'building-office-2',
+                'priority' => 90,
+                'children' => [
+                    [
+                        'label' => 'Departments',
+                        'route' => 'admin.departments.index',
+                        'icon' => 'building-office-2',
+                        'active' => request()->routeIs('admin.departments.*'),
+                        'permission' => 'department.view-any',
+                    ],
+                    [
+                        'label' => 'Employees',
+                        'route' => 'admin.employees.index',
+                        'icon' => 'user-group',
+                        'active' => request()->routeIs('admin.employees.*'),
+                        'permission' => 'employee.view-any',
+                    ],
+                    [
+                        'label' => 'Approval Rules',
+                        'route' => 'admin.approval-rules.index',
+                        'icon' => 'check-badge',
+                        'active' => request()->routeIs('admin.approval-rules.*'),
+                        'permission' => 'approval.manage-rules',
                     ],
                 ],
             ],
@@ -547,11 +575,27 @@ class NavigationService
             return false;
         };
 
-        // Step 1: map — filter group children (map propagates mutations; bare filter does not)
+        // Step 1: map — filter group children (supports nested sub-groups)
         $menu = collect($menu)->map(function ($item) use ($canSee) {
             if ($item['type'] === 'group' && isset($item['children'])) {
                 $item['children'] = collect($item['children'])
-                    ->filter(fn ($child) => $canSee($child))
+                    ->map(function ($child) use ($canSee) {
+                        if (($child['type'] ?? null) === 'group' && isset($child['children'])) {
+                            $child['children'] = collect($child['children'])
+                                ->filter(fn ($sub) => $canSee($sub))
+                                ->values()
+                                ->toArray();
+                        }
+
+                        return $child;
+                    })
+                    ->filter(function ($child) use ($canSee) {
+                        if (($child['type'] ?? null) === 'group') {
+                            return ! empty($child['children']);
+                        }
+
+                        return $canSee($child);
+                    })
                     ->values()
                     ->toArray();
             }
@@ -709,6 +753,22 @@ class NavigationService
             if ($item['type'] === 'group' && isset($item['children'])) {
                 $groupLabel = $item['label'] ?? $currentSection;
                 foreach ($item['children'] as $child) {
+                    if (($child['type'] ?? null) === 'group' && isset($child['children'])) {
+                        $subLabel = $child['label'] ?? $groupLabel;
+                        foreach ($child['children'] as $sub) {
+                            if (! isset($sub['route'])) {
+                                continue;
+                            }
+                            $modules[] = [
+                                'label' => $sub['label'],
+                                'route' => $sub['route'],
+                                'icon' => $sub['icon'] ?? ($child['icon'] ?? 'circle'),
+                                'section' => $subLabel,
+                                'is_pinned' => in_array($sub['route'], $pinnedRoutes),
+                            ];
+                        }
+                        continue;
+                    }
                     if (! isset($child['route'])) {
                         continue;
                     }
@@ -748,6 +808,22 @@ class NavigationService
             if ($item['type'] === 'group' && isset($item['children'])) {
                 $groupLabel = $item['label'] ?? 'General';
                 foreach ($item['children'] as $child) {
+                    if (($child['type'] ?? null) === 'group' && isset($child['children'])) {
+                        $subLabel = $child['label'] ?? $groupLabel;
+                        foreach ($child['children'] as $sub) {
+                            if (! isset($sub['route'])) {
+                                continue;
+                            }
+                            $map[$sub['route']] = [
+                                'label' => $sub['label'],
+                                'route' => $sub['route'],
+                                'icon' => $sub['icon'] ?? ($child['icon'] ?? 'circle'),
+                                'section' => $subLabel,
+                                'active' => $sub['active'] ?? request()->routeIs($sub['route']),
+                            ];
+                        }
+                        continue;
+                    }
                     if (! isset($child['route'])) {
                         continue;
                     }
@@ -775,8 +851,20 @@ class NavigationService
 
         foreach ($menu as &$item) {
             if ($item['type'] === 'group' && isset($item['children'])) {
-                $hasActiveChild = collect($item['children'])
-                    ->contains(fn ($child) => $child['active'] ?? false);
+                $hasActiveChild = false;
+                foreach ($item['children'] as &$child) {
+                    if (($child['type'] ?? null) === 'group' && isset($child['children'])) {
+                        $subActive = collect($child['children'])
+                            ->contains(fn ($sub) => $sub['active'] ?? false);
+                        $child['defaultOpen'] = $subActive;
+                        if ($subActive) {
+                            $hasActiveChild = true;
+                        }
+                    } elseif ($child['active'] ?? false) {
+                        $hasActiveChild = true;
+                    }
+                }
+                unset($child);
 
                 $item['defaultOpen'] = $hasActiveChild;
 
@@ -825,9 +913,27 @@ class NavigationService
                 })->toArray();
             }
 
-            // Handle group children
+            // Handle group children (and nested sub-groups)
             if (isset($item['children']) && is_array($item['children'])) {
                 $item['children'] = collect($item['children'])->map(function ($child) {
+                    if (($child['type'] ?? null) === 'group' && isset($child['children']) && is_array($child['children'])) {
+                        $child['children'] = collect($child['children'])->map(function ($sub) {
+                            return array_merge([
+                                'active' => false,
+                                'icon' => 'circle',
+                                'label' => 'Unknown',
+                                'route' => '#',
+                            ], $sub);
+                        })->toArray();
+
+                        return array_merge([
+                            'active' => false,
+                            'defaultOpen' => false,
+                            'icon' => 'circle',
+                            'label' => 'Unknown',
+                        ], $child);
+                    }
+
                     // Don't set default roles for children either
                     return array_merge([
                         'active' => false,
@@ -866,6 +972,14 @@ class NavigationService
 
             if (isset($item['children'])) {
                 foreach ($item['children'] as $child) {
+                    if (($child['type'] ?? null) === 'group' && isset($child['children'])) {
+                        foreach ($child['children'] as $sub) {
+                            if (isset($sub['route']) && $sub['route'] === $routeName) {
+                                return $sub;
+                            }
+                        }
+                        continue;
+                    }
                     if (isset($child['route']) && $child['route'] === $routeName) {
                         return $child;
                     }
@@ -905,6 +1019,25 @@ class NavigationService
 
             if ($item['type'] === 'group' && isset($item['children'])) {
                 foreach ($item['children'] as $child) {
+                    if (($child['type'] ?? null) === 'group' && isset($child['children'])) {
+                        foreach ($child['children'] as $sub) {
+                            if (! isset($sub['route'])) {
+                                continue;
+                            }
+                            $flat[] = [
+                                'label' => $sub['label'],
+                                'route' => $sub['route'],
+                                'params' => $sub['params'] ?? [],
+                                'icon' => $sub['icon'] ?? 'circle',
+                                'active' => $sub['active'] ?? false,
+                                'parent_label' => $item['label'] . ' / ' . $child['label'],
+                            ];
+                        }
+                        continue;
+                    }
+                    if (! isset($child['route'])) {
+                        continue;
+                    }
                     $flat[] = [
                         'label' => $child['label'],
                         'route' => $child['route'],
