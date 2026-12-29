@@ -25,7 +25,6 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class VehicleInspectionAndComplianceTest extends TestCase
@@ -3051,5 +3050,34 @@ class VehicleInspectionAndComplianceTest extends TestCase
             ->assertSeeHtml('wire:click="$set(\'highlight\', null)"')
             ->call('$set', 'highlight', null)
             ->assertDontSee(__('fleet.show.target_selected'));
+    }
+
+    public function test_p2h_submission_logs_activity_with_vehicle_uuid()
+    {
+        Livewire::test(InspectionForm::class, ['vehicle' => $this->vehicle, 'type' => 'check_out'])
+            ->set('driver_name', 'Ahmad Supir')
+            ->set('created_by', 'Petugas GA')
+            ->set('odometer', 50150)
+            ->set('fuel_percentage', 90)
+            ->set('trip_purpose', 'Kirim dokumen ke kantor pusat')
+            ->set('severity', 'none')
+            ->call('save')
+            ->assertRedirect(route('vehicles.index'));
+
+        $this->vehicle->refresh();
+        $inspection = $this->vehicle->activeCheckOut;
+        $this->assertNotNull($inspection);
+
+        $this->assertDatabaseHas(config('activitylog.table_name', 'activity_log'), [
+            'subject_type' => Vehicle::class,
+            'subject_id' => (string) $this->vehicle->id,
+            'event' => 'updated',
+        ]);
+
+        $this->assertDatabaseHas(config('activitylog.table_name', 'activity_log'), [
+            'subject_type' => VehicleInspection::class,
+            'subject_id' => (string) $inspection->id,
+            'event' => 'created',
+        ]);
     }
 }
