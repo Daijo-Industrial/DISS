@@ -8,6 +8,7 @@ use App\Exports\FgTransportCostsExport;
 use App\Imports\FgTransportCostsImport;
 use App\Models\FgTransportCost;
 use App\Services\MasterData\FgTransportCostService;
+use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -22,6 +23,13 @@ final class FgTransportCosts extends Component
 {
     use WithFileUploads, WithPagination;
 
+    public const REASON_PRESETS = [
+        'Annual Rate Review',
+        'Vendor Rate Change',
+        'Fuel Surcharge',
+        'Manual Correction',
+    ];
+
     protected string $paginationTheme = 'tailwind';
 
     #[Url]
@@ -33,12 +41,18 @@ final class FgTransportCosts extends Component
     #[Url]
     public string $status = 'all';
 
-    // Edit modal state
-    public bool $showEditModal = false;
+    public string $density = 'comfortable';
+
+    // Unified slide-over drawer state
+    public bool $showDrawer = false;
+
+    public string $drawerTab = 'revise';
 
     public string $editingItemCode = '';
 
     public string $editingItemName = '';
+
+    public ?int $editingStdPack = null;
 
     public string $currency = 'IDR';
 
@@ -50,12 +64,8 @@ final class FgTransportCosts extends Component
 
     public string $notes = '';
 
-    // History modal state
-    public bool $showHistoryModal = false;
-
-    public string $historyItemCode = '';
-
-    public string $historyItemName = '';
+    /** @var array{currency:string, cost_basis:string, amount:float, effective_from:string|null}|null */
+    public ?array $activeCostSnapshot = null;
 
     /** @var array<int, array<string, mixed>> */
     public array $historyRows = [];
@@ -83,25 +93,80 @@ final class FgTransportCosts extends Component
         $this->resetPage();
     }
 
-    public function openEditModal(string $itemCode, string $itemName = ''): void
+    public function setStatus(string $status): void
     {
+        if (in_array($status, ['all', 'configured', 'missing'], true)) {
+            $this->status = $status;
+            $this->resetPage();
+        }
+    }
+
+    public function setDensity(string $density): void
+    {
+        if (in_array($density, ['compact', 'comfortable'], true)) {
+            $this->density = $density;
+        }
+    }
+
+    public function openDrawer(
+        string $itemCode,
+        string $itemName = '',
+        ?int $stdPack = null,
+        string $tab = 'revise',
+    ): void {
         $this->resetValidation();
-        $active = app(FgTransportCostService::class)->getActiveCost($itemCode);
+        $service = app(FgTransportCostService::class);
+        $active = $service->getActiveCost($itemCode);
 
         $this->editingItemCode = $itemCode;
         $this->editingItemName = $itemName;
+        $this->editingStdPack = $stdPack;
+        $this->drawerTab = in_array($tab, ['revise', 'history'], true) ? $tab : 'revise';
+
+        $this->activeCostSnapshot = $active !== null
+            ? [
+                'currency' => $active->currency,
+                'cost_basis' => $active->cost_basis,
+                'amount' => (float) $active->amount,
+                'effective_from' => $active->effective_from?->toDateString(),
+            ]
+            : null;
+
         $this->currency = $active?->currency ?? 'IDR';
         $this->costBasis = $active?->cost_basis ?? 'per_pcs';
         $this->amount = $active !== null ? (string) (float) $active->amount : '';
         $this->effectiveFrom = now()->toDateString();
-        $this->notes = $active?->notes ?? '';
-        $this->showEditModal = true;
+        $this->notes = '';
+
+        $this->loadHistory($service, $itemCode);
+        $this->showDrawer = true;
     }
 
-    public function closeEditModal(): void
+    public function closeDrawer(): void
     {
-        $this->showEditModal = false;
+        $this->showDrawer = false;
         $this->resetValidation();
+    }
+
+    public function switchDrawerTab(string $tab): void
+    {
+        if (in_array($tab, ['revise', 'history'], true)) {
+            $this->drawerTab = $tab;
+        }
+    }
+
+    public function applyReasonPreset(string $preset): void
+    {
+        if (! in_array($preset, self::REASON_PRESETS, true)) {
+            return;
+        }
+
+        $current = trim($this->notes);
+        if ($current === '') {
+            $this->notes = $preset;
+        } elseif (! str_contains($current, $preset)) {
+            $this->notes = $preset . ' — ' . $current;
+        }
     }
 
     public function saveCost(FgTransportCostService $service): void
@@ -115,7 +180,7 @@ final class FgTransportCosts extends Component
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $service->setCost(
+        $saved = $service->setCost(
             itemCode: $this->editingItemCode,
             amount: $this->amount,
             currency: $this->currency,
@@ -125,34 +190,16 @@ final class FgTransportCosts extends Component
             userId: auth()->id(),
         );
 
-        $this->showEditModal = false;
+        $this->activeCostSnapshot = [
+            'currency' => $saved->currency,
+            'cost_basis' => $saved->cost_basis,
+            'amount' => (float) $saved->amount,
+            'effective_from' => $saved->effective_from?->toDateString(),
+        ];
+
+        $this->loadHistory($service, $this->editingItemCode);
+        $this->showDrawer = false;
         session()->flash('success', "Transport cost saved for {$this->editingItemCode}.");
-    }
-
-    public function openHistoryModal(string $itemCode, string $itemName, FgTransportCostService $service): void
-    {
-        $this->historyItemCode = $itemCode;
-        $this->historyItemName = $itemName;
-        $this->historyRows = $service->getHistory($itemCode)
-            ->map(static fn (FgTransportCost $row): array => [
-                'id' => $row->id,
-                'currency' => $row->currency,
-                'cost_basis' => $row->cost_basis,
-                'amount' => (float) $row->amount,
-                'effective_from' => $row->effective_from?->toDateString(),
-                'effective_to' => $row->effective_to?->toDateString(),
-                'is_active' => $row->is_active,
-                'notes' => $row->notes,
-                'created_by' => $row->creator?->name ?? 'System',
-                'updated_at' => $row->updated_at?->format('Y-m-d H:i'),
-            ])
-            ->all();
-        $this->showHistoryModal = true;
-    }
-
-    public function closeHistoryModal(): void
-    {
-        $this->showHistoryModal = false;
     }
 
     public function openImportModal(): void
@@ -201,8 +248,106 @@ final class FgTransportCosts extends Component
         );
     }
 
+    public function isBackdated(): bool
+    {
+        $activeDate = $this->activeCostSnapshot['effective_from'] ?? null;
+        if ($activeDate === null || trim($this->effectiveFrom) === '') {
+            return false;
+        }
+
+        try {
+            return Carbon::parse($this->effectiveFrom)->startOfDay()
+                ->lte(Carbon::parse($activeDate)->startOfDay());
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * @return array{diff:float, percent:float|null, direction:string}|null
+     */
+    public function getDeltaPreview(): ?array
+    {
+        if ($this->activeCostSnapshot === null || ! is_numeric($this->amount)) {
+            return null;
+        }
+
+        $old = (float) $this->activeCostSnapshot['amount'];
+        $new = (float) $this->amount;
+        $diff = round($new - $old, 4);
+
+        if ($diff === 0.0) {
+            return [
+                'diff' => 0.0,
+                'percent' => 0.0,
+                'direction' => 'same',
+            ];
+        }
+
+        $percent = $old > 0 ? round(($diff / $old) * 100, 2) : null;
+
+        return [
+            'diff' => $diff,
+            'percent' => $percent,
+            'direction' => $diff > 0 ? 'up' : 'down',
+        ];
+    }
+
+    public function getDerivedPerPcs(): ?float
+    {
+        if ($this->costBasis !== 'per_box' || ! $this->editingStdPack || $this->editingStdPack <= 0) {
+            return null;
+        }
+
+        if (! is_numeric($this->amount)) {
+            return null;
+        }
+
+        return round((float) $this->amount / $this->editingStdPack, 4);
+    }
+
+    private function loadHistory(FgTransportCostService $service, string $itemCode): void
+    {
+        $this->historyRows = $service->getHistory($itemCode)
+            ->map(static fn (FgTransportCost $row): array => [
+                'id' => $row->id,
+                'currency' => $row->currency,
+                'cost_basis' => $row->cost_basis,
+                'amount' => (float) $row->amount,
+                'effective_from' => $row->effective_from?->toDateString(),
+                'effective_to' => $row->effective_to?->toDateString(),
+                'is_active' => $row->is_active,
+                'notes' => $row->notes,
+                'created_by' => $row->creator?->name ?? 'System',
+                'updated_at' => $row->updated_at?->format('Y-m-d H:i'),
+            ])
+            ->all();
+    }
+
     public function render(): View
     {
+        $kpiRow = DB::table('sap_inventory_fg as fg')
+            ->leftJoin('fg_transport_costs as tc', function ($join) {
+                $join->on('tc.item_code', '=', 'fg.item_code')
+                    ->where('tc.is_active', '=', true);
+            })
+            ->selectRaw('COUNT(*) as total_count')
+            ->selectRaw('SUM(CASE WHEN tc.id IS NOT NULL THEN 1 ELSE 0 END) as configured_count')
+            ->selectRaw('SUM(CASE WHEN tc.id IS NULL THEN 1 ELSE 0 END) as missing_count')
+            ->selectRaw('MAX(tc.updated_at) as last_updated_at')
+            ->first();
+
+        $totalCount = (int) ($kpiRow->total_count ?? 0);
+        $configuredCount = (int) ($kpiRow->configured_count ?? 0);
+        $missingCount = (int) ($kpiRow->missing_count ?? 0);
+        $coveragePercent = $totalCount > 0 ? round(($configuredCount / $totalCount) * 100, 1) : 0.0;
+        $lastUpdatedLabel = $kpiRow?->last_updated_at
+            ? Carbon::parse($kpiRow->last_updated_at)->diffForHumans()
+            : 'Never';
+        $lastUpdatedAbsolute = $kpiRow?->last_updated_at
+            ? Carbon::parse($kpiRow->last_updated_at)->format('Y-m-d H:i')
+            : '';
+
         $query = DB::table('sap_inventory_fg as fg')
             ->leftJoin('fg_transport_costs as tc', function ($join) {
                 $join->on('tc.item_code', '=', 'fg.item_code')
@@ -252,6 +397,18 @@ final class FgTransportCosts extends Component
             'itemGroups' => $itemGroups,
             'costBases' => FgTransportCost::COST_BASES,
             'currencies' => FgTransportCost::CURRENCIES,
+            'reasonPresets' => self::REASON_PRESETS,
+            'kpis' => [
+                'total' => $totalCount,
+                'configured' => $configuredCount,
+                'missing' => $missingCount,
+                'coverage' => $coveragePercent,
+                'last_updated' => $lastUpdatedLabel,
+                'last_updated_abs' => $lastUpdatedAbsolute,
+            ],
+            'isBackdated' => $this->isBackdated(),
+            'deltaPreview' => $this->getDeltaPreview(),
+            'derivedPerPcs' => $this->getDerivedPerPcs(),
         ]);
     }
 }

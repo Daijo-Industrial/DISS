@@ -107,34 +107,54 @@ final class FgTransportCostTest extends TestCase
 
         DB::table('sap_inventory_fg')->updateOrInsert(
             ['item_code' => 'FG-UI-001'],
-            ['item_name' => 'UI Test Finished Good', 'item_group' => 103, 'warehouse' => 'WH-FG']
+            [
+                'item_name' => 'UI Test Finished Good',
+                'item_group' => 103,
+                'warehouse' => 'WH-FG',
+                'standar_packing' => 20,
+            ]
         );
 
         $this->actingAs($user)
             ->get(route('fg-transport-costs.index'))
             ->assertOk()
-            ->assertSee('FG-UI-001');
+            ->assertSee('FG-UI-001')
+            ->assertSee('Total FGs')
+            ->assertSee('Missing Cost');
 
         Livewire::actingAs($user)
             ->test(FgTransportCosts::class)
             ->set('search', 'FG-UI-001')
             ->assertSee('UI Test Finished Good')
-            ->call('openEditModal', 'FG-UI-001', 'UI Test Finished Good')
+            ->call('setDensity', 'compact')
+            ->assertSet('density', 'compact')
+            ->call('openDrawer', 'FG-UI-001', 'UI Test Finished Good', 20, 'revise')
+            ->assertSet('showDrawer', true)
+            ->assertSet('drawerTab', 'revise')
             ->set('currency', 'USD')
-            ->set('costBasis', 'per_trip')
-            ->set('amount', '12.3456')
+            ->set('costBasis', 'per_box')
+            ->set('amount', '20.0000')
+            ->assertSee('Derived unit cost')
             ->set('effectiveFrom', '2026-12-28')
-            ->set('notes', 'UI Revision')
+            ->call('applyReasonPreset', 'Vendor Rate Change')
+            ->assertSet('notes', 'Vendor Rate Change')
             ->call('saveCost')
             ->assertHasNoErrors()
-            ->call('openHistoryModal', 'FG-UI-001', 'UI Test Finished Good')
-            ->assertSet('showHistoryModal', true)
-            ->assertCount('historyRows', 1);
+            ->call('openDrawer', 'FG-UI-001', 'UI Test Finished Good', 20, 'history')
+            ->assertSet('showDrawer', true)
+            ->assertSet('drawerTab', 'history')
+            ->assertCount('historyRows', 1)
+            ->call('switchDrawerTab', 'revise')
+            ->set('effectiveFrom', '2026-12-01')
+            ->assertSee('Backdate notice')
+            ->set('amount', '25.0000')
+            ->assertSee('+5.0000');
 
         $active = $this->service->getActiveCost('FG-UI-001');
         $this->assertNotNull($active);
         $this->assertSame('USD', $active->currency);
-        $this->assertSame('per_trip', $active->cost_basis);
-        $this->assertEquals(12.3456, (float) $active->amount);
+        $this->assertSame('per_box', $active->cost_basis);
+        $this->assertEquals(20.0, (float) $active->amount);
+        $this->assertSame('Vendor Rate Change', $active->notes);
     }
 }
