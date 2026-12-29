@@ -302,7 +302,7 @@ class NavigationService
                 'type' => 'group',
                 'label' => 'Operations',
                 'icon' => 'truck',
-                'permission' => 'ops.view',
+                'permission' => ['ops.view', 'fg-transport-cost.view', 'fg-transport-cost.manage'],
                 'priority' => 80,
                 'children' => [
                     [
@@ -353,6 +353,13 @@ class NavigationService
                         'icon' => 'currency-dollar',
                         'active' => request()->routeIs('department-expenses.*'),
                         'permission' => 'expense.view',
+                    ],
+                    [
+                        'label' => 'FG Transport Costs',
+                        'route' => 'fg-transport-costs.index',
+                        'icon' => 'truck',
+                        'active' => request()->routeIs('fg-transport-costs.*'),
+                        'permission' => ['fg-transport-cost.view', 'fg-transport-cost.manage'],
                     ],
                 ],
             ],

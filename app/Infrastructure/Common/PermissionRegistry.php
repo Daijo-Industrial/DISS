@@ -140,6 +140,20 @@ class PermissionRegistry
                     'manager' => ['ops.view', 'spk.view'],
                 ],
             ],
+            'FG Transport Costs' => [
+                'permissions' => [
+                    'fg-transport-cost.view', 'fg-transport-cost.manage',
+                ],
+                'roles' => [
+                    'admin' => ['fg-transport-cost.view', 'fg-transport-cost.manage'],
+                    'finance' => ['fg-transport-cost.view', 'fg-transport-cost.manage'],
+                    'accounting' => ['fg-transport-cost.view'],
+                    'purchasing' => ['fg-transport-cost.view'],
+                    'operations' => ['fg-transport-cost.view', 'fg-transport-cost.manage'],
+                    'logistics' => ['fg-transport-cost.view', 'fg-transport-cost.manage'],
+                    'manager' => ['fg-transport-cost.view'],
+                ],
+            ],
             'Fleet Management' => [
                 'permissions' => [
                     'fleet.view', 'fleet.manage', 'fleet.inspect', 'fleet.documents', 'fleet.view-costs',

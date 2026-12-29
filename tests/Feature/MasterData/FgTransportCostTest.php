@@ -104,6 +104,9 @@ final class FgTransportCostTest extends TestCase
     public function test_livewire_page_lists_saves_and_shows_history(): void
     {
         $user = User::factory()->create();
+        $viewPerm = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'fg-transport-cost.view']);
+        $managePerm = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'fg-transport-cost.manage']);
+        $user->givePermissionTo([$viewPerm, $managePerm]);
 
         DB::table('sap_inventory_fg')->updateOrInsert(
             ['item_code' => 'FG-UI-001'],
@@ -156,5 +159,35 @@ final class FgTransportCostTest extends TestCase
         $this->assertSame('per_box', $active->cost_basis);
         $this->assertEquals(20.0, (float) $active->amount);
         $this->assertSame('Vendor Rate Change', $active->notes);
+    }
+
+    public function test_sidebar_shows_fg_transport_costs_only_for_authorized_users(): void
+    {
+        $unauthorized = User::factory()->create();
+        $authorized = User::factory()->create();
+
+        $permission = \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'fg-transport-cost.view']);
+        $authorized->givePermissionTo($permission);
+
+        $this->actingAs($authorized);
+        $authMenu = \App\Services\NavigationService::getPersonalizedMenu();
+        $authLabels = collect($authMenu)
+            ->flatMap(fn (array $item) => $item['children'] ?? [$item])
+            ->pluck('label')
+            ->all();
+        $this->assertContains('FG Transport Costs', $authLabels);
+
+        $this->actingAs($unauthorized);
+        $unauthMenu = \App\Services\NavigationService::getPersonalizedMenu();
+        $unauthLabels = collect($unauthMenu)
+            ->flatMap(fn (array $item) => $item['children'] ?? [$item])
+            ->pluck('label')
+            ->all();
+        $this->assertNotContains('FG Transport Costs', $unauthLabels);
+
+        // Route-level enforcement
+        $this->actingAs($unauthorized)
+            ->get(route('fg-transport-costs.index'))
+            ->assertForbidden();
     }
 }

@@ -171,6 +171,8 @@ final class FgTransportCosts extends Component
 
     public function saveCost(FgTransportCostService $service): void
     {
+        abort_unless(auth()->user()?->can('fg-transport-cost.manage'), 403);
+
         $this->validate([
             'editingItemCode' => ['required', 'string', 'max:255'],
             'currency' => ['required', 'string', 'size:3'],
@@ -218,6 +220,8 @@ final class FgTransportCosts extends Component
 
     public function importExcel(FgTransportCostService $service): void
     {
+        abort_unless(auth()->user()?->can('fg-transport-cost.manage'), 403);
+
         $this->validate([
             'importFile' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:10240'],
         ]);
@@ -409,6 +413,7 @@ final class FgTransportCosts extends Component
             'isBackdated' => $this->isBackdated(),
             'deltaPreview' => $this->getDeltaPreview(),
             'derivedPerPcs' => $this->getDerivedPerPcs(),
+            'canManage' => (bool) auth()->user()?->can('fg-transport-cost.manage'),
         ]);
     }
 }
