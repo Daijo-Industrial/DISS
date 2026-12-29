@@ -4,6 +4,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeMasterController;
 use App\Http\Controllers\ImportJobController;
 use App\Http\Controllers\UpdateDailyController;
+use App\Livewire\MasterData\FgTransportCosts;
 use App\Livewire\MasterDataPart\ImportParts;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,9 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->group(function () {
     // Parts Import
     Route::get('/import-parts', ImportParts::class)->name('import.parts');
+
+    // FG Transport Costs
+    Route::get('/fg-transport-costs', FgTransportCosts::class)->name('fg-transport-costs.index');
 
     // Employee Master Data
     Route::get('/employee-master', [EmployeeMasterController::class, 'index'])->name('employeemaster');
