@@ -19,8 +19,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
 
-    {{-- Compiled Assets --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Compiled Assets (CSS only on guest pages; no heavy app bundle / WebSockets) --}}
+    @vite(['resources/css/app.css'])
 
     @stack('head')
 </head>
@@ -28,22 +28,7 @@
 <body class="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 px-4 py-10 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 relative">
     {{-- Subtle dot-grid backdrop --}}
     <div aria-hidden="true"
-        class="pointer-events-none fixed inset-0 z-0 opacity-[0.35]"
-        style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px;"></div>
-
-    {{-- Top-right Language Switcher --}}
-    <div class="absolute top-5 right-5 z-30">
-        <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm">
-            <a href="{{ route('locale.switch', 'id') }}"
-               class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors {{ app()->getLocale() === 'id' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
-                🇮🇩 ID
-            </a>
-            <a href="{{ route('locale.switch', 'en') }}"
-               class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors {{ app()->getLocale() === 'en' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }}">
-                🇬🇧 EN
-            </a>
-        </div>
-    </div>
+        class="guest-dot-grid pointer-events-none fixed inset-0 z-0 opacity-[0.35]"></div>
 
     <div class="w-full max-w-[420px] relative z-10">
         {{-- Brand Header --}}

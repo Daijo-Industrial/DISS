@@ -28,16 +28,19 @@
                         {{ session('status') }}
                     </p>
                     @if (session('submitted_ticket_number') && session('submitted_ticket_nik'))
-                        <div class="mt-2.5">
-                            <a href="{{ route('support.track', ['ticket' => session('submitted_ticket_number'), 'nik' => session('submitted_ticket_nik')]) }}"
+                        <form method="POST" action="{{ route('support.track') }}" class="mt-2.5">
+                            @csrf
+                            <input type="hidden" name="ticket" value="{{ session('submitted_ticket_number') }}">
+                            <input type="hidden" name="nik" value="{{ session('submitted_ticket_nik') }}">
+                            <button type="submit"
                                 class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors">
                                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                 </svg>
                                 <span>{{ __('ticketing.login_help.track_progress') }}</span>
-                            </a>
-                        </div>
+                            </button>
+                        </form>
                     @endif
                 </div>
             </div>
@@ -74,9 +77,10 @@
             </div>
 
             @if (session('unverified_email'))
+                @php session()->keep(['unverified_email']); @endphp
                 <div class="mt-3 pt-2.5 border-t border-rose-200/70 flex items-center justify-between gap-2">
                     <span class="text-xs font-medium text-rose-700">Need a new verification link?</span>
-                    <a href="{{ route('verification.resend.form', ['email' => session('unverified_email')]) }}"
+                    <a href="{{ route('verification.resend.form') }}"
                         class="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-rose-700 transition-colors shrink-0">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -105,7 +109,7 @@
                             d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
                     </svg>
                 </div>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" maxlength="255" autocapitalize="none" spellcheck="false"
                     class="block w-full rounded-lg border border-slate-200 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-colors
                            hover:border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                     placeholder="your.email@example.com">
@@ -138,7 +142,6 @@
                            hover:border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                     placeholder="••••••••">
                 <button type="button" id="togglePasswordBtn" aria-label="Show password"
-                    onclick="togglePasswordVisibility()"
                     class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors focus:outline-none">
                     <svg id="passwordEyeIcon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -178,7 +181,7 @@
         {{-- Secondary actions --}}
         <div class="mt-2 pt-4 border-t border-slate-100 flex flex-col items-center gap-2">
             {{-- IT Support Help Quick Trigger --}}
-            <button type="button" onclick="openLoginHelpModal('new')"
+            <button type="button" data-open-help-modal="new"
                 class="text-xs font-medium text-slate-600 hover:text-indigo-600 transition-colors inline-flex items-center gap-1.5 focus:outline-none focus:underline">
                 <svg class="h-3.5 w-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -203,7 +206,7 @@
     {{-- Floating IT Concierge Bubble Button (Identical to inside-app IT Concierge) --}}
     <button type="button"
         id="guestConciergeToggleBtn"
-        onclick="toggleLoginHelpModal()"
+        data-toggle-help-modal
         aria-expanded="false"
         aria-label="Toggle IT Concierge"
         class="fixed bottom-6 right-6 z-[100] flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white shadow-2xl shadow-indigo-500/30 hover:bg-slate-800 transition-transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
@@ -221,6 +224,7 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="loginHelpModalTitle"
+        data-auto-open="{{ $errors->hasAny($modalErrorKeys ?? ['nik', 'nik_or_email', 'issue_type', 'description', 'contact_number']) ? 'true' : 'false' }}"
         class="fixed bottom-24 right-4 sm:right-6 z-[100] hidden w-[calc(100vw-2rem)] sm:w-[420px] rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex-col max-h-[calc(100vh-8rem)] transition-all duration-200">
         
         {{-- Header --}}
@@ -237,7 +241,7 @@
                     <p class="text-[11px] text-slate-400 mt-0.5">{{ __('ticketing.login_help.modal_subtitle') }}</p>
                 </div>
             </div>
-            <button type="button" onclick="closeLoginHelpModal()" aria-label="Close"
+            <button type="button" data-close-help-modal aria-label="Close"
                 class="text-slate-400 hover:text-white transition-colors p-1">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -248,12 +252,12 @@
         {{-- Tabs --}}
         <div role="tablist" aria-label="Support options" class="flex border-b border-slate-100 bg-slate-50/70 shrink-0">
             <button type="button" role="tab" id="guestTabBtnNew" aria-selected="true" aria-controls="guestTabContentNew"
-                onclick="switchGuestTab('new')"
+                data-guest-tab="new"
                 class="flex-1 py-3 text-xs font-semibold uppercase tracking-wider text-indigo-600 border-b-2 border-indigo-600 bg-white transition-colors">
                 {{ __('ticketing.concierge.tabs.new') }}
             </button>
             <button type="button" role="tab" id="guestTabBtnTrack" aria-selected="false" aria-controls="guestTabContentTrack"
-                onclick="switchGuestTab('track')"
+                data-guest-tab="track"
                 class="flex-1 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-colors">
                 {{ __('ticketing.login_help.check_status') }}
             </button>
@@ -270,6 +274,9 @@
                             {{ __('ticketing.login_help.nik') }} <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" name="nik" id="nik_input" required value="{{ old('nik', old('nik_or_email')) }}"
+                            maxlength="20" autocapitalize="none" spellcheck="false"
+                            data-msg-email-disabled="{{ __('ticketing.login_help.corporate_email_disabled') }}"
+                            data-msg-nik-valid="{{ __('ticketing.login_help.nik_format_valid') }}"
                             placeholder="{{ __('ticketing.login_help.nik_placeholder') }}"
                             class="block w-full rounded-lg border border-slate-200 py-2.5 px-3 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 bg-white transition-colors">
                         <div id="nik-feedback" aria-live="polite" class="mt-1.5 min-h-[1.25rem] text-[11px] font-medium transition-all duration-200"></div>
@@ -302,6 +309,7 @@
                             {{ __('ticketing.login_help.phone') }}
                         </label>
                         <input type="text" name="contact_number" id="contact_number" value="{{ old('contact_number') }}"
+                            maxlength="30" autocomplete="tel"
                             placeholder="{{ __('ticketing.login_help.phone_placeholder') }}"
                             class="block w-full rounded-lg border border-slate-200 py-2.5 px-3 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 bg-white transition-colors">
                         @error('contact_number')
@@ -313,7 +321,7 @@
                         <label for="description" class="block text-xs font-semibold text-slate-700 mb-1">
                             {{ __('ticketing.login_help.details') }} <span class="text-rose-500">*</span>
                         </label>
-                        <textarea name="description" id="description" rows="3" required
+                        <textarea name="description" id="description" rows="3" required maxlength="2000"
                             placeholder="{{ __('ticketing.login_help.details_placeholder') }}"
                             class="block w-full rounded-lg border border-slate-200 py-2 px-3 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 bg-white transition-colors">{{ old('description') }}</textarea>
                         @error('description')
@@ -341,13 +349,14 @@
                     </p>
                 </div>
 
-                <form method="GET" action="{{ route('support.track') }}" class="space-y-4">
+                <form method="POST" action="{{ route('support.track') }}" class="space-y-4">
+                    @csrf
                     <div>
                         <label for="track_ticket" class="block text-xs font-semibold text-slate-700 mb-1">
                             {{ __('ticketing.track.ticket_number') }} <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="ticket" id="track_ticket" required
-                            value="{{ old('ticket', request('ticket', session('submitted_ticket_number'))) }}"
+                        <input type="text" name="ticket" id="track_ticket" required maxlength="50" autocapitalize="characters" spellcheck="false"
+                            value="{{ old('ticket', session('submitted_ticket_number')) }}"
                             placeholder="{{ __('ticketing.track.ticket_number_placeholder') }}"
                             class="block w-full rounded-lg border border-slate-200 py-2.5 px-3 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 bg-white uppercase font-mono transition-colors">
                     </div>
@@ -356,8 +365,8 @@
                         <label for="track_nik" class="block text-xs font-semibold text-slate-700 mb-1">
                             {{ __('ticketing.track.nik') }} <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="nik" id="track_nik" required
-                            value="{{ old('nik', request('nik', session('submitted_ticket_nik'))) }}"
+                        <input type="text" name="nik" id="track_nik" required maxlength="20" autocapitalize="none" spellcheck="false"
+                            value="{{ old('nik', session('submitted_ticket_nik')) }}"
                             placeholder="{{ __('ticketing.track.nik_placeholder') }}"
                             class="block w-full rounded-lg border border-slate-200 py-2.5 px-3 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 bg-white transition-colors">
                     </div>
@@ -378,154 +387,5 @@
 @endpush
 
 @push('scripts')
-    <script>
-        function togglePasswordVisibility() {
-            const input = document.getElementById('password');
-            const eyeIcon = document.getElementById('passwordEyeIcon');
-            const eyeOffIcon = document.getElementById('passwordEyeOffIcon');
-            const toggleBtn = document.getElementById('togglePasswordBtn');
-            if (!input) return;
-
-            const isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
-            if (eyeIcon) eyeIcon.classList.toggle('hidden', isPassword);
-            if (eyeOffIcon) eyeOffIcon.classList.toggle('hidden', !isPassword);
-            if (toggleBtn) toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
-        }
-
-        function openLoginHelpModal(tab = 'new') {
-            const modal = document.getElementById('loginHelpModal');
-            const iconClosed = document.getElementById('guestConciergeIconClosed');
-            const iconOpen = document.getElementById('guestConciergeIconOpen');
-            const toggleBtn = document.getElementById('guestConciergeToggleBtn');
-
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                if (iconClosed) iconClosed.classList.add('hidden');
-                if (iconOpen) iconOpen.classList.remove('hidden');
-                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
-                switchGuestTab(tab);
-                setTimeout(() => {
-                    document.getElementById(tab === 'new' ? 'nik_input' : 'track_ticket')?.focus();
-                }, 60);
-            }
-        }
-
-        function closeLoginHelpModal() {
-            const modal = document.getElementById('loginHelpModal');
-            const iconClosed = document.getElementById('guestConciergeIconClosed');
-            const iconOpen = document.getElementById('guestConciergeIconOpen');
-            const toggleBtn = document.getElementById('guestConciergeToggleBtn');
-
-            if (modal) {
-                modal.classList.remove('flex');
-                modal.classList.add('hidden');
-                if (iconClosed) iconClosed.classList.remove('hidden');
-                if (iconOpen) iconOpen.classList.add('hidden');
-                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
-            }
-        }
-
-        function toggleLoginHelpModal() {
-            const modal = document.getElementById('loginHelpModal');
-            if (modal && !modal.classList.contains('hidden')) {
-                closeLoginHelpModal();
-            } else {
-                openLoginHelpModal('new');
-            }
-        }
-
-        function switchGuestTab(tab) {
-            const contentNew = document.getElementById('guestTabContentNew');
-            const contentTrack = document.getElementById('guestTabContentTrack');
-            const btnNew = document.getElementById('guestTabBtnNew');
-            const btnTrack = document.getElementById('guestTabBtnTrack');
-
-            if (tab === 'new') {
-                if (contentNew) contentNew.classList.remove('hidden');
-                if (contentTrack) contentTrack.classList.add('hidden');
-                if (btnNew) {
-                    btnNew.className = 'flex-1 py-3 text-xs font-semibold uppercase tracking-wider text-indigo-600 border-b-2 border-indigo-600 bg-white transition-colors';
-                    btnNew.setAttribute('aria-selected', 'true');
-                }
-                if (btnTrack) {
-                    btnTrack.className = 'flex-1 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-colors';
-                    btnTrack.setAttribute('aria-selected', 'false');
-                }
-            } else {
-                if (contentNew) contentNew.classList.add('hidden');
-                if (contentTrack) contentTrack.classList.remove('hidden');
-                if (btnNew) {
-                    btnNew.className = 'flex-1 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-colors';
-                    btnNew.setAttribute('aria-selected', 'false');
-                }
-                if (btnTrack) {
-                    btnTrack.className = 'flex-1 py-3 text-xs font-semibold uppercase tracking-wider text-indigo-600 border-b-2 border-indigo-600 bg-white transition-colors';
-                    btnTrack.setAttribute('aria-selected', 'true');
-                }
-            }
-        }
-
-        const openSupportModal = openLoginHelpModal;
-        const closeSupportModal = closeLoginHelpModal;
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeLoginHelpModal();
-            }
-        });
-
-        document.addEventListener('click', function(e) {
-            const modal = document.getElementById('loginHelpModal');
-            const toggleBtn = document.getElementById('guestConciergeToggleBtn');
-            if (modal && !modal.classList.contains('hidden')) {
-                if (!modal.contains(e.target) && (!toggleBtn || !toggleBtn.contains(e.target))) {
-                    if (!e.target.closest('[onclick*="openLoginHelpModal"]')) {
-                        closeLoginHelpModal();
-                    }
-                }
-            }
-        });
-
-        @if ($errors->hasAny($modalErrorKeys ?? ['nik', 'nik_or_email', 'issue_type', 'description', 'contact_number']))
-            openLoginHelpModal();
-        @endif
-
-        // Client-side format validation strictly for NIK (Option 1: Zero public network requests / anti-enumeration)
-        (function() {
-            const input = document.getElementById('nik_input');
-            const feedback = document.getElementById('nik-feedback');
-            if (!input || !feedback) return;
-
-            input.addEventListener('input', function() {
-                const val = input.value.trim();
-
-                if (!val) {
-                    feedback.replaceChildren();
-                    return;
-                }
-
-                // If user enters an email: show disabled warning
-                if (val.includes('@')) {
-                    feedback.replaceChildren();
-                    const span = document.createElement('span');
-                    span.className = 'inline-flex items-center gap-1 text-rose-600 font-semibold';
-                    span.textContent = '✕ ' + @json(__('ticketing.login_help.corporate_email_disabled'));
-                    feedback.appendChild(span);
-                    return;
-                }
-
-                // If user is entering an NIK: check syntax (alphanumeric, length 3 to 20, no spaces)
-                const nikRegex = /^[a-zA-Z0-9]{3,20}$/;
-                feedback.replaceChildren();
-                if (nikRegex.test(val)) {
-                    const span = document.createElement('span');
-                    span.className = 'inline-flex items-center gap-1 text-emerald-600 font-semibold';
-                    span.textContent = '✓ ' + @json(__('ticketing.login_help.nik_format_valid'));
-                    feedback.appendChild(span);
-                }
-            });
-        })();
-    </script>
+    @vite('resources/js/auth-login.js')
 @endpush
