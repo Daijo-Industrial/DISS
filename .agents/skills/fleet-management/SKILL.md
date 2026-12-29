@@ -74,7 +74,8 @@ Managed by `App\Livewire\Vehicles\InspectionForm`:
 - **Cron**: `php artisan fleet:check-reminders` (scheduled daily at `07:30`).
 - **Thresholds**: H-30, H-14, H-7, and expired (`expired_date <= today`).
 - **Notification**: `VehicleDocumentExpiryNotification` (mail and in-app database bell).
-- **Testing Recipient Scoping**: `fleet:check-reminders` strictly queries users with the `super-admin` role or `PERSONALIA`/`GA` departments. In tests using `DatabaseTransactions`, unseeded test users created via `User::factory()->create()` must be explicitly assigned the `super-admin` role (`$this->user->assignRole('super-admin')`) to receive the notification.
+- **Testing Recipient Scoping**: `fleet:check-reminders` strictly queries users with `is_super_admin = true` or `PERSONALIA`/`GA` departments (the legacy `super-admin` Spatie role was removed in favor of `users.is_super_admin`). In tests using `DatabaseTransactions`, unseeded test users must use `User::factory()->superAdmin()->create()` (or set `is_super_admin = true`) to receive the notification.
+- **Activity Logging & UUID Compatibility**: `Vehicle`, `VehicleDocument`, and `VehicleInspection` use Spatie `LogsActivity`. Because `vehicles.id` is a UUID, `activity_log.subject_id` is altered to `string(36)` nullable (`2026_12_29_153000_change_subject_id_to_string_in_activity_log_table.php`). Never revert `subject_id` to `unsignedBigInteger`, as P2H submissions and vehicle updates will fail.
 
 ## 7. UI Conventions & Responsiveness
 

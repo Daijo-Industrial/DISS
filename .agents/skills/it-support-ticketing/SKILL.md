@@ -54,7 +54,7 @@ A full-lifecycle IT support, service triage, and operational KPI platform suppor
    - When requesters reply: per-message chat emails to IT specialists are suppressed to prevent inbox flooding during rapid back-and-forth discussions.
 7. **07:30 AM (Asia/Jakarta) Morning Operations Digest**:
    - Artisan command `ticketing:daily-digest` runs Monday through Saturday at 07:30 WIB (prior to 08:00 WIB plant operations).
-   - Dual distribution: Team overview to `config('mail.support_address')` / IT admins, plus personal digest to each specialist with active assigned tickets.
+   - Dual distribution: Team overview to `config('mail.support_address')` / IT admins (`is_super_admin = true`, `admin` role, or `ticketing.admin`/`ticketing.manage`), plus personal digest to each specialist with active assigned tickets.
    - Fatigue suppression: completely skips sending if there are 0 active tickets in the queue.
 8. **No Decorative Emojis**:
    - Avoid emojis (e.g. 🌅, 📊, 🚨, 📋, ⏳) in email templates and system communications. Keep all automated text, headers, and tables concise, professional, and direct.
@@ -68,8 +68,9 @@ A full-lifecycle IT support, service triage, and operational KPI platform suppor
 3. **SLA Calculation Formula**:
    $$\text{TTR} = (\text{resolved\_at} - \text{created\_at}) - \text{total\_hold\_time\_minutes}$$
    - SLA timer is paused while ticket is in `On Hold` status.
-4. **GitHub Escalation Security**:
-   - GitHub Issue creation and issue URL linking are strictly gated to authorized IT staff (`canManageTicket` / `ticketing.manage` / `super-admin`). Standard reporters never see GitHub cards or fields.
+4. **GitHub Escalation Security & URL Format**:
+   - GitHub Issue creation and issue URL linking are strictly gated to authorized IT staff (`canManageTicket` / `ticketing.manage` / `isSuperAdmin()`). Standard reporters never see GitHub cards or fields.
+   - GitHub issue templates use Markdown (`.github/ISSUE_TEMPLATE/bug.md`, `feature.md`) with `blank_issues_enabled: true` in `config.yml`. `TicketDetail::getGitHubIssueUrl()` passes pre-filled `labels`, `title`, and Markdown `body` query parameters (do not use legacy `template=*.yml`).
 
 ## Testing & Quality Assurance
 
