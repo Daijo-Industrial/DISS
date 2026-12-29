@@ -44,4 +44,17 @@ class sapInventoryFg extends Model
         'packaging',
         'bom_level',
     ];
+
+    public function activeTransportCost(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(FgTransportCost::class, 'item_code', 'item_code')
+            ->where('is_active', true);
+    }
+
+    public function transportCosts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(FgTransportCost::class, 'item_code', 'item_code')
+            ->orderByDesc('effective_from')
+            ->orderByDesc('id');
+    }
 }
