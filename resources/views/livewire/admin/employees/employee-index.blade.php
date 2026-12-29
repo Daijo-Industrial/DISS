@@ -1,246 +1,200 @@
-<div class="w-full space-y-6">
-    {{-- 1. Dashboard Header --}}
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
-                Employee Master
-            </h1>
-            <p class="mt-1 text-sm text-slate-500">
-                Manage and audit employee records and sync from JPayroll.
-            </p>
-        </div>
+<div class="w-full space-y-5">
+    {{-- Page Header --}}
+    <x-console.page-header title="Employees" subtitle="Employee directory and JPayroll sync">
+        <x-slot:actions>
+            <div x-data="{ open: false, phases: @entangle('syncPhases') }" class="relative">
+                <button type="button" @click="open = !open" wire:loading.attr="disabled"
+                    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-indigo-600 hover:bg-indigo-700 text-xs font-medium text-white transition-colors disabled:opacity-50"
+                    title="Sync from JPayroll">
+                    <i class="bi bi-arrow-repeat text-xs" wire:loading.class="animate-spin" wire:target="sync"></i>
+                    <span>Sync JPayroll</span>
+                </button>
 
-        <div class="flex items-center gap-3">
+                {{-- Phase picker dropdown --}}
+                <div x-show="open" @click.away="open = false" x-transition:enter="transition ease-out duration-100"
+                    x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+                    x-cloak
+                    class="absolute right-0 mt-1.5 w-80 bg-white rounded-lg shadow-lg border border-slate-200 z-[100] overflow-hidden">
+                    <div class="px-3.5 py-2.5 border-b border-slate-200">
+                        <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Sync Phases</p>
+                    </div>
 
-                {{-- Sync Panel (Phase Picker) --}}
-                <div x-data="{ open: false, phases: @entangle('syncPhases') }" class="relative">
-                    <button @click="open = !open" wire:loading.attr="disabled"
-                        class="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-slate-50 shadow-sm hover:bg-slate-900/90 transition-colors disabled:opacity-50"
-                        title="Sync from JPayroll">
-                        <x-bx-refresh class="w-5 h-5" wire:loading.class="animate-spin" wire:target="sync" />
-                        <span>Configure Sync</span>
-                    </button>
-
-                    {{-- Phase picker dropdown --}}
-                    <div x-show="open" @click.away="open = false" x-transition
-                        class="absolute left-0 mt-3 w-80 bg-white rounded-md shadow-lg border border-slate-200 z-[100] overflow-hidden"
-                        style="display:none;">
-                        <div class="px-5 py-4 border-b border-slate-200">
-                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Select Sync Phases</p>
-                        </div>
-
-                        <div class="p-4 space-y-2">
-                            {{-- Employees --}}
-                            <label class="flex items-center gap-3 p-3 rounded-md cursor-pointer hover:bg-slate-50 transition-colors group">
-                                <input type="checkbox" x-model="phases" value="employees"
-                                    class="w-4 h-4 rounded text-slate-900 border-slate-300 focus:ring-slate-950">
-                                <div class="flex-1">
-                                    <div class="flex items-center gap-2">
-                                        <x-bx-user class="text-slate-600 w-4 h-4" />
-                                        <span class="text-xs font-semibold text-slate-900">Employee Master</span>
-                                    </div>
-                                    <p class="text-[10px] text-slate-500 mt-0.5 ml-6">Upsert employee records from JPayroll</p>
-                                </div>
-                            </label>
-
-                            {{-- Annual Leave --}}
-                            <label class="flex items-center gap-3 p-3 rounded-md cursor-pointer hover:bg-slate-50 transition-colors group">
-                                <input type="checkbox" x-model="phases" value="annual_leave"
-                                    class="w-4 h-4 rounded text-slate-900 border-slate-300 focus:ring-slate-950">
-                                <div class="flex-1">
-                                    <div class="flex items-center gap-2">
-                                        <x-bx-calendar-check class="text-slate-600 w-4 h-4" />
-                                        <span class="text-xs font-semibold text-slate-900">Annual Leave</span>
-                                    </div>
-                                    <p class="text-[10px] text-slate-500 mt-0.5 ml-6">Refresh leave balance quotas</p>
-                                </div>
-                            </label>
-
-                            {{-- Attendance --}}
-                            <label class="flex items-center gap-3 p-3 rounded-md cursor-pointer hover:bg-slate-50 transition-colors group">
-                                <input type="checkbox" x-model="phases" value="attendance"
-                                    class="w-4 h-4 rounded text-slate-900 border-slate-300 focus:ring-slate-950">
-                                <div class="flex-1">
-                                    <div class="flex items-center gap-2">
-                                        <x-bx-time class="text-slate-600 w-4 h-4" />
-                                        <span class="text-xs font-semibold text-slate-900">Attendance Records</span>
-                                    </div>
-                                    <p class="text-[10px] text-slate-500 mt-0.5 ml-6">Import raw daily attendance data</p>
-                                </div>
-                            </label>
-
-                            {{-- Date range (shown only when attendance is ticked) --}}
-                            <div x-show="phases.includes('attendance')" x-transition style="display: none;" class="ml-7 mt-1 p-3 bg-slate-50 rounded-md border border-slate-200 space-y-2">
-                                <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Attendance Date Range</p>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label class="text-[10px] font-medium text-slate-500 uppercase">From</label>
-                                        <input type="date" wire:model="syncFromDate"
-                                            class="w-full mt-1 px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:ring-1 focus:ring-slate-950 outline-none">
-                                    </div>
-                                    <div>
-                                        <label class="text-[10px] font-medium text-slate-500 uppercase">To</label>
-                                        <input type="date" wire:model="syncToDate"
-                                            class="w-full mt-1 px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:ring-1 focus:ring-slate-950 outline-none">
-                                    </div>
-                                </div>
-                                <p class="text-[8px] text-slate-400">Defaults to start of month &rarr; yesterday.</p>
+                    <div class="p-2.5 space-y-1">
+                        <label class="flex items-start gap-2.5 p-2 rounded-md cursor-pointer hover:bg-slate-50 transition-colors">
+                            <input type="checkbox" x-model="phases" value="employees"
+                                class="mt-0.5 w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500">
+                            <div class="flex-1 min-w-0">
+                                <div class="text-xs font-medium text-slate-900">Employee Master</div>
+                                <p class="text-[11px] text-slate-500">Upsert employee records from JPayroll</p>
                             </div>
-                        </div>
+                        </label>
 
-                        <div class="px-4 pb-4 flex items-center justify-between gap-3 border-t border-slate-200 pt-3">
-                            <span class="text-xs text-slate-500">
-                                <span x-text="phases.length"></span> phase(s) selected
-                            </span>
-                            <button wire:click="sync" @click="open = false"
-                                wire:loading.attr="disabled"
-                                :disabled="phases.length === 0"
-                                class="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-md text-xs font-medium hover:bg-slate-900/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-                                <x-bx-search-alt class="w-4 h-4" wire:loading.class="hidden" wire:target="sync" />
-                                <x-bx-loader-alt class="animate-spin w-4 h-4 hidden" wire:loading.class.remove="hidden" wire:target="sync" />
-                                Preview
-                            </button>
+                        <label class="flex items-start gap-2.5 p-2 rounded-md cursor-pointer hover:bg-slate-50 transition-colors">
+                            <input type="checkbox" x-model="phases" value="annual_leave"
+                                class="mt-0.5 w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500">
+                            <div class="flex-1 min-w-0">
+                                <div class="text-xs font-medium text-slate-900">Annual Leave</div>
+                                <p class="text-[11px] text-slate-500">Refresh leave balance quotas</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-2.5 p-2 rounded-md cursor-pointer hover:bg-slate-50 transition-colors">
+                            <input type="checkbox" x-model="phases" value="attendance"
+                                class="mt-0.5 w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500">
+                            <div class="flex-1 min-w-0">
+                                <div class="text-xs font-medium text-slate-900">Attendance Records</div>
+                                <p class="text-[11px] text-slate-500">Import raw daily attendance data</p>
+                            </div>
+                        </label>
+
+                        <div x-show="phases.includes('attendance')" x-cloak class="mx-2 mt-1 p-2.5 bg-slate-50 rounded-md border border-slate-200 space-y-2">
+                            <p class="text-[11px] font-medium text-slate-600">Date Range</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-[11px] text-slate-500">From</label>
+                                    <input type="date" wire:model="syncFromDate"
+                                        class="w-full mt-0.5 px-2 py-1 text-xs bg-white border border-slate-200 rounded-md focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-mono">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] text-slate-500">To</label>
+                                    <input type="date" wire:model="syncToDate"
+                                        class="w-full mt-0.5 px-2 py-1 text-xs bg-white border border-slate-200 rounded-md focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-mono">
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Defaults to start of month to yesterday.</p>
                         </div>
                     </div>
 
-                    {{-- History button --}}
-                    <div x-data="{ histOpen: false }" class="absolute left-full ml-2 top-0">
-                        <button @click="histOpen = !histOpen"
-                            class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors bg-white"
-                            title="View Sync History">
-                            <x-bx-history class="w-5 h-5" />
+                    <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50">
+                        <span class="text-[11px] text-slate-500 tabular-nums">
+                            <span x-text="phases.length"></span> selected
+                        </span>
+                        <button type="button" wire:click="sync" @click="open = false"
+                            wire:loading.attr="disabled"
+                            :disabled="phases.length === 0"
+                            class="inline-flex items-center gap-1.5 h-7 px-3 bg-indigo-600 text-white rounded-md text-xs font-medium hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i class="bi bi-arrow-repeat text-xs hidden" wire:loading.class.remove="hidden" wire:loading.class="animate-spin" wire:target="sync"></i>
+                            Preview
                         </button>
-
-                        <div x-show="histOpen" @click.away="histOpen = false" x-transition
-                            class="absolute left-0 sm:left-auto sm:right-0 mt-3 w-72 bg-white rounded-md shadow-lg border border-slate-200 py-4 z-[100] overflow-hidden"
-                            style="display: none;">
-                            <div class="px-6 pb-2 border-b border-slate-200">
-                                <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Recent Syncs</h4>
-                            </div>
-                            <div class="max-h-64 overflow-y-auto custom-scrollbar">
-                                @forelse($this->recentSyncs as $log)
-                                    <button wire:click="viewLog({{ $log->id }})" @click="histOpen = false"
-                                        class="w-full px-6 py-2 flex items-center justify-between hover:bg-slate-50 transition-colors group/row">
-                                        <div class="flex items-center gap-3">
-                                            <div class="h-1.5 w-1.5 rounded-full {{ $log->status === 'completed' ? 'bg-emerald-500' : ($log->status === 'running' ? 'bg-blue-500 animate-pulse' : 'bg-slate-400') }}"></div>
-                                            <div class="text-left">
-                                                <span class="text-[10px] font-bold text-slate-900">{{ $log->started_at?->format('d M, H:i') }}</span>
-                                                @php
-                                                    $snapshotPhases = $log->results_snapshot['phases'] ?? [];
-                                                @endphp
-                                                @if(count($snapshotPhases))
-                                                    <span class="mx-1 text-slate-300">·</span>
-                                                    <span class="text-[9px] font-medium text-purple-500 uppercase tracking-tighter">{{ implode(', ', $snapshotPhases) }}</span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                        <x-bx-right-arrow-alt class="text-slate-300 opacity-0 group-hover/row:opacity-100 group-hover/row:translate-x-1 transition-all" />
-                                    </button>
-                                @empty
-                                    <div class="px-6 py-4">
-                                        <p class="text-xs text-slate-400">No recent syncs found.</p>
-                                    </div>
-                                @endforelse
-                            </div>
-                        </div>
                     </div>
                 </div>
+            </div>
 
-        </div>
-    </div>
+            {{-- Sync History --}}
+            <div x-data="{ histOpen: false }" class="relative">
+                <button type="button" @click="histOpen = !histOpen"
+                    class="inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                    title="Sync History">
+                    <i class="bi bi-clock-history text-xs text-slate-500"></i>
+                    <span class="hidden sm:inline">History</span>
+                </button>
 
-    {{-- 2. Search & Filtering System (Alpine + TALL) --}}
-    <div class="rounded-md border border-slate-200 bg-white p-4" x-data="{
+                <div x-show="histOpen" @click.away="histOpen = false" x-transition:enter="transition ease-out duration-100"
+                    x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+                    x-cloak
+                    class="absolute right-0 mt-1.5 w-72 bg-white rounded-lg shadow-lg border border-slate-200 z-[100] overflow-hidden">
+                    <div class="px-3.5 py-2 border-b border-slate-200">
+                        <h4 class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Recent Syncs</h4>
+                    </div>
+                    <div class="max-h-64 overflow-y-auto divide-y divide-slate-100 custom-scrollbar">
+                        @forelse($this->recentSyncs as $log)
+                            <button type="button" wire:click="viewLog({{ $log->id }})" @click="histOpen = false"
+                                class="w-full px-3.5 py-2.5 flex items-center justify-between hover:bg-slate-50 transition-colors text-left">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="h-1.5 w-1.5 rounded-full shrink-0 {{ $log->status === 'completed' ? 'bg-emerald-500' : ($log->status === 'running' ? 'bg-blue-500' : 'bg-slate-400') }}"></span>
+                                    <div class="min-w-0">
+                                        <span class="block text-xs font-mono font-medium text-slate-900 tabular-nums">{{ $log->started_at?->format('d M, H:i') }}</span>
+                                        @php
+                                            $snapshotPhases = $log->results_snapshot['phases'] ?? [];
+                                        @endphp
+                                        @if(count($snapshotPhases))
+                                            <span class="block text-[11px] text-slate-500 truncate">{{ implode(', ', $snapshotPhases) }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                                <i class="bi bi-chevron-right text-[10px] text-slate-400 shrink-0"></i>
+                            </button>
+                        @empty
+                            <p class="px-3.5 py-4 text-xs text-slate-400">No recent syncs.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </x-slot:actions>
+    </x-console.page-header>
+
+    {{-- Filters --}}
+    <div class="rounded-lg border border-slate-200 bg-white p-3" x-data="{
         localOpen: @js($showAdvancedFilters),
         init() {
             this.$watch('localOpen', value => $wire.set('showAdvancedFilters', value, false))
         }
     }">
-        <div class="flex flex-col lg:flex-row gap-4 justify-between items-center">
-            {{-- Search --}}
-            <div class="relative w-full lg:w-96">
-                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                    <svg class="h-4 w-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                </div>
+        <div class="flex flex-col lg:flex-row gap-3 justify-between items-center">
+            <div class="relative w-full lg:w-80">
+                <i class="bi bi-search text-xs text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input type="text" wire:model.live.debounce.300ms="search" autofocus
-                    class="flex h-9 w-full rounded-md border border-slate-200 bg-transparent py-1 pl-9 pr-3 text-sm focus:outline-none focus:ring-1 focus:ring-slate-950 transition-colors placeholder:text-slate-500"
+                    class="flex h-8 w-full rounded-md border border-slate-200 bg-slate-50 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
                     placeholder="Search name or NIK...">
             </div>
 
-            <div class="flex flex-wrap items-center gap-4 w-full lg:w-auto justify-end">
-                {{-- Active Toggle --}}
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" wire:model.live="activeOnly" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-950">
-                    <span class="text-sm font-medium text-slate-700">Active Only</span>
+            <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
+                <label class="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-slate-700">
+                    <input type="checkbox" wire:model.live="activeOnly" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    Active only
                 </label>
 
-                {{-- Toggle Advanced --}}
-                <button @click="localOpen = !localOpen"
-                    class="inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium border transition-colors"
-                    :class="localOpen ? 'bg-slate-100 text-slate-900 border-slate-200' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
-                    title="Advanced Filters">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
+                <button type="button" @click="localOpen = !localOpen"
+                    class="inline-flex items-center gap-1.5 h-8 rounded-md px-2.5 text-xs font-medium border transition-colors"
+                    :class="localOpen ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'">
+                    <i class="bi bi-funnel text-xs"></i>
                     Filters
                 </button>
 
-                {{-- Row Density Selector --}}
                 <select wire:model.live="perPage"
-                    class="flex h-9 w-32 rounded-md border border-slate-200 bg-transparent px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-slate-950">
+                    class="h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
                     @foreach ([10, 25, 50, 100] as $option)
                         <option value="{{ $option }}">{{ $option }} / page</option>
                     @endforeach
                 </select>
 
-                {{-- Reset Filters --}}
-                <button wire:click="resetFilters"
-                    class="p-2 text-slate-400 hover:text-rose-600 transition-colors rounded-lg hover:bg-rose-50"
-                    title="Clear All Filters">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                <button type="button" wire:click="resetFilters"
+                    class="h-8 w-8 inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
+                    title="Clear filters">
+                    <i class="bi bi-x-lg text-xs"></i>
                 </button>
             </div>
         </div>
 
-        {{-- Advanced Filters Panel --}}
-        <div x-show="localOpen" x-collapse x-cloak class="mt-4 pt-4 border-t border-slate-200">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {{-- Branch Filter --}}
+        <div x-show="localOpen" x-collapse x-cloak class="mt-3 pt-3 border-t border-slate-200">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Branch</label>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Branch</label>
                     <select wire:model.live="branch"
-                        class="flex h-9 w-full rounded-md border border-slate-200 bg-transparent px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-slate-950">
-                        <option value="">All Branches</option>
+                        class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="">All branches</option>
                         @foreach ($this->availableBranches as $b)
                             <option value="{{ $b }}">{{ $b }}</option>
                         @endforeach
                     </select>
                 </div>
 
-                {{-- Department Filter --}}
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Department</label>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Department</label>
                     <select wire:model.live="deptCode"
-                        class="flex h-9 w-full rounded-md border border-slate-200 bg-transparent px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-slate-950">
-                        <option value="">All Departments</option>
+                        class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="">All departments</option>
                         @foreach ($this->availableDepartments as $d)
                             <option value="{{ $d->dept_no }}">{{ $d->name }}</option>
                         @endforeach
                     </select>
                 </div>
 
-                {{-- Status Filter --}}
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Employment Status</label>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Employment Status</label>
                     <select wire:model.live="employmentType"
-                        class="flex h-9 w-full rounded-md border border-slate-200 bg-transparent px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-slate-950">
-                        <option value="">All Statuses</option>
+                        class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <option value="">All statuses</option>
                         @foreach ($this->availableEmploymentTypes as $type)
                             <option value="{{ $type }}">{{ $type }}</option>
                         @endforeach
@@ -250,43 +204,12 @@
         </div>
     </div>
 
-    {{-- 3. Main Data Grid --}}
+    {{-- Main Data Grid --}}
     <x-employee.table :employees="$this->employees" />
 
-    {{-- 4. Overlays & Modals (Teleport to Body) --}}
+    {{-- Overlays & Modals --}}
     <x-employee.modals :preview-data="$previewData" :active-log="$activeLog" :preview-phase="$previewPhase" :preview-tab="$previewTab" :preview-search="$previewSearch" />
 
-    {{-- 5. Persistent Drawer (Teleport to Body) --}}
+    {{-- Persistent Drawer --}}
     <x-employee.audit-drawer :selected-employee="$selectedEmployee" />
-
-    {{-- Global Module Styles --}}
-    <style>
-        @keyframes loading {
-            0% {
-                transform: translateX(-100%);
-            }
-
-            100% {
-                transform: translateX(400%);
-            }
-        }
-
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #e2e8f0;
-            border-radius: 10px;
-        }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: #cbd5e1;
-        }
-    </style>
 </div>

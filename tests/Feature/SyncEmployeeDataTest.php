@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Infrastructure\Persistence\Eloquent\Models\Employee;
-use App\Models\EvaluationDataWeekly;
 use App\Services\JPayrollService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
