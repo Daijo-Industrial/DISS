@@ -135,6 +135,18 @@ class UserCreate extends Component
             return;
         }
 
+        if (! empty($this->selectedRoles)) {
+            $createdUser = \App\Infrastructure\Persistence\Eloquent\Models\User::where('email', $this->email)->first();
+            if ($createdUser) {
+                activity('security')
+                    ->event('roles_assigned')
+                    ->causedBy(auth()->user())
+                    ->performedOn($createdUser)
+                    ->withProperties(['roles' => array_values($this->selectedRoles)])
+                    ->log("Assigned initial roles to {$createdUser->email}");
+            }
+        }
+
         session()->flash('success', 'User created successfully.');
         $this->redirectRoute('admin.users.index');
     }

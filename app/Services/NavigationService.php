@@ -85,6 +85,13 @@ class NavigationService
                         'active' => request()->routeIs('admin.roles.*'),
                         'permission' => 'role.view-any',
                     ],
+                    [
+                        'label' => 'Audit Logs',
+                        'route' => 'admin.audit-logs.index',
+                        'icon' => 'clipboard-document-list',
+                        'active' => request()->routeIs('admin.audit-logs.*'),
+                        'permission' => 'system.admin',
+                    ],
                 ],
             ],
             [

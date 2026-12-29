@@ -141,6 +141,15 @@ class UserIndex extends Component
             return;
         }
 
+        $targetUser = User::find($this->passwordUserId);
+        if ($targetUser) {
+            activity('security')
+                ->event('password_reset')
+                ->causedBy(auth()->user())
+                ->performedOn($targetUser)
+                ->log("Admin reset password for {$targetUser->email}");
+        }
+
         $this->showPasswordModal = false;
         $this->passwordUserId = null;
         $this->newPassword = '';
@@ -216,8 +225,22 @@ class UserIndex extends Component
         }
 
         $users = User::whereIn('id', $this->selectedRows)->get();
+        $emails = [];
         foreach ($users as $user) {
             $user->assignRole($this->bulkRoleToAssign);
+            $emails[] = $user->email;
+        }
+
+        if (! empty($emails)) {
+            activity('security')
+                ->event('roles_assigned')
+                ->causedBy(auth()->user())
+                ->withProperties([
+                    'role' => $this->bulkRoleToAssign,
+                    'users' => $emails,
+                    'count' => count($emails),
+                ])
+                ->log("Bulk assigned role {$this->bulkRoleToAssign} to " . count($emails) . ' user(s)');
         }
 
         $this->showBulkRoleModal = false;

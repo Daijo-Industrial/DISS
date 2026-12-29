@@ -26,26 +26,14 @@ class DeleteOldActivityLogs extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         $days = (int) $this->option('days');
         $cutoffDate = Carbon::now()->subDays($days);
 
-        // Delete logs older than specified days from Spatie's activity_log table
         $deletedCount = Activity::where('created_at', '<', $cutoffDate)->delete();
 
         $this->info("Deleted {$deletedCount} activity log(s) older than {$days} days (before {$cutoffDate->format('Y-m-d H:i:s')}).");
-
-        // Optionally clean up old activity_logs table if it still exists
-        if (\Schema::hasTable('activity_logs')) {
-            $oldDeletedCount = \DB::table('activity_logs')
-                ->where('created_at', '<', $cutoffDate)
-                ->delete();
-
-            if ($oldDeletedCount > 0) {
-                $this->comment("Also deleted {$oldDeletedCount} records from legacy activity_logs table.");
-            }
-        }
 
         return 0;
     }

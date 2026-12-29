@@ -77,6 +77,17 @@ class RoleCreate extends Component
 
         $role->syncPermissions($this->selectedPermissions);
 
+        activity('security')
+            ->event('created')
+            ->causedBy(auth()->user())
+            ->performedOn($role)
+            ->withProperties([
+                'name' => $role->name,
+                'description' => $role->description,
+                'permissions' => array_values($this->selectedPermissions),
+            ])
+            ->log("Created role {$role->name}");
+
         session()->flash('success', 'Role created successfully.');
         $this->redirectRoute('admin.roles.index');
     }
