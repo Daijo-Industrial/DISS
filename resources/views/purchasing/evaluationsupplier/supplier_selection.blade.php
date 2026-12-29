@@ -52,7 +52,7 @@
                 </p>
             </div>
 
-            @if(auth()->check() && auth()->user()->hasRole(['super-admin', 'admin']))
+            @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->hasRole('admin')))
                 <div>
                     <button type="button" onclick="openImportModal()"
                         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-600/20 hover:shadow-md transition-all cursor-pointer">

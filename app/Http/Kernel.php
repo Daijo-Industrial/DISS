@@ -8,6 +8,7 @@ use App\Http\Middleware\CheckUserRole;
 use App\Http\Middleware\CorsMiddleware;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureUserHasSignature;
+use App\Http\Middleware\EnsureUserIsSuperAdmin;
 use App\Http\Middleware\EvaluationAccess;
 use App\Http\Middleware\IsHeadOrManagement;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -110,5 +111,6 @@ class Kernel extends HttpKernel
         'permission' => PermissionMiddleware::class,
         'role_or_permission' => RoleOrPermissionMiddleware::class,
         'evaluation.access' => EvaluationAccess::class,
+        'super_admin' => EnsureUserIsSuperAdmin::class,
     ];
 }

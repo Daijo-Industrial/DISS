@@ -111,7 +111,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-            @if (auth()->user()?->hasRole('super-admin'))
+            @if (auth()->user()?->isSuperAdmin())
                 <button type="button" wire:click="exportCsv" wire:loading.attr="disabled"
                     title="Export filtered records to CSV"
                     class="h-12 px-5 rounded-2xl bg-emerald-600 flex items-center justify-center gap-2 text-white shadow-lg shadow-emerald-100 hover:bg-emerald-700 hover:-translate-y-0.5 transition-all font-bold text-xs uppercase tracking-widest whitespace-nowrap disabled:opacity-50 cursor-pointer">
@@ -442,7 +442,7 @@
                                             class="mt-6 px-5 py-2 rounded-xl bg-indigo-50 text-indigo-600 text-[10px] font-black uppercase tracking-widest hover:bg-indigo-100 transition-all hover:scale-105 active:scale-95 shadow-sm">
                                             Clear all filters
                                         </button>
-                                    @elseif(auth()->user()->hasRole('super-admin'))
+                                    @elseif(auth()->user()->isSuperAdmin())
                                         <div
                                             class="mt-8 p-3 bg-amber-50 rounded-xl border border-amber-100 text-[10px] text-amber-700 font-bold flex items-start gap-2 text-left">
                                             <x-bx-info-circle class="w-4 h-4" />

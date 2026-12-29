@@ -1,4 +1,4 @@
-@if(auth()->check() && auth()->user()->hasRole(['super-admin', 'admin']))
+@if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->hasRole('admin')))
     {{-- TAILWIND MODAL IMPORT SAP EVALUATION DATA --}}
     <div id="importSapModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity" role="dialog" aria-modal="true" aria-labelledby="importSapModalTitle">
         

@@ -29,7 +29,7 @@ class GetPurchaseRequestStats
             return [];
         }
 
-        $isStrategic = $user->hasAnyRole(['director', 'super-admin', 'purchasing-manager']);
+        $isStrategic = $user->isSuperAdmin() || $user->hasAnyRole(['director', 'purchasing-manager']);
         $isVerificator = $user->hasRole('verificator');
 
         // 1. Always show Pending My Approval (Workload)

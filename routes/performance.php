@@ -74,17 +74,17 @@ Route::middleware(['auth', 'evaluation.access'])->group(function () {
 
     // Activity history (super-admin only — must be before wildcard {month}/{year})
     Route::get('/evaluation/history', [EvaluationController::class, 'historyData'])
-        ->middleware('role:super-admin')
+        ->middleware('super_admin')
         ->name('evaluation.history');
 
     // Batch recalculate evaluation scores from live attendance (super-admin only — must be before wildcard {month}/{year})
     Route::post('/evaluation/recalculate', [EvaluationController::class, 'recalculate'])
-        ->middleware('role:super-admin')
+        ->middleware('super_admin')
         ->name('evaluation.recalculate');
 
     // Import Cuti Izin Excel (super-admin only — must be before wildcard {month}/{year})
     Route::post('/evaluation/import-cuti-izin', [EvaluationController::class, 'importCutiIzin'])
-        ->middleware('role:super-admin')
+        ->middleware('super_admin')
         ->name('evaluation.import-cuti-izin');
 
     // ──────────────────────────────────────────────

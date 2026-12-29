@@ -100,7 +100,8 @@ class SendDailyITSupportDigest extends Command
         // Also notify IT administrators who have permission to manage ticketing
         $itAdmins = User::query()
             ->where(function ($query) {
-                $query->whereHas('roles', fn ($q) => $q->whereIn('name', ['super-admin', 'admin']))
+                $query->where('is_super_admin', true)
+                    ->orWhereHas('roles', fn ($q) => $q->where('name', 'admin'))
                     ->orWhereHas('permissions', fn ($q) => $q->whereIn('name', ['ticketing.admin', 'ticketing.manage']));
             })
             ->get();

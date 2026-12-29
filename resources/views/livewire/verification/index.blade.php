@@ -103,7 +103,7 @@
         </button>
     </div>
 
-    @if(auth()->check() && auth()->user()->hasRole('super-admin'))
+    @if(auth()->check() && auth()->user()->isSuperAdmin())
         {{-- Advanced Filters Panel for Superuser --}}
         <div x-data="{ showAdvanced: false }" class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
             <div class="flex items-center justify-between cursor-pointer" @click="showAdvanced = !showAdvanced">

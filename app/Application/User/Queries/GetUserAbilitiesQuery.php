@@ -14,7 +14,7 @@ class GetUserAbilitiesQuery
     {
         $modules = PermissionRegistry::getModules();
         $signaturePerms = array_flip(PermissionRegistry::getSignatureRequiredPermissions());
-        $isSuperAdmin = $user->hasRole('super-admin');
+        $isSuperAdmin = $user->isSuperAdmin();
 
         $groupedModules = [];
         $totalPermCount = 0;

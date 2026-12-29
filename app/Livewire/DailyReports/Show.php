@@ -30,7 +30,7 @@ class Show extends Component
 
         // Authorization: Ensure Head can only see their department's employees
         // Bernadett and Director/super-admin can see everyone
-        $canSeeAll = $user->name === 'Bernadett' || $user->hasRole('DIRECTOR') || $user->hasRole('super-admin');
+        $canSeeAll = $user->name === 'Bernadett' || $user->hasRole('DIRECTOR') || $user->isSuperAdmin();
 
         if (! $canSeeAll && $this->employee->dept_code !== $user->department?->dept_no) {
             abort(403, 'Anda tidak memiliki akses ke data karyawan ini.');

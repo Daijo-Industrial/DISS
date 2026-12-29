@@ -302,7 +302,7 @@ class NavigationService
                 'type' => 'group',
                 'label' => 'Operations',
                 'icon' => 'truck',
-                'permission' => 'ops.view',
+                'permission' => ['ops.view', 'fg-transport-cost.view', 'fg-transport-cost.manage'],
                 'priority' => 80,
                 'children' => [
                     [
@@ -353,6 +353,13 @@ class NavigationService
                         'icon' => 'currency-dollar',
                         'active' => request()->routeIs('department-expenses.*'),
                         'permission' => 'expense.view',
+                    ],
+                    [
+                        'label' => 'FG Transport Costs',
+                        'route' => 'fg-transport-costs.index',
+                        'icon' => 'truck',
+                        'active' => request()->routeIs('fg-transport-costs.*'),
+                        'permission' => ['fg-transport-cost.view', 'fg-transport-cost.manage'],
                     ],
                 ],
             ],
@@ -542,7 +549,7 @@ class NavigationService
     private static function applyRoleBasedFiltering(array $menu, $user): array
     {
         // Super-admin sees everything
-        if ($user->hasRole('super-admin')) {
+        if ($user->isSuperAdmin()) {
             return collect($menu)->map(function ($item) {
                 if ($item['type'] === 'single' && isset($item['route'])) {
                     // Item active state is already pre-calculated in getBaseMenuStructure

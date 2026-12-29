@@ -23,9 +23,7 @@ test('non-super-admin cannot trigger evaluation recalculate', function () {
 });
 
 test('super-admin can recalculate evaluation scores when attendance changes', function () {
-    Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-    $admin = User::factory()->create();
-    $admin->assignRole('super-admin');
+    $admin = User::factory()->superAdmin()->create();
 
     Employee::factory()->create([
         'nik' => '99001',

@@ -193,7 +193,7 @@ class TicketDetail extends Component
             return false;
         }
 
-        return $user->hasRole('super-admin')
+        return $user->isSuperAdmin()
             || $user->hasRole('admin')
             || $user->hasAnyPermission(['ticketing.manage', 'ticketing.admin', 'system.admin']);
     }
@@ -318,7 +318,8 @@ class TicketDetail extends Component
             $itStaff = User::query()
                 ->where('is_active', true)
                 ->where(function ($q) {
-                    $q->role(['super-admin', 'admin'])
+                    $q->where('is_super_admin', true)
+                        ->orWhere(fn ($rq) => $rq->role('admin'))
                         ->orWhere(fn ($sq) => $sq->permission(['ticketing.manage', 'ticketing.admin', 'system.admin']));
                 })
                 ->orderBy('name')

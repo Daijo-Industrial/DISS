@@ -100,7 +100,7 @@ class OvertimeQueryBuilder
 
     private function isPrivilegedUser(User $user): bool
     {
-        return $user->hasAnyRole(['super-admin', 'director', 'general-manager']) ||
+        return $user->isSuperAdmin() || $user->hasAnyRole(['director', 'general-manager']) ||
                $user->can('overtime.view-all') ||
                $user->can('approval.view-all');
     }

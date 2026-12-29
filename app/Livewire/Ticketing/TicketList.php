@@ -55,7 +55,7 @@ class TicketList extends Component
     protected function canUserManage(?User $user): bool
     {
         return (bool) ($user && (
-            $user->hasRole('super-admin')
+            $user->isSuperAdmin()
             || $user->hasRole('admin')
             || $user->hasAnyPermission(['ticketing.manage', 'ticketing.admin', 'system.admin'])
         ));

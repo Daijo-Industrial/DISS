@@ -46,7 +46,6 @@ return [
     |
     */
     'role_descriptions' => [
-        'super-admin' => 'Full system access — all permissions',
         'department-head' => 'Grade evaluations, view Overtime forms, and approve PRs at department level.',
         'hrd-manager' => 'Final-approve evaluations, view all eval tabs company-wide',
         'general-manager' => 'Final-approve evaluations, view all Overtime forms, and approve PRs at GM level.',

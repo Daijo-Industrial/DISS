@@ -43,4 +43,16 @@ class UserFactory extends Factory
             ],
         );
     }
+
+    /**
+     * Indicate that the model is a super administrator.
+     */
+    public function superAdmin(): static
+    {
+        return $this->state(
+            fn (array $attributes) => [
+                'is_super_admin' => true,
+            ],
+        );
+    }
 }

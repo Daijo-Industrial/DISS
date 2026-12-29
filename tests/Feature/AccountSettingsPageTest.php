@@ -156,9 +156,7 @@ class AccountSettingsPageTest extends TestCase
 
     public function test_super_admin_can_access_abilities_tab()
     {
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $user = User::factory()->create();
-        $user->assignRole('super-admin');
+        $user = User::factory()->superAdmin()->create();
 
         Livewire::actingAs($user)
             ->withQueryParams(['tab' => 'abilities'])

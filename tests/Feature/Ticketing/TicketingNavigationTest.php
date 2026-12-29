@@ -40,9 +40,7 @@ class TicketingNavigationTest extends TestCase
 
     public function test_superadmin_sees_all_three_ticketing_modules_in_it_support_nav(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $admin = User::factory()->create(['name' => 'IT Super Admin']);
-        $admin->assignRole('super-admin');
+        $admin = User::factory()->superAdmin()->create(['name' => 'IT Super Admin']);
 
         $this->actingAs($admin);
 

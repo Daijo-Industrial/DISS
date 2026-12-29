@@ -50,16 +50,12 @@
                     @forelse ($roles as $role)
                         <tr class="hover:bg-slate-50/80 transition-colors" wire:key="role-row-{{ $role->id }}">
                             <td class="px-3 py-2.5 text-center">
-                                @if($role->name !== 'super-admin')
-                                    <input type="checkbox" wire:model.live="selectedRows" value="{{ $role->id }}" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                                @else
-                                    <input type="checkbox" disabled class="h-3.5 w-3.5 rounded border-slate-300 text-slate-300" title="System roles cannot be bulk modified">
-                                @endif
+                                <input type="checkbox" wire:model.live="selectedRows" value="{{ $role->id }}" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                             </td>
                             <td class="px-3 py-2.5">
                                 <div class="flex items-center gap-2">
                                     <span class="font-mono text-xs font-medium text-slate-900">{{ $role->name }}</span>
-                                    @if (in_array($role->name, ['super-admin', 'admin']))
+                                    @if ($role->name === 'admin')
                                         <span class="inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 border border-indigo-200">
                                             System
                                         </span>
@@ -75,11 +71,7 @@
                                 {{ number_format($role->users_count) }}
                             </td>
                             <td class="px-3 py-2.5 text-right font-mono text-xs tabular-nums">
-                                @if($role->name === 'super-admin')
-                                    <span class="text-indigo-700 font-medium">All</span>
-                                @else
-                                    <span class="text-slate-700">{{ number_format($role->permissions_count) }}</span>
-                                @endif
+                                <span class="text-slate-700">{{ number_format($role->permissions_count) }}</span>
                             </td>
                             <td class="px-3 py-2.5 text-right space-x-0.5">
                                 @can('role.update')
@@ -87,7 +79,7 @@
                                         <i class="bi bi-pencil text-xs"></i>
                                     </a>
                                 @endcan
-                                @if (!in_array($role->name, ['super-admin', 'admin']))
+                                @if ($role->name !== 'admin')
                                     @can('role.delete')
                                         <button type="button" wire:click="confirmDelete({{ $role->id }})" class="p-1.5 rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors" title="Delete Role">
                                             <i class="bi bi-trash text-xs"></i>

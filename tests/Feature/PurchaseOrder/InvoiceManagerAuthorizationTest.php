@@ -26,7 +26,7 @@ class InvoiceManagerAuthorizationTest extends TestCase
         parent::setUp();
 
         Role::firstOrCreate(['name' => 'accounting-admin', 'guard_name' => 'web']);
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
+        $this->superAdmin = User::factory()->superAdmin()->create();
         Role::firstOrCreate(['name' => 'purchaser', 'guard_name' => 'web']);
 
         $category = PurchaseOrderCategory::create(['name' => 'General Equipment']);
@@ -38,7 +38,7 @@ class InvoiceManagerAuthorizationTest extends TestCase
         $this->accountingAdmin->assignRole('accounting-admin');
 
         $this->superAdmin = User::factory()->create();
-        $this->superAdmin->assignRole('super-admin');
+        // superAdmin flag already set via factory state
 
         $this->purchaseOrder = PurchaseOrder::create([
             'po_number' => 99901,

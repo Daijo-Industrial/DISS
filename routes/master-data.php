@@ -30,7 +30,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/import-parts', ImportParts::class)->name('import.parts');
 
     // FG Transport Costs
-    Route::get('/fg-transport-costs', FgTransportCosts::class)->name('fg-transport-costs.index');
+    Route::get('/fg-transport-costs', FgTransportCosts::class)
+        ->middleware('permission:fg-transport-cost.view|fg-transport-cost.manage')
+        ->name('fg-transport-costs.index');
 
     // Employee Master Data
     Route::get('/employee-master', [EmployeeMasterController::class, 'index'])->name('employeemaster');

@@ -429,9 +429,7 @@ class InvoiceIndexTest extends TestCase
 
     public function test_super_admin_can_mark_invoice_as_paid_and_unpaid()
     {
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $adminUser = User::factory()->create();
-        $adminUser->assignRole('super-admin');
+        $adminUser = User::factory()->superAdmin()->create();
 
         $po = $this->createPO(6003);
         $invoice = Invoice::create([

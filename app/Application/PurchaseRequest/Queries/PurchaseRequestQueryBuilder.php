@@ -49,7 +49,7 @@ final class PurchaseRequestQueryBuilder
                 'approvalRequest:id,approvable_id,approvable_type,status,current_step',
             ]);
 
-        if ($user->hasRole('super-admin')) {
+        if ($user->isSuperAdmin()) {
             return $query;
         }
 

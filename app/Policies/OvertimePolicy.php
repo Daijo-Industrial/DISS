@@ -21,7 +21,7 @@ class OvertimePolicy
      */
     public function before(User $user, string $ability): ?bool
     {
-        if ($user->hasRole('super-admin')) {
+        if ($user->isSuperAdmin()) {
             // Do not bypass these methods so their workflow status locks still run.
             if (in_array($ability, ['update', 'delete'])) {
                 return null;
@@ -68,7 +68,7 @@ class OvertimePolicy
             return false;
         }
 
-        return $user->id === $form->user_id || $user->can('overtime.update') || $user->hasRole('super-admin');
+        return $user->id === $form->user_id || $user->can('overtime.update') || $user->isSuperAdmin();
     }
 
     /**
@@ -80,7 +80,7 @@ class OvertimePolicy
             return false;
         }
 
-        return $user->id === $form->user_id || $user->can('overtime.delete') || $user->hasRole('super-admin');
+        return $user->id === $form->user_id || $user->can('overtime.delete') || $user->isSuperAdmin();
     }
 
     /**
@@ -92,7 +92,7 @@ class OvertimePolicy
             return false;
         }
 
-        return $user->id === $form->user_id || $user->hasRole('super-admin');
+        return $user->id === $form->user_id || $user->isSuperAdmin();
     }
 
     /**

@@ -53,7 +53,7 @@ class CheckVehicleDocumentExpiry extends Command
         // Ambil penerima notifikasi (Super Admin & Personalia/GA)
         $recipients = User::query()
             ->where(function ($query) {
-                $query->whereHas('roles', fn ($q) => $q->where('name', 'super-admin'))
+                $query->where('is_super_admin', true)
                     ->orWhereHas('department', fn ($q) => $q->whereIn('name', ['PERSONALIA', 'GA']));
             })
             ->get();

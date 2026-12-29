@@ -38,7 +38,7 @@ class PurchaseOrderPolicy
     public function create(User $user): bool
     {
         // Legacy logic: MANAGEMENT dept cannot create POs unless super-admin
-        if ($user->department?->name === 'MANAGEMENT' && !$user->hasRole('super-admin')) {
+        if ($user->department?->name === 'MANAGEMENT' && !$user->isSuperAdmin()) {
             return false;
         }
 
@@ -74,7 +74,8 @@ class PurchaseOrderPolicy
         }
 
         return $user->hasAnyPermission(['po.manage', 'system.admin'])
-            || $user->hasRole(['super-admin', 'purchasing-manager', 'purchaser', 'director', 'general-manager']);
+            || $user->isSuperAdmin()
+            || $user->hasRole(['purchasing-manager', 'purchaser', 'director', 'general-manager']);
     }
 
     /**
@@ -131,7 +132,7 @@ class PurchaseOrderPolicy
      */
     public function viewActivityLog(User $user, PurchaseOrder $purchaseOrder): bool
     {
-        return $user->hasRole('super-admin') || $user->hasAnyPermission(['system.admin']);
+        return $user->isSuperAdmin() || $user->hasAnyPermission(['system.admin']);
     }
 
     /**

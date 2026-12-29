@@ -20,16 +20,18 @@
                 </svg>
                 Export Excel
             </button>
-            <button
-                type="button"
-                wire:click="openImportModal"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
-            >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                </svg>
-                Import Excel
-            </button>
+            @if ($canManage)
+                <button
+                    type="button"
+                    wire:click="openImportModal"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+                >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                    Import Excel
+                </button>
+            @endif
         </div>
     </div>
 
@@ -236,17 +238,19 @@
                             <td class="whitespace-nowrap px-4 {{ $cellPad }} tabular-nums text-slate-600">{{ $item->effective_from ?? '—' }}</td>
                             <td class="whitespace-nowrap px-4 {{ $cellPad }} text-right">
                                 <div class="inline-flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-                                    <button
-                                        type="button"
-                                        wire:click="openDrawer(@js($item->item_code), @js($item->item_name ?? ''), @js($item->standar_packing !== null ? (int) $item->standar_packing : null), 'revise')"
-                                        class="px-2.5 py-1 text-xs font-medium text-indigo-700 transition hover:bg-indigo-50"
-                                    >
-                                        {{ $item->cost_id ? 'Revise' : 'Set Cost' }}
-                                    </button>
+                                    @if ($canManage)
+                                        <button
+                                            type="button"
+                                            wire:click="openDrawer(@js($item->item_code), @js($item->item_name ?? ''), @js($item->standar_packing !== null ? (int) $item->standar_packing : null), 'revise')"
+                                            class="px-2.5 py-1 text-xs font-medium text-indigo-700 transition hover:bg-indigo-50"
+                                        >
+                                            {{ $item->cost_id ? 'Revise' : 'Set Cost' }}
+                                        </button>
+                                    @endif
                                     <button
                                         type="button"
                                         wire:click="openDrawer(@js($item->item_code), @js($item->item_name ?? ''), @js($item->standar_packing !== null ? (int) $item->standar_packing : null), 'history')"
-                                        class="border-l border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                                        class="{{ $canManage ? 'border-l border-slate-200' : '' }} px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
                                     >
                                         History
                                     </button>
