@@ -4,11 +4,6 @@
             <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-medium tabular-nums">
                 {{ $this->approvals->count() }}
             </span>
-            <a href="{{ route('approvals') }}"
-                class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 transition-colors whitespace-nowrap">
-                View all
-                <i class="bi bi-arrow-right text-[11px]"></i>
-            </a>
         </x-slot:actions>
 
         <div class="divide-y divide-slate-100">

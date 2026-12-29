@@ -48,7 +48,7 @@ class ApprovalSummaryNotification extends Notification implements ShouldQueue
         }
 
         return $message
-            ->action('View All Approvals', route('approvals'))
+            ->action('Open Dashboard', route('home'))
             ->line('Thank you for your prompt attention to these requests.');
     }
 }
