@@ -143,12 +143,11 @@
                             <td class="px-4 py-3 text-right">
                                 <span
                                     class="text-[10px] font-bold text-indigo-400 mr-1">{{ $totals['currency'] ?? '' }}</span>
-                                <span
-                                    @if($flags['canViewPrices'])
-                                        class="text-sm font-black">{{ number_format((float) $totals['total'], 2) }}</span>
-                                    @else
-                                        <span class="text-sm font-black text-slate-400">***</span>
-                                    @endif
+                                @if($flags['canViewPrices'])
+                                    <span class="text-sm font-black">{{ number_format((float) $totals['total'], 2) }}</span>
+                                @else
+                                    <span class="text-sm font-black text-slate-400">***</span>
+                                @endif
                             </td>
                         </tr>
                     </tfoot>
