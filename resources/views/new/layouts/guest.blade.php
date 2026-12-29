@@ -16,146 +16,36 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
 
-    {{-- Compiled Assets --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <style>
-        body {
-            background: radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.08), transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.08), transparent 50%),
-                radial-gradient(circle at 40% 20%, rgba(236, 72, 153, 0.06), transparent 40%),
-                linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-            min-height: 100vh;
-        }
-
-        .glass-card {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-        }
-
-        .animate-float {
-            animation: float 6s ease-in-out infinite;
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translateY(0px) rotate(0deg);
-            }
-
-            50% {
-                transform: translateY(-20px) rotate(3deg);
-            }
-        }
-
-        .gradient-mesh {
-            position: fixed;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            z-index: 0;
-            pointer-events: none;
-            opacity: 0.4;
-        }
-
-        .gradient-mesh::before,
-        .gradient-mesh::after {
-            content: '';
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(60px);
-        }
-
-        .gradient-mesh::before {
-            width: 400px;
-            height: 400px;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.3));
-            top: -100px;
-            left: -100px;
-            animation: mesh1 20s ease-in-out infinite;
-        }
-
-        .gradient-mesh::after {
-            width: 300px;
-            height: 300px;
-            background: linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(239, 68, 68, 0.2));
-            bottom: -50px;
-            right: -50px;
-            animation: mesh2 15s ease-in-out infinite;
-        }
-
-        @keyframes mesh1 {
-
-            0%,
-            100% {
-                transform: translate(0, 0) scale(1);
-            }
-
-            33% {
-                transform: translate(50px, -50px) scale(1.1);
-            }
-
-            66% {
-                transform: translate(-30px, 30px) scale(0.9);
-            }
-        }
-
-        @keyframes mesh2 {
-
-            0%,
-            100% {
-                transform: translate(0, 0) scale(1);
-            }
-
-            50% {
-                transform: translate(-40px, -40px) scale(1.15);
-            }
-        }
-    </style>
+    {{-- Compiled Assets (CSS only on guest pages; no heavy app bundle / WebSockets) --}}
+    @vite(['resources/css/app.css'])
 
     @stack('head')
 </head>
 
-<body class="min-h-screen flex items-center justify-center px-4 py-8 font-sans antialiased relative">
-    <div class="gradient-mesh"></div>
+<body class="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 px-4 py-10 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900 relative">
+    {{-- Subtle dot-grid backdrop --}}
+    <div aria-hidden="true"
+        class="guest-dot-grid pointer-events-none fixed inset-0 z-0 opacity-[0.35]"></div>
 
-    {{-- Top-right Language Switcher --}}
-    <div class="absolute top-5 right-5 z-30">
-        <div class="inline-flex items-center rounded-xl border border-slate-200/80 bg-white/90 backdrop-blur-sm p-1 shadow-xs">
-            <a href="{{ route('locale.switch', 'id') }}"
-               class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ app()->getLocale() === 'id' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
-                🇮🇩 ID
-            </a>
-            <a href="{{ route('locale.switch', 'en') }}"
-               class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ app()->getLocale() === 'en' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
-                🇬🇧 EN
-            </a>
-        </div>
-    </div>
-
-    <div class="w-full max-w-md relative z-10">
-        {{-- Logo Section --}}
-        <div class="text-center mb-8 animate-float">
-            <div
-                class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 via-blue-600 to-violet-600 shadow-2xl shadow-blue-200 mb-4">
-                <img class="h-10 w-10 brightness-0 invert" src="{{ asset('image/Asset 1.svg') }}" alt="logo">
+    <div class="w-full max-w-[420px] relative z-10">
+        {{-- Brand Header --}}
+        <div class="text-center mb-7">
+            <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm mb-3.5">
+                <img class="h-7 w-7 brightness-0 invert" src="{{ asset('image/Asset 1.svg') }}" alt="logo">
             </div>
-            <h1 class="text-2xl font-black tracking-tight text-slate-900 mb-1">
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">
                 {{ config('app.name') }}
             </h1>
-            <p class="text-xs font-bold text-blue-600 uppercase tracking-[0.3em]">
+            <p class="mt-1 text-[11px] font-semibold text-slate-500 uppercase tracking-[0.2em]">
                 {{ __('auth.portal_subtitle') }}
             </p>
         </div>
 
         {{-- Main Content Card --}}
-        <div class="glass-card rounded-3xl border border-white/60 shadow-2xl shadow-blue-900/10 p-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
             @yield('content')
         </div>
 

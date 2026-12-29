@@ -36,6 +36,11 @@
         background: #f8fafc;
     }
 
+    .guest-dot-grid {
+        background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+
     .console-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;

@@ -13,6 +13,7 @@ use App\Http\Middleware\EvaluationAccess;
 use App\Http\Middleware\IsHeadOrManagement;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TrackPageVisits;
 use App\Http\Middleware\TrimStrings;
@@ -71,6 +72,7 @@ class Kernel extends HttpKernel
             StartSession::class,
             ShareErrorsFromSession::class,
             VerifyCsrfToken::class,
+            SecurityHeaders::class,
             SubstituteBindings::class,
             TrackPageVisits::class,
             EnsureUserHasSignature::class,

@@ -507,8 +507,8 @@ class NonTechnicalSupportWorkflowTest extends TestCase
         $loginEn->assertStatus(200);
         $loginEn->assertSee('Welcome Back');
         $loginEn->assertSee('Sign in to access your dashboard');
-        $loginEn->assertSee('🇮🇩 ID');
-        $loginEn->assertSee('🇬🇧 EN');
+        $loginEn->assertDontSee('🇮🇩 ID');
+        $loginEn->assertDontSee('🇬🇧 EN');
 
         // 2. Switch to Indonesian
         $responseId = $this->get(route('locale.switch', 'id'));

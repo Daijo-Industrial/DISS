@@ -53,7 +53,7 @@ class VerificationController extends Controller
     public function showResendForm(Request $request)
     {
         return view('auth.verify-resend', [
-            'email' => $request->query('email', old('email')),
+            'email' => old('email', session('unverified_email')),
         ]);
     }
 
