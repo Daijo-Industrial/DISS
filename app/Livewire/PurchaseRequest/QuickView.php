@@ -19,22 +19,33 @@ class QuickView extends Component
 
     public bool $isLoading = false;
 
-    public function mount(?int $prId = null)
+    public bool $embedded = false;
+
+    public function mount(?int $prId = null, bool $embedded = false)
     {
         $this->prId = $prId;
+        $this->embedded = $embedded;
     }
 
     #[On('open-quick-view-modal')]
-    public function loadPR($id)
+    public function loadPR($id = null)
     {
         // Handle both object and primitive passing from Alpine
-        $this->prId = is_array($id) ? ($id['id'] ?? null) : $id;
+        $resolvedId = is_array($id) ? ($id['id'] ?? null) : $id;
+
+        if (! $resolvedId) {
+            return;
+        }
+
+        $this->prId = (int) $resolvedId;
         $this->showRejectInput = false;
         $this->rejectReason = '';
         $this->isLoading = true;
 
-        // Dispatch browser event to open the drawer/modal if needed
-        $this->dispatch('open-quick-view-drawer');
+        // Dispatch browser event to open the standalone drawer/modal if needed
+        if (! $this->embedded) {
+            $this->dispatch('open-quick-view-drawer');
+        }
     }
 
     public function approve(ApprovePR $useCase)
@@ -50,6 +61,9 @@ class QuickView extends Component
             $this->dispatch('toast', message: 'Purchase Request approved successfully!', type: 'success');
             $this->dispatch('flash', 'success', 'Purchase Request approved successfully!');
             $this->dispatch('close-quick-view-modal');
+            if ($this->embedded) {
+                $this->dispatch('close-approval-drawer');
+            }
             $this->dispatch('refresh-index'); // refresh the main index table
         } catch (\Exception $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
@@ -78,6 +92,9 @@ class QuickView extends Component
             $this->dispatch('toast', message: 'Purchase Request rejected.', type: 'success');
             $this->dispatch('flash', 'success', 'Purchase Request rejected.');
             $this->dispatch('close-quick-view-modal');
+            if ($this->embedded) {
+                $this->dispatch('close-approval-drawer');
+            }
             $this->dispatch('refresh-index'); // refresh the main index table
         } catch (\Exception $e) {
             $this->dispatch('toast', message: $e->getMessage(), type: 'error');
