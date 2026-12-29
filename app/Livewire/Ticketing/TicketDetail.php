@@ -153,33 +153,67 @@ class TicketDetail extends Component
         $isFeature = str_contains(strtolower($categoryName), 'feature');
 
         if ($isFeature) {
+            $body = implode("\n", [
+                '**Goal**',
+                "From DISS Ticket #{$this->ticket->ticket_number}",
+                '',
+                $this->ticket->description,
+                '',
+                '**Details / Acceptance criteria**',
+                '- [ ] ',
+                '',
+                '**Context / Reference**',
+                $this->ticket->current_url ? "- Route / URL: {$this->ticket->current_url}" : '- Route / URL: ',
+            ]);
+
             $params = [
-                'template' => 'feature_request.yml',
+                'labels' => 'enhancement',
                 'title' => '[Feature]: ' . $this->ticket->title,
-                'problem_statement' => "From DISS Ticket #{$this->ticket->ticket_number}\n\n" . $this->ticket->description,
-                'proposed_solution' => "Proposed enhancement based on Ticket #{$this->ticket->ticket_number}.",
+                'body' => $body,
             ];
         } else {
+            $reporter = optional($this->ticket->reporter)->Nama
+                ? optional($this->ticket->reporter)->Nama . ' (NIK: ' . $this->ticket->reporter_id . ')'
+                : ($this->ticket->reporter_id ?? '');
+
             $contextLines = [];
+            if ($reporter) {
+                $contextLines[] = "- Reporter: {$reporter}";
+            }
             if ($this->ticket->reporter_email) {
-                $contextLines[] = "Reporter Email: {$this->ticket->reporter_email}";
+                $contextLines[] = "- Reporter Email: {$this->ticket->reporter_email}";
             }
             if ($this->ticket->device_info) {
-                $contextLines[] = "Device Info: {$this->ticket->device_info}";
+                $contextLines[] = "- Device Info: {$this->ticket->device_info}";
             }
             if ($this->ticket->screenshot_path) {
-                $contextLines[] = 'Screenshot attached in DISS: ' . asset('storage/' . $this->ticket->screenshot_path);
+                $contextLines[] = '- Screenshot attached in DISS: ' . asset('storage/' . $this->ticket->screenshot_path);
+            }
+
+            $bodyLines = [
+                '**What happened?**',
+                "From DISS Ticket #{$this->ticket->ticket_number}",
+                '',
+                $this->ticket->description,
+                '',
+                '**How to reproduce / URL**',
+                '- Route / command: ' . ($this->ticket->current_url ?? ''),
+                "- Steps: Refer to DISS Ticket #{$this->ticket->ticket_number}",
+                '',
+                '**Expected**',
+                'Normal error-free behavior.',
+            ];
+
+            if (! empty($contextLines)) {
+                $bodyLines[] = '';
+                $bodyLines[] = '**Logs / Screenshot**';
+                array_push($bodyLines, ...$contextLines);
             }
 
             $params = [
-                'template' => 'bug_report.yml',
+                'labels' => 'bug',
                 'title' => '[Bug]: ' . $this->ticket->title,
-                'url_or_route' => $this->ticket->current_url ?? '',
-                'user_role' => optional($this->ticket->reporter)->Nama ? (optional($this->ticket->reporter)->Nama . ' (NIK: ' . $this->ticket->reporter_id . ')') : ($this->ticket->reporter_id ?? ''),
-                'description' => "From DISS Ticket #{$this->ticket->ticket_number}\n\n" . $this->ticket->description,
-                'reproduction_steps' => "1. Refer to DISS Ticket #{$this->ticket->ticket_number}\n2. See details in description.",
-                'expected_behavior' => 'Normal error-free behavior.',
-                'additional_context' => implode("\n", $contextLines),
+                'body' => implode("\n", $bodyLines),
             ];
         }
 

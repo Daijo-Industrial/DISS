@@ -41,7 +41,7 @@
 - **Critical Lookup Self-Healing**:
   - Category and lookup tables powering essential UI components (e.g. `ticket_categories`) must be seeded via migrations or contain self-healing fallbacks (calling seeder if empty) to prevent unseeded environments from breaking frontend dropdowns.
 - **Two-Tier Issue Escalation**:
-  - GitHub Issue Forms reside in `.github/ISSUE_TEMPLATE/*.yml` and must be committed to VCS. For non-technical internal users who lack GitHub accounts, intake is centralized via the in-app Support Bubble, with IT administrators escalating validated bugs/features into GitHub via pre-filled URL query parameters.
+  - GitHub Issue templates reside in `.github/ISSUE_TEMPLATE/*.md` with `blank_issues_enabled: true` in `config.yml` and must be committed to VCS. For non-technical internal users who lack GitHub accounts, intake is centralized via the in-app Support Bubble, with IT administrators escalating validated bugs/features into GitHub via pre-filled `title`, `labels`, and Markdown `body` URL query parameters.
 - **Sequential Unique Code Invariant (Soft-Deletable Models)**:
   - When auto-generating sequential codes (`IT-YYYY-XXXX`, `VND-YYYY-XXXX`) in observers, NEVER count active rows (`whereYear()->count() + 1`). DB `UNIQUE` indexes include soft-deleted rows. Always query `Model::withTrashed()`, find the highest numeric suffix, and wrap generation in a `do...while (exists)` uniqueness loop.
 - **JPayroll Attendance API Mapping (`CT` vs `izin`)**:

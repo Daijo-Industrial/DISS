@@ -331,7 +331,7 @@ class NonTechnicalSupportWorkflowTest extends TestCase
 
         $githubUrl = $testId->instance()->getGitHubIssueUrl();
         $this->assertStringContainsString('https://github.com/your-org/your-repo/issues/new?', $githubUrl);
-        $this->assertStringContainsString('template=bug_report.yml', $githubUrl);
+        $this->assertStringContainsString('labels=bug', $githubUrl);
         $this->assertStringContainsString(urlencode('[Bug]: DataTables search throws uncaught syntax error'), $githubUrl);
         $this->assertStringContainsString(urlencode('http://localhost/procurement/orders'), $githubUrl);
 
