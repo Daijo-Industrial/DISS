@@ -69,11 +69,10 @@
     </x-console.card>
 
     {{-- QUICK VIEW DRAWER --}}
-    @teleport('body')
-        <div x-data="{ open: false }"
-            x-init="$watch('open', value => { if (!value && ($wire.selectedId !== null || $wire.selectedType !== null)) { $wire.closeQuickView(); } })"
-            @open-approval-drawer.window="open = true"
-            @close-approval-drawer.window="open = false">
+    <div x-data="{ open: false }"
+        x-init="$watch('open', value => { if (!value && ($wire.selectedId !== null || $wire.selectedType !== null)) { $wire.closeQuickView(); } })"
+        @open-approval-drawer.window="open = true"
+        @close-approval-drawer.window="open = false">
             <x-console.drawer
                 show="open"
                 title="Quick Preview"
@@ -124,6 +123,5 @@
                     @endif
                 </x-slot:footer>
             </x-console.drawer>
-        </div>
-    @endteleport
+    </div>
 </div>

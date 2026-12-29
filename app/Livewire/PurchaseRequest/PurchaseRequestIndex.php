@@ -48,6 +48,8 @@ class PurchaseRequestIndex extends Component
     // View state
     public $activeDrawer = 'insights';
 
+    public ?int $quickViewPrId = null;
+
     // Selection
     public array $selectedIds = [];
 
@@ -427,6 +429,17 @@ class PurchaseRequestIndex extends Component
         if (! $hasRows) {
             $this->setPage($currentPage - 1);
         }
+    }
+
+    public function openQuickView(int $id): void
+    {
+        $this->quickViewPrId = $id;
+        $this->dispatch('open-pr-quick-view');
+    }
+
+    public function closeQuickView(): void
+    {
+        $this->quickViewPrId = null;
     }
 
     #[On('refresh-index')]

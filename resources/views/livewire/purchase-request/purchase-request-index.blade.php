@@ -552,9 +552,47 @@
 
     <div class="h-20"></div> {{-- Spacer for floating bar --}}
 
-    @push('modals')
-        @livewire('purchase-request.quick-view')
-    @endpush
+    {{-- QUICK VIEW DRAWER --}}
+    <div x-data="{ open: false }"
+        x-init="$watch('open', value => { if (!value && $wire.quickViewPrId !== null) { $wire.closeQuickView(); } })"
+        @open-pr-quick-view.window="open = true"
+        @close-approval-drawer.window="open = false"
+        @close-quick-view-modal.window="open = false">
+        <x-console.drawer
+            show="open"
+            title="Quick Preview"
+            :subtitle="$quickViewPrId ? 'Ref #' . $quickViewPrId : null"
+            width="max-w-3xl">
+            <div class="relative min-h-[320px]">
+                <div wire:loading wire:target="openQuickView"
+                    class="absolute inset-0 z-10 bg-white/80 flex items-center justify-center">
+                    <div class="h-7 w-7 rounded-full border-2 border-slate-300 border-t-slate-900 animate-spin"></div>
+                </div>
+
+                @if ($quickViewPrId)
+                    @livewire('purchase-request.quick-view', ['prId' => $quickViewPrId, 'embedded' => true], key('pr-qv-' . $quickViewPrId))
+                @else
+                    <div class="flex items-center justify-center py-24">
+                        <div class="h-7 w-7 rounded-full border-2 border-slate-300 border-t-slate-900 animate-spin"></div>
+                    </div>
+                @endif
+            </div>
+
+            <x-slot:footer>
+                <button type="button" @click="open = false"
+                    class="h-8 px-3 rounded-md bg-white border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                    Close
+                </button>
+                @if ($quickViewPrId)
+                    <a href="{{ route('purchase-requests.show', $quickViewPrId) }}"
+                        class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors">
+                        Open Full Detail
+                        <i class="bi bi-box-arrow-up-right text-[11px]"></i>
+                    </a>
+                @endif
+            </x-slot:footer>
+        </x-console.drawer>
+    </div>
 
     @include('partials.edit-purchase-request-po-number-modal')
     @include('partials.cancel-pr-confirmation-modal')
