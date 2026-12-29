@@ -72,8 +72,8 @@
     @teleport('body')
         <div x-data="{ open: false }"
             x-init="$watch('open', value => { if (!value && ($wire.selectedId !== null || $wire.selectedType !== null)) { $wire.closeQuickView(); } })"
-            @open-quick-view-modal.window="open = true"
-            @close-quick-view-modal.window="open = false">
+            @open-approval-drawer.window="open = true"
+            @close-approval-drawer.window="open = false">
             <x-console.drawer
                 show="open"
                 title="Quick Preview"
@@ -87,7 +87,7 @@
 
                     @if ($selectedId && $selectedType)
                         @if ($selectedType === 'pr')
-                            @livewire('purchase-request.quick-view', ['prId' => $selectedId], key('pr-' . $selectedId))
+                            @livewire('purchase-request.quick-view', ['prId' => $selectedId, 'embedded' => true], key('pr-' . $selectedId))
                         @elseif ($selectedType === 'overtime')
                             <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
                                 @livewire('overtime.detail', ['id' => $selectedId], key('ot-' . $selectedId))

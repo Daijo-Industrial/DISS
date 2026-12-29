@@ -4,6 +4,7 @@ namespace App\Livewire\Dashboard\Widgets;
 
 use App\Application\Dashboard\DashboardService;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class ApprovalQueue extends Component
@@ -32,7 +33,7 @@ class ApprovalQueue extends Component
             ? $approvable->getApprovableShowUrl()
             : null;
 
-        $this->dispatch('open-quick-view-modal');
+        $this->dispatch('open-approval-drawer');
     }
 
     public function closeQuickView()
@@ -40,6 +41,12 @@ class ApprovalQueue extends Component
         $this->selectedId = null;
         $this->selectedType = null;
         $this->selectedUrl = null;
+    }
+
+    #[On('refresh-index')]
+    public function refreshApprovals(): void
+    {
+        unset($this->approvals);
     }
 
     #[Computed]

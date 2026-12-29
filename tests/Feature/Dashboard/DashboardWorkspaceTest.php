@@ -4,8 +4,10 @@ namespace Tests\Feature\Dashboard;
 
 use App\Infrastructure\Persistence\Eloquent\Models\ApprovalRequest;
 use App\Infrastructure\Persistence\Eloquent\Models\User;
+use App\Livewire\Dashboard\Widgets\ApprovalQueue;
 use App\Livewire\Dashboard\Widgets\MySubmissions;
 use App\Livewire\Navigation\QuickAccess;
+use App\Livewire\PurchaseRequest\QuickView;
 use App\Models\UserPageVisit;
 use App\Models\UserPinnedRoute;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -111,5 +113,51 @@ class DashboardWorkspaceTest extends TestCase
         $response->assertSee('Quick Access');
         // Redundant home tiles should NOT be rendered
         $response->assertDontSee('Quick Launch');
+    }
+
+    public function test_approval_queue_open_quick_view_dispatches_open_approval_drawer()
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(ApprovalQueue::class)
+            ->call('openQuickView', 123, 'pr')
+            ->assertSet('selectedId', 123)
+            ->assertSet('selectedType', 'pr')
+            ->assertDispatched('open-approval-drawer')
+            ->assertNotDispatched('open-quick-view-modal')
+            ->assertDontSee('open-quick-view-drawer', false);
+    }
+
+    public function test_quick_view_ignores_open_quick_view_modal_event_without_id()
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(QuickView::class, ['embedded' => true])
+            ->dispatch('open-quick-view-modal')
+            ->assertSet('prId', null)
+            ->assertNotDispatched('open-quick-view-drawer');
+    }
+
+    public function test_quick_view_embedded_mode_omits_standalone_drawer_wrapper()
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(QuickView::class, ['prId' => null, 'embedded' => true])
+            ->assertSet('embedded', true)
+            ->assertDontSee('open-quick-view-drawer', false)
+            ->assertDontSee('Quick Requisition Review');
+    }
+
+    public function test_approval_queue_handles_refresh_index_event()
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(ApprovalQueue::class)
+            ->dispatch('refresh-index')
+            ->assertStatus(200);
     }
 }
