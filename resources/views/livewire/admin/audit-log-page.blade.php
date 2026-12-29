@@ -186,7 +186,7 @@
                             wire:click="inspectActivity({{ $activity->id }})"
                             class="hover:bg-slate-50/80 transition-colors cursor-pointer">
                             <td class="px-3 py-2.5 whitespace-nowrap">
-                                <div class="font-mono text-xs text-slate-900 tabular-nums">{{ $activity->created_at->format('Y-m-d H:i:s') }}</div>
+                                <div class="font-mono text-xs text-slate-900 tabular-nums">@userDatetime($activity->created_at)</div>
                                 <div class="text-[11px] text-slate-400 tabular-nums">{{ $activity->created_at->diffForHumans() }}</div>
                             </td>
 
@@ -301,7 +301,7 @@
                             </div>
                             <div class="col-span-2 pt-2 border-t border-slate-200">
                                 <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Timestamp</div>
-                                <div class="font-mono text-xs text-slate-800 mt-0.5 tabular-nums">{{ $selectedActivity->created_at->format('Y-m-d H:i:s') }} ({{ $selectedActivity->created_at->diffForHumans() }})</div>
+                                <div class="font-mono text-xs text-slate-800 mt-0.5 tabular-nums">@userDatetime($selectedActivity->created_at) ({{ $selectedActivity->created_at->diffForHumans() }})</div>
                             </div>
                         </div>
 
