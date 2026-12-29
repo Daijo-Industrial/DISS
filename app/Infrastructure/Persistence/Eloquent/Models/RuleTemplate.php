@@ -6,12 +6,23 @@ use App\Infrastructure\Support\Traits\Versionable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class RuleTemplate extends Model
 {
-    use SoftDeletes, Versionable;
+    use LogsActivity, SoftDeletes, Versionable;
 
     protected $table = 'approvals_rule_templates';
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('security')
+            ->logOnly(['*'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
 
     protected $fillable = [
         'model_type', 'code', 'name', 'active', 'priority', 'match_expr',

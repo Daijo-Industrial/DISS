@@ -235,11 +235,36 @@ class UserEdit extends Component
             employeeId: $this->employeeId
         );
 
+        $eloquentBefore = EloquentUser::with(['roles', 'permissions'])->find($this->editingId);
+        $oldRoles = $eloquentBefore?->roles->pluck('name')->values()->toArray() ?? [];
+        $oldDirectPerms = $eloquentBefore?->permissions->pluck('name')->values()->toArray() ?? [];
+
         $updateUser->execute($this->editingId, $dto);
 
         $eloquent = EloquentUser::find($this->editingId);
         if ($eloquent) {
             $eloquent->syncPermissions($this->selectedDirectPermissions);
+
+            $newRoles = array_values($this->selectedRoles);
+            $newDirectPerms = array_values($this->selectedDirectPermissions);
+            $rolesAdded = array_values(array_diff($newRoles, $oldRoles));
+            $rolesRemoved = array_values(array_diff($oldRoles, $newRoles));
+            $permsAdded = array_values(array_diff($newDirectPerms, $oldDirectPerms));
+            $permsRemoved = array_values(array_diff($oldDirectPerms, $newDirectPerms));
+
+            if (! empty($rolesAdded) || ! empty($rolesRemoved) || ! empty($permsAdded) || ! empty($permsRemoved)) {
+                activity('security')
+                    ->event('updated')
+                    ->causedBy(auth()->user())
+                    ->performedOn($eloquent)
+                    ->withProperties([
+                        'roles_added' => $rolesAdded,
+                        'roles_removed' => $rolesRemoved,
+                        'direct_permissions_added' => $permsAdded,
+                        'direct_permissions_removed' => $permsRemoved,
+                    ])
+                    ->log("Updated roles/permissions for {$eloquent->email}");
+            }
         }
 
         session()->flash('status', 'Roles and permissions updated successfully.');
@@ -253,6 +278,15 @@ class UserEdit extends Component
         ], UserRequest::messagesArray());
 
         $changeUserPassword->execute($this->editingId, $this->password);
+
+        $targetUser = EloquentUser::find($this->editingId);
+        if ($targetUser) {
+            activity('security')
+                ->event('password_reset')
+                ->causedBy(auth()->user())
+                ->performedOn($targetUser)
+                ->log("Admin reset password for {$targetUser->email}");
+        }
 
         $this->password = '';
         $this->password_confirmation = '';

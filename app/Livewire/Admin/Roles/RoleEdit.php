@@ -84,12 +84,40 @@ class RoleEdit extends Component
         $this->authorize('role.update');
         $this->validate();
 
-        $role = Role::findOrFail($this->editingRoleId);
+        $role = Role::with('permissions')->findOrFail($this->editingRoleId);
+        $oldName = $role->name;
+        $oldDescription = $role->description;
+        $oldPermissions = $role->permissions->pluck('name')->values()->toArray();
+
         $role->name = $this->name;
         $role->description = $this->description;
         $role->save();
 
         $role->syncPermissions($this->selectedPermissions);
+
+        $newPermissions = array_values($this->selectedPermissions);
+        $addedPermissions = array_values(array_diff($newPermissions, $oldPermissions));
+        $removedPermissions = array_values(array_diff($oldPermissions, $newPermissions));
+
+        if ($oldName !== $role->name || $oldDescription !== $role->description || ! empty($addedPermissions) || ! empty($removedPermissions)) {
+            activity('security')
+                ->event('updated')
+                ->causedBy(auth()->user())
+                ->performedOn($role)
+                ->withProperties([
+                    'old' => [
+                        'name' => $oldName,
+                        'description' => $oldDescription,
+                    ],
+                    'attributes' => [
+                        'name' => $role->name,
+                        'description' => $role->description,
+                    ],
+                    'permissions_added' => $addedPermissions,
+                    'permissions_removed' => $removedPermissions,
+                ])
+                ->log("Updated role {$role->name}");
+        }
 
         session()->flash('success', 'Role updated successfully.');
         $this->redirectRoute('admin.roles.index');

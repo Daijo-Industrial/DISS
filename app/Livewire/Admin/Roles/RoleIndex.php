@@ -75,7 +75,15 @@ class RoleIndex extends Component
         $role = Role::find($this->roleToDeleteId);
 
         if ($role) {
+            $roleName = $role->name;
             $role->delete();
+
+            activity('security')
+                ->event('deleted')
+                ->causedBy(auth()->user())
+                ->withProperties(['role_id' => $this->roleToDeleteId, 'role_name' => $roleName])
+                ->log("Deleted role {$roleName}");
+
             $this->dispatch('toast', type: 'success', message: 'Role deleted successfully.');
         }
 
@@ -121,11 +129,21 @@ class RoleIndex extends Component
         $roles = Role::whereIn('id', $this->selectedRows)->get();
         
         $deletedCount = 0;
+        $deletedNames = [];
         foreach ($roles as $role) {
             if ($role->name !== 'super-admin') {
+                $deletedNames[] = $role->name;
                 $role->delete();
                 $deletedCount++;
             }
+        }
+
+        if ($deletedCount > 0) {
+            activity('security')
+                ->event('deleted')
+                ->causedBy(auth()->user())
+                ->withProperties(['role_names' => $deletedNames, 'count' => $deletedCount])
+                ->log("Bulk deleted {$deletedCount} role(s)");
         }
 
         $this->showBulkDeleteModal = false;

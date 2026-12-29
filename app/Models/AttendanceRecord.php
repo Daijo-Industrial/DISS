@@ -5,9 +5,13 @@ namespace App\Models;
 use App\Infrastructure\Persistence\Eloquent\Models\Employee;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class AttendanceRecord extends Model
 {
+    use LogsActivity;
+
     protected $table = 'attendance_records';
 
     protected $fillable = [
@@ -25,6 +29,15 @@ class AttendanceRecord extends Model
         'shift_date' => 'date',
         'synced_at'  => 'datetime',
     ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['*'])
+            ->logExcept(['synced_at'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
 
     public function employee(): BelongsTo
     {
