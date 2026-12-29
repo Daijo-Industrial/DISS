@@ -240,6 +240,70 @@
                         </div>
                     @endif
                 </div>
+
+                {{-- Date & Time Preferences (Console card) --}}
+                <div class="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">Date &amp; Time Format</h3>
+                            <p class="text-[11px] text-slate-500">Applies across supported tables, logs, and timestamps.</p>
+                        </div>
+                    </div>
+
+                    @if (session('timestamp_success'))
+                        <div class="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                            {{ session('timestamp_success') }}
+                        </div>
+                    @endif
+
+                    <form wire:submit.prevent="updateTimestampPreferences" class="space-y-3">
+                        <div>
+                            <label for="date_format" class="block text-xs font-medium text-slate-700 mb-1">Date Format</label>
+                            <select id="date_format" wire:model.live="date_format"
+                                class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                @foreach ($dateFormatOptions as $value => $label)
+                                    <option value="{{ $value }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('date_format')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div>
+                            <label for="time_format" class="block text-xs font-medium text-slate-700 mb-1">Time Format</label>
+                            <select id="time_format" wire:model.live="time_format"
+                                class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                @foreach ($timeFormatOptions as $value => $label)
+                                    <option value="{{ $value }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('time_format')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div>
+                            <label for="timezone" class="block text-xs font-medium text-slate-700 mb-1">Timezone</label>
+                            <select id="timezone" wire:model.live="timezone"
+                                class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                @foreach ($timezoneOptions as $value => $label)
+                                    <option value="{{ $value }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            @error('timezone')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div class="rounded-md bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between text-xs">
+                            <span class="text-slate-500">Preview</span>
+                            <span class="font-mono font-medium text-slate-900 tabular-nums">{{ $timestampPreview }}</span>
+                        </div>
+
+                        <div class="pt-1 flex justify-end">
+                            <button type="submit" wire:loading.attr="disabled" wire:target="updateTimestampPreferences"
+                                class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50">
+                                <span wire:loading.remove wire:target="updateTimestampPreferences">Save Format</span>
+                                <span wire:loading wire:target="updateTimestampPreferences">Saving...</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     @endif

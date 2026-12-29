@@ -35,7 +35,7 @@ class DirectorPurchaseRequestDataTable extends DataTable
             )
             ->editColumn(
                 'approved_at',
-                '{{ $approved_at ? \Carbon\Carbon::parse($approved_at)->timezone(\'Asia/Bangkok\')->format(\'d-m-Y (h:i:s)\') : \'\' }}',
+                '{{ $approved_at ? \App\Support\TimestampFormatter::datetime($approved_at) : \'\' }}',
             )
             ->setRowId('id');
     }

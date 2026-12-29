@@ -6,6 +6,7 @@ use App\Application\User\Queries\GetUserAbilitiesQuery;
 use App\Application\User\UseCases\ChangeUserPassword;
 use App\Infrastructure\Persistence\Eloquent\Models\User;
 use App\Notifications\EmailVerificationCodeNotification;
+use App\Support\TimestampFormatter;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -45,6 +46,13 @@ class AccountSettingsPage extends Component
     // Notification fields
     public string $global_mode = 'both';
 
+    // Timestamp display preferences
+    public string $date_format = TimestampFormatter::DEFAULT_DATE_FORMAT;
+
+    public string $time_format = TimestampFormatter::DEFAULT_TIME_FORMAT;
+
+    public string $timezone = TimestampFormatter::DEFAULT_TIMEZONE;
+
     // Abilities search (Super Admin only)
     public string $abilitiesSearch = '';
 
@@ -60,6 +68,9 @@ class AccountSettingsPage extends Component
         $this->name = $user->name ?? '';
         $this->email = $user->email ?? '';
         $this->global_mode = $user->email_notification_mode ?? 'both';
+        $this->date_format = TimestampFormatter::dateFormat($user);
+        $this->time_format = TimestampFormatter::timeFormat($user);
+        $this->timezone = TimestampFormatter::timezone($user);
 
         // Check for pending email verification session/cache
         $cachedOtp = Cache::get('email_change_otp:' . $user->id);
@@ -364,6 +375,31 @@ class AccountSettingsPage extends Component
         session()->flash('notification_success', 'Notification preferences saved.');
     }
 
+    public function updateTimestampPreferences(): void
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $this->validate([
+            'date_format' => ['required', Rule::in(array_keys(TimestampFormatter::DATE_FORMATS))],
+            'time_format' => ['required', Rule::in(array_keys(TimestampFormatter::TIME_FORMATS))],
+            'timezone' => ['required', Rule::in(array_keys(TimestampFormatter::TIMEZONES))],
+        ]);
+
+        $prefs = $user->preferences ?? [];
+        $prefs['date_format'] = $this->date_format;
+        $prefs['time_format'] = $this->time_format;
+        $prefs['timezone'] = $this->timezone;
+
+        $user->update(['preferences' => $prefs]);
+
+        $this->dispatch('toast', [
+            'type' => 'success',
+            'message' => 'Date & time preferences saved.',
+        ]);
+        session()->flash('timestamp_success', 'Date & time format updated.');
+    }
+
     // ==========================================
     // RENDER
     // ==========================================
@@ -405,6 +441,10 @@ class AccountSettingsPage extends Component
             'isSuperAdmin' => $isSuperAdmin,
             'abilitiesData' => $abilitiesData,
             'hasDefaultSignature' => $user->hasDefaultSignature(),
+            'dateFormatOptions' => TimestampFormatter::DATE_FORMATS,
+            'timeFormatOptions' => TimestampFormatter::TIME_FORMATS,
+            'timezoneOptions' => TimestampFormatter::TIMEZONES,
+            'timestampPreview' => TimestampFormatter::preview($this->date_format, $this->time_format, $this->timezone),
         ])->layout('new.layouts.app', [
             'title' => 'Account Settings',
         ]);

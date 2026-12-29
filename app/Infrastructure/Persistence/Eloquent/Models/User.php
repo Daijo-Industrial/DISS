@@ -45,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_notification_mode',
         'locale',
         'notification_preferences',
+        'preferences',
     ];
 
     protected $casts = [
@@ -53,6 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'notification_preferences' => 'array',
+        'preferences' => 'array',
     ];
 
     protected $hidden = ['password', 'remember_token'];

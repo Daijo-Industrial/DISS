@@ -135,7 +135,19 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Blade::directive('formatDate', function ($expression) {
-            return "<?php echo $expression !== null ? \Carbon\Carbon::parse($expression)->format('d-m-Y') : '-'; ?>";
+            return "<?php echo \App\Support\TimestampFormatter::date($expression); ?>";
+        });
+
+        Blade::directive('userDate', function ($expression) {
+            return "<?php echo \App\Support\TimestampFormatter::date($expression); ?>";
+        });
+
+        Blade::directive('userTime', function ($expression) {
+            return "<?php echo \App\Support\TimestampFormatter::time($expression); ?>";
+        });
+
+        Blade::directive('userDatetime', function ($expression) {
+            return "<?php echo \App\Support\TimestampFormatter::datetime($expression); ?>";
         });
         Paginator::useBootstrap();
         Builder::useVite();
