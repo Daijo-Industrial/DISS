@@ -26,7 +26,7 @@ class DashboardService
     }
 
     /**
-     * Data source for the paginated approvals page.
+     * Base query for the current user's pending approval steps.
      */
     public function getPendingApprovalsQuery(User $user)
     {
