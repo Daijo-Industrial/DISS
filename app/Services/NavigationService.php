@@ -549,7 +549,7 @@ class NavigationService
     private static function applyRoleBasedFiltering(array $menu, $user): array
     {
         // Super-admin sees everything
-        if ($user->hasRole('super-admin')) {
+        if ($user->isSuperAdmin()) {
             return collect($menu)->map(function ($item) {
                 if ($item['type'] === 'single' && isset($item['route'])) {
                     // Item active state is already pre-calculated in getBaseMenuStructure

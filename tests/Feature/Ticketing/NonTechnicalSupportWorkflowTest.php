@@ -82,8 +82,7 @@ class NonTechnicalSupportWorkflowTest extends TestCase
             'name' => $name ?? ('IT Admin ' . rand(1000, 9999)),
             'is_active' => true,
         ]);
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $admin->assignRole('super-admin');
+        $admin->forceFill(['is_super_admin' => true])->save();
 
         return $admin;
     }
@@ -315,9 +314,7 @@ class NonTechnicalSupportWorkflowTest extends TestCase
             ->assertStatus(403);
 
         // 2. IT staff / admin CAN see GitHub card, generate URL, and save linked URL
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $admin = User::factory()->create(['name' => 'IT Admin User']);
-        $admin->assignRole('super-admin');
+        $admin = User::factory()->superAdmin()->create(['name' => 'IT Admin User']);
         $this->actingAs($admin);
 
         // Test English locale rendering for IT staff
@@ -397,8 +394,7 @@ class NonTechnicalSupportWorkflowTest extends TestCase
 
         // 2. Super Administrator / IT Support can update category & priority
         $admin = User::factory()->create(['name' => 'IT Admin Lead']);
-        $adminRole = Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $admin->assignRole('super-admin');
+        $admin->forceFill(['is_super_admin' => true])->save();
 
         $this->actingAs($admin);
 
@@ -450,8 +446,7 @@ class NonTechnicalSupportWorkflowTest extends TestCase
 
         // 2. IT Admin / Super Admin can set SLA target in minutes
         $admin = User::factory()->create(['name' => 'IT SLA Manager']);
-        $adminRole = Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $admin->assignRole('super-admin');
+        $admin->forceFill(['is_super_admin' => true])->save();
 
         $this->actingAs($admin);
 
@@ -791,9 +786,7 @@ class NonTechnicalSupportWorkflowTest extends TestCase
     public function test_dashboards_support_full_bilingual_localization_en_and_id(): void
     {
         // Setup Super Admin User
-        $superAdminRole = Role::firstOrCreate(['name' => 'super-admin']);
-        $adminUser = User::factory()->create();
-        $adminUser->assignRole($superAdminRole);
+        $adminUser = User::factory()->superAdmin()->create();
 
         // Assign at least one ticket to the adminUser so picMetrics has data
         $category = $this->getOrCreateCategory('Hardware / Computer / Printer');

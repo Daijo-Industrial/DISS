@@ -425,7 +425,7 @@
                             </button>
                         @endif
 
-                        @role('super-admin')
+                        @superadmin
                             {{-- Import Cuti Izin Excel Button --}}
                             <button type="button" id="open-import-izin-modal-btn"
                                 class="inline-flex items-center gap-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 hover:text-indigo-800 border border-indigo-200 px-4 py-2 text-sm font-semibold shadow-sm transition-all hover:-translate-y-0.5"
@@ -448,7 +448,7 @@
                                 <x-bx-slider-alt class="w-5 h-5 text-slate-500" />
                                 <span>Tingkat Lanjut</span>
                             </button>
-                        @endrole
+                        @endsuperadmin
 
                         {{-- Export — now allowed as long as there is data for the period --}}
                         <a href="#" id="export-btn"
@@ -461,13 +461,13 @@
                         </a>
 
                         {{-- History button (super-admin only) --}}
-                        @role('super-admin')
+                        @superadmin
                             <button type="button" id="open-history-modal-btn"
                                 class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm border border-slate-200 transition-all hover:bg-slate-50 hover:-translate-y-0.5">
                                 <x-bx-history class="w-5 h-5 text-indigo-500" />
                                 <span>History</span>
                             </button>
-                        @endrole
+                        @endsuperadmin
                     </div>
                 </div>
 
@@ -508,7 +508,7 @@
         @endif
 
             {{-- ═══ IMPORT CUTI IZIN MODAL (super-admin) ═══════════════════════════ --}}
-            @role('super-admin')
+            @superadmin
                 <div id="import-izin-modal" class="fixed inset-0 z-[9999] hidden" aria-modal="true" role="dialog">
                     {{-- Backdrop --}}
                     <div id="import-izin-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
@@ -571,10 +571,10 @@
                         </div>
                     </div>
                 </div>
-            @endrole
+            @endsuperadmin
 
             {{-- ═══ HISTORY MODAL (super-admin) ════════════════════════════════ --}}
-            @role('super-admin')
+            @superadmin
                 <div id="history-modal" class="fixed inset-0 z-[9999] hidden" aria-modal="true" role="dialog">
                     {{-- Backdrop --}}
                     <div id="history-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
@@ -650,7 +650,7 @@
                         </div>
                     </div>
                 </div>
-            @endrole
+            @endsuperadmin
 
             {{-- ═══════════════════════════════════════════════════════════════
                 ADVANCED SIDEBAR (AlpineJS + Tailwind)

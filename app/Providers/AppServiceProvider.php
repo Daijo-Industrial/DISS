@@ -149,6 +149,9 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('userDatetime', function ($expression) {
             return "<?php echo \App\Support\TimestampFormatter::datetime($expression); ?>";
         });
+
+        Blade::if('superadmin', fn () => (bool) auth()->user()?->isSuperAdmin());
+
         Paginator::useBootstrap();
         Builder::useVite();
     }

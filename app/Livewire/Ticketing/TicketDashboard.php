@@ -14,7 +14,7 @@ class TicketDashboard extends Component
     public function mount(CalculateKpiMetrics $calculator)
     {
         $user = Auth::user();
-        if (! $user || ! ($user->hasRole('super-admin') || $user->hasRole('admin') || $user->hasAnyPermission(['ticketing.manage', 'system.admin']))) {
+        if (! $user || ! ($user->isSuperAdmin() || $user->hasRole('admin') || $user->hasAnyPermission(['ticketing.manage', 'system.admin']))) {
             abort(403);
         }
 

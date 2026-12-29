@@ -76,7 +76,7 @@
         </div>
     </div>
 
-    @if(auth()->user()?->hasRole('super-admin'))
+    @if(auth()->user()?->isSuperAdmin())
     <div class="px-6 py-4 bg-slate-50/50 border-t border-slate-100 mt-auto">
         <a href="{{ route('admin.audit-logs.index') }}"
             class="text-[11px] font-black uppercase tracking-widest text-violet-600 hover:text-violet-800 transition-colors flex items-center gap-2 group/all">

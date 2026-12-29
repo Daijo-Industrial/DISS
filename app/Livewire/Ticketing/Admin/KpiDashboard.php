@@ -15,7 +15,7 @@ class KpiDashboard extends Component
     public function mount(CalculateKpiMetrics $calculator)
     {
         $user = Auth::user();
-        if (! $user || ! ($user->hasRole('super-admin') || $user->hasRole('admin') || $user->hasAnyPermission(['ticketing.admin', 'system.admin']))) {
+        if (! $user || ! ($user->isSuperAdmin() || $user->hasRole('admin') || $user->hasAnyPermission(['ticketing.admin', 'system.admin']))) {
             abort(403);
         }
 

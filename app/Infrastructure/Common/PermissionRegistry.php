@@ -26,7 +26,6 @@ class PermissionRegistry
                     'dashboard.view', // Basic access to dashboard
                 ],
                 'roles' => [
-                    'super-admin' => ['*'],
                     'staff' => ['dashboard.view'],
                     'department-head' => ['dashboard.view'],
                     'general-manager' => ['dashboard.view'],
@@ -198,7 +197,6 @@ class PermissionRegistry
                     'ticketing.admin',
                 ],
                 'roles' => [
-                    'super-admin' => ['*'],
                     'admin' => ['ticketing.view', 'ticketing.manage', 'ticketing.admin'],
                     'staff' => ['ticketing.view'],
                     'department-head' => ['ticketing.view'],

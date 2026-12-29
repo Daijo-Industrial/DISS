@@ -30,24 +30,24 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Implicitly grant "super-admin" role all permissions globally via Gate
+        // Implicitly grant super-admin users all permissions globally via Gate
         Gate::before(function ($user, $ability) {
-            return $user->hasRole('super-admin') ? true : null;
+            return $user->isSuperAdmin() ? true : null;
         });
 
         Gate::define('approve-requirements', function ($user) {
             //   return method_exists($user, 'hasRoles')
             //     ? $user->hasRole('Admin')
             //     : in_array($user->email, ['yuli@daijo.co.id', 'raymond@daijo.co.id']);
-            return $user->hasRole('super-admin') || in_array($user->email, ['yuli@daijo.co.id']);
+            return $user->isSuperAdmin() || in_array($user->email, ['yuli@daijo.co.id']);
         });
 
         $this->registerPolicies();
         Gate::define('manage-approvals', function ($user) {
             // adjust to your roles/permissions system
-            return $user->hasRole('super-admin') || $user->can('manage-approvals');
+            return $user->isSuperAdmin() || $user->can('manage-approvals');
         });
 
-        Gate::define('manage-defects', fn ($user) => $user->hasRole('super-admin') || $user->can('manage-defects'));
+        Gate::define('manage-defects', fn ($user) => $user->isSuperAdmin() || $user->can('manage-defects'));
     }
 }

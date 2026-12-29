@@ -55,11 +55,6 @@ class RoleIndex extends Component
 
         $role = Role::findOrFail($roleId);
 
-        if ($role->name === 'super-admin') {
-            $this->dispatch('toast', type: 'error', message: 'Super admin role cannot be deleted.');
-            return;
-        }
-
         $this->roleToDeleteId = $roleId;
         $this->showDeleteModal = true;
     }
@@ -131,11 +126,9 @@ class RoleIndex extends Component
         $deletedCount = 0;
         $deletedNames = [];
         foreach ($roles as $role) {
-            if ($role->name !== 'super-admin') {
-                $deletedNames[] = $role->name;
-                $role->delete();
-                $deletedCount++;
-            }
+            $deletedNames[] = $role->name;
+            $role->delete();
+            $deletedCount++;
         }
 
         if ($deletedCount > 0) {

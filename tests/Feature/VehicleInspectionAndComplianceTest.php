@@ -235,8 +235,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
     public function test_check_reminders_command_notifies_recipients()
     {
         Notification::fake();
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // Buat dokumen yang akan expired 5 hari lagi
         $doc = VehicleDocument::create([
@@ -260,8 +259,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_vehicle_form_validation_and_category_kir_auto_toggle()
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         Livewire::test(VehicleForm::class)
             ->assertSet('category', 'passenger')
@@ -290,8 +288,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_indonesian_plate_number_standard_validation_and_auto_normalization()
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // 1. Invalid plate number format should fail regex validation
         Livewire::test(VehicleForm::class)
@@ -369,8 +366,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_vehicle_show_generates_qr_code_with_uuid_payload()
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         $component = Livewire::test(VehicleShow::class, ['vehicle' => $this->vehicle])
             ->assertSet('showQrModal', false)
@@ -402,8 +398,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_vehicles_index_operational_tabs_filtering()
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         $component = Livewire::test(VehiclesIndex::class);
 
@@ -430,8 +425,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
     public function test_vehicle_profile_photo_upload_in_form_and_cockpit_management()
     {
         Storage::fake('public');
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // 1. Upload photo via Vehicle Form
         $profilePhoto = UploadedFile::fake()->image('innova_front.jpg');
@@ -625,8 +619,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_p2h_photos_and_documents_render_with_lightbox_triggers()
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // Create an inspection with checklist photos and defect photos
         VehicleInspection::create([
@@ -1688,8 +1681,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_vehicle_form_stepper_navigation_validation_and_submission(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         $component = Livewire::actingAs($this->user)
             ->test(VehicleForm::class);
@@ -1777,8 +1769,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_vehicles_index_orders_by_updated_at_descending_by_default(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // Ensure all existing vehicles have updated_at in the past
         Vehicle::query()->update(['updated_at' => now()->subHours(10)]);
@@ -1880,8 +1871,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_daily_operations_live_radar_displays_active_trips_with_elapsed_time(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // Create an active departure 2 hours ago
         VehicleInspection::create([
@@ -1922,8 +1912,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_daily_operations_timeline_groups_paired_trips_and_defects_for_today_and_yesterday(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // Completed trip today: 50 km distance
         $todayOut = VehicleInspection::create([
@@ -2021,8 +2010,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_daily_operations_date_filtering_and_navigation(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         $component = Livewire::actingAs($this->user)
             ->test(VehiclesOperations::class);
@@ -2083,8 +2071,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_dedicated_live_radar_authorization_scoping_and_orphan_checkouts(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // 1. Create a legitimate active ongoing trip for $this->vehicle
         VehicleInspection::create([
@@ -2202,8 +2189,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_cross_navigation_links_between_catalog_radar_and_operations(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // 1. Manager on Catalog (/vehicles) sees all 3 links
         Livewire::actingAs($this->user)
@@ -2245,8 +2231,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_daily_operations_command_center_kpis_filters_and_direct_checkin(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // 1. Create a vehicle with an active checkout (ongoing trip)
         $activeTrip = VehicleInspection::create([
@@ -2318,8 +2303,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_fleet_views_do_not_add_extra_gmt_offset_to_stored_timestamps(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // Create completed trip with explicit stored times (GMT+7 Asia/Jakarta)
         $checkoutTime = Carbon::parse('2026-10-29 09:15:00');
@@ -2409,8 +2393,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_daily_operations_multi_scope_period_navigation_and_aggregates(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // Create completed trip on Day 1 (Today)
         $outToday = VehicleInspection::create([
@@ -2691,8 +2674,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_daily_operations_seven_days_selector_defect_dot_indicator(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         $startOfWeek = now()->startOfWeek(CarbonInterface::MONDAY);
         $tuesday = $startOfWeek->copy()->addDay(); // Tuesday of this week
@@ -2747,8 +2729,7 @@ class VehicleInspectionAndComplianceTest extends TestCase
 
     public function test_newly_added_vehicle_badge_lifecycle_seven_days_or_first_trip(): void
     {
-        Role::firstOrCreate(['name' => 'super-admin']);
-        $this->user->assignRole('super-admin');
+        $this->user->forceFill(['is_super_admin' => true])->save();
 
         // 1. Newly created vehicle (2 days ago, no P2H trips yet) -> is_newly_added is true
         $newVehicle = Vehicle::create([

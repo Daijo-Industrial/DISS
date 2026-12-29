@@ -39,9 +39,7 @@ test('non-super-admin cannot import cuti izin excel', function () {
 });
 
 test('super-admin can import cuti izin excel and update attendance records and evaluation scores', function () {
-    Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-    $admin = User::factory()->create();
-    $admin->assignRole('super-admin');
+    $admin = User::factory()->superAdmin()->create();
 
     // Create employee matching NIK in test Excel
     Employee::factory()->create([

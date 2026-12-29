@@ -5,6 +5,7 @@ namespace App\Infrastructure\Persistence\Eloquent\Models;
 use App\Domains\Ticketing\Entities\Ticket;
 use App\Infrastructure\Common\PermissionRegistry;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -50,6 +51,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_super_admin' => 'boolean',
         'employee_id' => 'integer',
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
@@ -67,6 +69,16 @@ class User extends Authenticatable implements MustVerifyEmail
             ->logExcept(['password', 'remember_token'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return (bool) $this->is_super_admin;
+    }
+
+    public function scopeSuperAdmins(Builder $query): Builder
+    {
+        return $query->where('is_super_admin', true);
     }
 
     public function employee(): BelongsTo

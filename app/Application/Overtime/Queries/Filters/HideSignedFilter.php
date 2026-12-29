@@ -11,7 +11,7 @@ class HideSignedFilter implements OvertimeFilter
 
     public function apply(Builder $query): void
     {
-        if ($this->hideSigned && ! Auth::user()->hasRole('super-admin')) {
+        if ($this->hideSigned && ! Auth::user()->isSuperAdmin()) {
             $query->where(function ($q) {
                 $q->where('status', '!=', 'IN_REVIEW')
                     ->orWhereDoesntHave('approvalRequest.steps', function ($stepQuery) {

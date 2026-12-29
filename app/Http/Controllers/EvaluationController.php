@@ -287,7 +287,7 @@ class EvaluationController extends Controller
      */
     public function recalculate(Request $request): JsonResponse
     {
-        abort_unless(Auth::user()?->hasRole('super-admin'), 403, 'Unauthorized.');
+        abort_unless(Auth::user()?->isSuperAdmin(), 403, 'Unauthorized.');
 
         $request->validate([
             'month' => 'required|integer|between:1,12',
@@ -379,7 +379,7 @@ class EvaluationController extends Controller
      */
     public function importCutiIzin(Request $request, ImportCutiIzinService $service): JsonResponse
     {
-        abort_unless(Auth::user()?->hasRole('super-admin'), 403, 'Unauthorized.');
+        abort_unless(Auth::user()?->isSuperAdmin(), 403, 'Unauthorized.');
 
         $request->validate([
             'file' => 'required|file|max:10240',
@@ -539,7 +539,7 @@ class EvaluationController extends Controller
      */
     public function historyData(Request $request)
     {
-        abort_unless(auth()->user()?->hasRole('super-admin'), 403);
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
 
         $query = Activity::with('causer')
             ->where('log_name', 'evaluation')

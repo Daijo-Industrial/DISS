@@ -30,7 +30,7 @@ class TicketStatusModal extends Component
             return false;
         }
 
-        return $user->hasRole('super-admin')
+        return $user->isSuperAdmin()
             || $user->hasRole('admin')
             || $user->hasAnyPermission(['ticketing.manage', 'ticketing.admin', 'system.admin']);
     }

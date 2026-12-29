@@ -24,7 +24,7 @@ class PurchasingSupplierEvaluationController extends Controller
 
     public function import(Request $request)
     {
-        if (! $request->user() || ! $request->user()->hasRole(['super-admin', 'admin'])) {
+        if (! $request->user() || ! ($request->user()->isSuperAdmin() || $request->user()->hasRole('admin'))) {
             abort(403, 'Unauthorized. Only Super Admin and IT Admin can update evaluation tables.');
         }
 

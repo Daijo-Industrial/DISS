@@ -40,7 +40,7 @@ final class ApprovalSignatureController extends Controller
 
         // B) Temporary allowlist fallback (rarely reached now):
         if (! $authorized) {
-            $isPrivileged = $user->roles()->whereIn('name', ['super-admin', 'admin'])->exists();
+            $isPrivileged = $user->isSuperAdmin() || $user->roles()->where('name', 'admin')->exists();
 
             $creatorId = $approvable->user_id_create ?? null;
 

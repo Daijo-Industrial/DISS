@@ -92,9 +92,7 @@ class TicketingSecurityAndReliabilityTest extends TestCase
             ->assertStatus(200);
 
         // 3. Super Admin CAN access ticket detail
-        $admin = User::factory()->create(['name' => 'IT Super Admin']);
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $admin->assignRole('super-admin');
+        $admin = User::factory()->superAdmin()->create(['name' => 'IT Super Admin']);
 
         $this->actingAs($admin);
         Livewire::test(TicketDetail::class, ['ticket' => $ticket])
@@ -170,8 +168,7 @@ class TicketingSecurityAndReliabilityTest extends TestCase
 
         // Super Admin should see BOTH Ticket A and Ticket B
         $admin = User::factory()->create(['name' => 'IT Operations Lead']);
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $admin->assignRole('super-admin');
+        $admin->forceFill(['is_super_admin' => true])->save();
 
         $this->actingAs($admin);
         Livewire::test(TicketList::class)
@@ -190,8 +187,7 @@ class TicketingSecurityAndReliabilityTest extends TestCase
 
         // 2. Super admin can access and assignedTickets relationship works without crash
         $admin = User::factory()->create(['name' => 'IT KPI Admin']);
-        Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
-        $admin->assignRole('super-admin');
+        $admin->forceFill(['is_super_admin' => true])->save();
 
         $cat = $this->getOrCreateCategory();
         Ticket::create([

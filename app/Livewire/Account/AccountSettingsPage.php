@@ -97,7 +97,7 @@ class AccountSettingsPage extends Component
 
         /** @var User|null $user */
         $user = Auth::user();
-        if ($user && $user->hasRole('super-admin')) {
+        if ($user && $user->isSuperAdmin()) {
             $allowedTabs[] = 'abilities';
         }
 
@@ -408,7 +408,7 @@ class AccountSettingsPage extends Component
     {
         /** @var User $user */
         $user = Auth::user();
-        $isSuperAdmin = $user->hasRole('super-admin');
+        $isSuperAdmin = $user->isSuperAdmin();
 
         $abilitiesData = null;
         if ($isSuperAdmin) {

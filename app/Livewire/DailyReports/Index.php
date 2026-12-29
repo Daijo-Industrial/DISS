@@ -43,13 +43,13 @@ class Index extends Component
         $user = auth()->user();
 
         // Authorization (same logic as controller)
-        if (! $user->is_head && ! $user->hasRole('DIRECTOR') && ! $user->hasRole('super-admin')) {
+        if (! $user->is_head && ! $user->hasRole('DIRECTOR') && ! $user->isSuperAdmin()) {
             abort(403, 'Anda tidak memiliki akses');
         }
 
         // Scope employees to department (unless Bernadett or DIRECTOR)
         $employeeQuery = Employee::query()->whereNull('end_date');
-        if ($user->name !== 'Bernadett' && ! $user->hasRole('DIRECTOR') && ! $user->hasRole('super-admin')) {
+        if ($user->name !== 'Bernadett' && ! $user->hasRole('DIRECTOR') && ! $user->isSuperAdmin()) {
             $employeeQuery->where('dept_code', $user->department?->dept_no);
         }
 

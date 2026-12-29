@@ -445,7 +445,7 @@ class PurchaseRequestIndex extends Component
 
     public function exportCsv(): StreamedResponse
     {
-        abort_unless(auth()->user()?->hasRole('super-admin'), 403, 'Unauthorized. Super-admin access required.');
+        abort_unless(auth()->user()?->isSuperAdmin(), 403, 'Unauthorized. Super-admin access required.');
 
         $filename = 'purchase-requests-' . now()->timezone('Asia/Jakarta')->format('Y-m-d-His') . '.csv';
 

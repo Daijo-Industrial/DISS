@@ -33,7 +33,7 @@
                 <a href="{{ route('signatures.manage') }}" class="dropdown-item">
                     <i class='bi bi-pencil-square me-2'></i>{{ __('My Signatures') }}
                 </a>
-                @if (Auth::user()->hasRole('super-admin'))
+                @if (Auth::user()->isSuperAdmin())
                     <a class="dropdown-item text-primary" href="{{ route('account.settings', ['tab' => 'abilities']) }}">
                         <i class='bi bi-shield-check me-2'></i>{{ __('System Abilities (Admin)') }}
                     </a>

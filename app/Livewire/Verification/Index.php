@@ -104,7 +104,7 @@ class Index extends Component
 
         $departments = [];
         $users = [];
-        if (auth()->check() && auth()->user()->hasRole('super-admin')) {
+        if (auth()->check() && auth()->user()->isSuperAdmin()) {
             $departments = Department::orderBy('name')->get();
             $users = User::orderBy('name')->get();
         }
@@ -128,16 +128,16 @@ class Index extends Component
                         ->orWhere('invoice_number', 'like', $s);
                 });
             })
-            ->when($this->filterDept && auth()->user()?->hasRole('super-admin'), function (Builder $query) {
+            ->when($this->filterDept && auth()->user()?->isSuperAdmin(), function (Builder $query) {
                 $query->where('meta->department', $this->filterDept);
             })
-            ->when($this->filterCreator && auth()->user()?->hasRole('super-admin'), function (Builder $query) {
+            ->when($this->filterCreator && auth()->user()?->isSuperAdmin(), function (Builder $query) {
                 $query->where('creator_id', $this->filterCreator);
             })
-            ->when($this->filterRecStart && auth()->user()?->hasRole('super-admin'), function (Builder $query) {
+            ->when($this->filterRecStart && auth()->user()?->isSuperAdmin(), function (Builder $query) {
                 $query->whereDate('rec_date', '>=', $this->filterRecStart);
             })
-            ->when($this->filterRecEnd && auth()->user()?->hasRole('super-admin'), function (Builder $query) {
+            ->when($this->filterRecEnd && auth()->user()?->isSuperAdmin(), function (Builder $query) {
                 $query->whereDate('rec_date', '<=', $this->filterRecEnd);
             })
             ->orderBy($sort, $direction);

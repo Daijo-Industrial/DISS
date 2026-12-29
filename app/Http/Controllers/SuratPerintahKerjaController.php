@@ -21,7 +21,7 @@ class SuratPerintahKerjaController extends Controller
 
         $reportsQuery = SuratPerintahKerja::with('fromDepartment', 'createdBy');
 
-        if ($authUser->department?->name !== 'COMPUTER' && ! $authUser->hasRole('super-admin')) {
+        if ($authUser->department?->name !== 'COMPUTER' && ! $authUser->isSuperAdmin()) {
             if (
                 $authUser->department?->name === 'PERSONALIA' ||
                 $authUser->department?->name === 'MAINTENANCE'

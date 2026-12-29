@@ -78,7 +78,7 @@
                     <a href="{{ route('purchasing.evaluationsupplier.index') }}" class="btn btn-outline-secondary btn-sm">
                         ← Back to Supplier Evaluation
                     </a>
-                    @if(auth()->check() && auth()->user()->hasRole(['super-admin', 'admin']))
+                    @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->hasRole('admin')))
                         <button type="button" class="btn btn-primary btn-sm d-print-none d-flex align-items-center gap-1 shadow-sm" onclick="openImportModal('kriteria1')">
                             <i class="bx bx-upload fs-6"></i> Update Data
                         </button>

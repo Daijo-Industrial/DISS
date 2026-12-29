@@ -164,7 +164,7 @@ class MonthlyBudgetReport extends Model implements Approvable
     public function scopeFilteredByUser($query, $user)
     {
         // 1. Admins & Special Overrides
-        if ($user->hasRole('super-admin') || $user->email === 'nur@daijo.co.id' || $user->hasRole('purchaser')) {
+        if ($user->isSuperAdmin() || $user->email === 'nur@daijo.co.id' || $user->hasRole('purchaser')) {
             return $query;
         }
 

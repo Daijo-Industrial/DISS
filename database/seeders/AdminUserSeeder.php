@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Infrastructure\Persistence\Eloquent\Models\User;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 
 class AdminUserSeeder extends Seeder
 {
@@ -13,12 +12,6 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create SUPERADMIN role if it doesn't exist
-        $superAdminRole = Role::firstOrCreate([
-            'name' => 'super-admin',
-            'guard_name' => 'web',
-        ]);
-
         // Create admin user
         $admin = User::updateOrCreate(
             ['email' => 'admin@daijo.co.id'],
@@ -29,9 +22,9 @@ class AdminUserSeeder extends Seeder
             ]
         );
 
-        // Assign SUPERADMIN role
-        if (! $admin->hasRole('super-admin')) {
-            $admin->assignRole('super-admin');
+        // Grant super-admin flag explicitly (excluded from $fillable)
+        if (! $admin->isSuperAdmin()) {
+            $admin->forceFill(['is_super_admin' => true])->save();
         }
 
         $this->command->info('✅ Admin user created: admin@daijo.co.id / Admin1234');

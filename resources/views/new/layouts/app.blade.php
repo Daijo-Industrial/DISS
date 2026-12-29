@@ -187,7 +187,7 @@
                             <span class="w-4 h-4 text-slate-400 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'document-text'])</span>
                             <span>Manage Signature</span>
                         </a>
-                        @if ($user?->hasRole('super-admin'))
+                        @if ($user?->isSuperAdmin())
                             <a href="{{ route('account.settings', ['tab' => 'abilities']) }}"
                                 class="flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors">
                                 <div class="flex items-center gap-2">
@@ -348,7 +348,7 @@
                                     <span class="w-4 h-4 text-slate-400 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'document-text'])</span>
                                     <span>Manage Signature</span>
                                 </a>
-                                @if ($user?->hasRole('super-admin'))
+                                @if ($user?->isSuperAdmin())
                                     <a href="{{ route('account.settings', ['tab' => 'abilities']) }}" class="flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition-colors">
                                         <div class="flex items-center gap-2">
                                             <span class="w-4 h-4 text-indigo-600 flex items-center justify-center">@include('new.layouts.partials.nav-icon', ['name' => 'shield'])</span>

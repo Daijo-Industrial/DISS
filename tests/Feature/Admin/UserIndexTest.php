@@ -24,14 +24,14 @@ class UserIndexTest extends TestCase
     {
         parent::setUp();
 
-        Role::findOrCreate('super-admin', 'web');
+        // Create super-admin user
         Permission::findOrCreate('user.view', 'web');
         Permission::findOrCreate('user.update', 'web');
 
         $this->admin = User::factory()->create([
             'email_verified_at' => now(),
         ]);
-        $this->admin->assignRole('super-admin');
+        $this->admin->forceFill(['is_super_admin' => true])->save();
     }
 
     public function test_user_index_renders_successfully()
