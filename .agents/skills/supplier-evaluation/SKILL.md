@@ -37,7 +37,7 @@ From `(EVALUASI) PURCHASING CONTACT.xls`:
 
 - **Strategy**: Truncate-and-replace (`DELETE FROM <table>` in `DB::transaction()` with 1,000-row batch inserts).
 - **Log Touch**: `PurchasingUpdateLog::updateOrCreate(['id' => 1], ['updated_at' => now()])`.
-- **Authorization**: Restricted to `super-admin` or `admin`.
+- **Authorization**: Restricted to `isSuperAdmin()` (`users.is_super_admin`) or `admin` role (`$request->user()->isSuperAdmin() || $request->user()->hasRole('admin')`).
 - **Route**: `POST /purc/evaluationsupplier/import` &rarr; `PurchasingSupplierEvaluationController@import`.
 
 ## 5. Scoring Logic (`SupplierScoringService`)

@@ -37,15 +37,17 @@ description: Domain knowledge, JPayroll attendance mapping (CT vs Izin), Cuti Iz
   - Automatically recalculates affected `evaluation_datas` and updates total evaluation scores.
 - **CLI & Web Endpoints**:
   - Artisan: `php artisan attendance:import-cuti-izin "path/to/file.xls"`
-  - Web: `POST /evaluation/import-cuti-izin` (super-admin only).
+  - Web: `POST /evaluation/import-cuti-izin` (`isSuperAdmin()` only, via `users.is_super_admin`).
+- **Audit Logging**: `AttendanceRecord` logs changes via Spatie `LogsActivity` (`activity_log` table; legacy `activity_logs` table is dropped).
 
 ## 4. Evaluation Score Recalculation
 
 - When attendance records are modified or imported, evaluation snapshots and totals must be recalculated.
 - **Service**: `EvaluationScoreCalculatorService` (`calculateTotal` / `calculateTotalOld`).
-- **Endpoint**: `POST /evaluation/recalculate` (super-admin only).
+- **Endpoint**: `POST /evaluation/recalculate` (`isSuperAdmin()` only, via `users.is_super_admin`).
   - Re-aggregates live attendance metrics from `attendance_records`.
   - Recalculates total scores based on grading rubrics and attendance penalties.
+- **Removed Legacy UI**: Weekly evaluation data management (`EvaluationDataWeeklyManagement*`, `EvaluationDataWeeklyExp`, `EvaluationWeeklyDataImport`) was removed in PR #141.
 
 ## 5. Verification Runbooks
 

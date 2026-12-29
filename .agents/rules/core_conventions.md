@@ -7,8 +7,9 @@
   - `app/Infrastructure/Persistence/Eloquent/Models/`: Persistence models.
   - `app/Models/`: Legacy aliases extending infrastructure models.
 - **Authorization & Role Privacy**:
-  - Spatie `laravel-permission` (`$user->hasRole(...)`). `super-admin` bypasses all checks.
-  - **User Portal Privacy**: Never expose roles, role pills, or permission lists in user-facing views (profile, settings, topbar). Regular users experience authorization implicitly via feature access. Inspection of abilities/roles is strictly restricted to `super-admin` admin views.
+  - Spatie `laravel-permission` (`$user->hasRole(...)`, `$user->can(...)`) for module roles and permissions.
+  - Super-admin status lives on the indexed boolean column `users.is_super_admin` (`$user->isSuperAdmin()`, `User::superAdmins()`, `super_admin` middleware, `@superadmin` Blade directive, `Gate::before`). There is no `super-admin` Spatie role.
+  - **User Portal Privacy**: Never expose roles, role pills, or permission lists in user-facing views (profile, settings, topbar). Regular users experience authorization implicitly via feature access. Inspection of abilities/roles is strictly restricted to `isSuperAdmin()` admin views.
 - **Ponytail Standard**:
   - YAGNI: Build the minimum that works; zero unrequested abstractions or dependencies.
   - Favor native PHP/Laravel built-ins (e.g. stream filters for large files).
@@ -40,6 +41,12 @@
   - When translation keys contain `:token` placeholders (e.g. `:count`), always pass the replacement array (`__('fleet.index.units_count', ['count' => $total])`). Invoking `__()` without parameters renders literal `:token` in the UI.
 - **Critical Lookup Self-Healing**:
   - Category and lookup tables powering essential UI components (e.g. `ticket_categories`) must be seeded via migrations or contain self-healing fallbacks (calling seeder if empty) to prevent unseeded environments from breaking frontend dropdowns.
+- **Spatie ActivityLog UUID Invariant**:
+  - All audit logging uses Spatie `activity_log` (`activity_log.subject_id` is `string(36)` nullable to support `HasUuids` models like `Vehicle`). Never revert `subject_id` to `unsignedBigInteger`. Legacy `activity_logs` table is dropped.
+- **User Timestamp Directives**:
+  - Use `@userDate($expr)`, `@userTime($expr)`, and `@userDatetime($expr)` (backed by `App\Support\TimestampFormatter` and `users.preferences`). `@formatDate($expr)` delegates to `TimestampFormatter::date()`.
+- **Console UI Primitives**:
+  - Prefer reusable Tailwind console components in `resources/views/components/console/` (`card`, `drawer`, `kpi`, `page-header`, `status-badge`) for modern console/master-data screens.
 - **Two-Tier Issue Escalation**:
   - GitHub Issue templates reside in `.github/ISSUE_TEMPLATE/*.md` with `blank_issues_enabled: true` in `config.yml` and must be committed to VCS. For non-technical internal users who lack GitHub accounts, intake is centralized via the in-app Support Bubble, with IT administrators escalating validated bugs/features into GitHub via pre-filled `title`, `labels`, and Markdown `body` URL query parameters.
 - **Sequential Unique Code Invariant (Soft-Deletable Models)**:
