@@ -3,7 +3,6 @@
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\EvaluationDataController;
 use App\Http\Controllers\EvaluationJpayrollController;
-use App\Http\Controllers\PEHomeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,11 +23,6 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware(['auth', 'evaluation.access'])->group(function () {
-
-    // ──────────────────────────────────────────────
-    // PE Landing Page
-    // ──────────────────────────────────────────────
-    Route::get('/pe/landing', [PEHomeController::class, 'index'])->name('pe.landing');
 
     // (Routes pointing to obsolete DisciplinePageController and EvaluationDataController have been safely removed)
 

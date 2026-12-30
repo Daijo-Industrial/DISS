@@ -58,7 +58,7 @@ return [
         'accounting-admin' => 'Accounting administrator with authority to settle and modify invoice payment statuses.',
         'inventory' => 'Manage stock, assets, and maintenance inventory.',
         'quality' => 'Process verification reports and manage defect categories.',
-        'production' => 'Manage form request trials and SPK oversight.',
+        'production' => 'Manage SPK oversight and production operations.',
         'procurement' => 'Full procurement cycle management, including POs and forecasting.',
         'finance' => 'Manage budgets, expenses, and financial reporting.',
         'accounting' => 'General accounting access and budget verification.',

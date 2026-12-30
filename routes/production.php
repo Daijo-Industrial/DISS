@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ForecastCustomerController;
-use App\Http\Controllers\PEController;
 use App\Http\Controllers\ProjectTrackerController;
 use App\Http\Controllers\SuratPerintahKerjaController;
 use Illuminate\Support\Facades\Route;
@@ -11,12 +10,11 @@ use Illuminate\Support\Facades\Route;
 | Production Routes
 |--------------------------------------------------------------------------
 |
-| Routes for managing production operations, PE trial forms, forecast
+| Routes for managing production operations, forecast
 | customer data, project tracking, and SPK (Surat Perintah Kerja).
 |
 | RECOMMENDED PERMISSIONS:
 | - production.view
-| - production.create-trials
 | - production.manage-spk
 | - production.track-projects
 |
@@ -25,13 +23,6 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware('auth')->group(function () {
-    // PE Trial Forms
-    Route::get('/pe/trialinput', [PEController::class, 'trialinput'])->name('pe.trial');
-    Route::post('/pe/trialfinish', [PEController::class, 'input'])->name('pe.input');
-    Route::get('/pe/listformrequest', [PEController::class, 'view'])->name('pe.formlist');
-    Route::get('/pe/listformrequest/detail/{id}', [PEController::class, 'detail'])->name('trial.detail');
-    Route::post('/pe/listformrequest/detai/updateTonage/{id}', [PEController::class, 'updateTonage'])->name('update.tonage');
-
     // Forecast Customer Master
     Route::get('/forecastcustomermaster', [ForecastCustomerController::class, 'index'])->name('fc.index');
     Route::post('/add/forecastmaster', [ForecastCustomerController::class, 'addnewmaster'])->name('addnewforecastmaster');

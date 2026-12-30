@@ -187,23 +187,6 @@ class NavigationService
                     ],
                 ],
             ],
-            [
-                'type' => 'group',
-                'label' => 'Production',
-                'icon' => 'cog',
-                'permission' => 'production.view',
-                'priority' => 70,
-                'children' => [
-                    [
-                        'label' => 'Form Request Trial',
-                        'route' => 'pe.formlist',
-                        'icon' => 'clipboard-document-list',
-                        'active' => request()->routeIs('pe.*'),
-                        'permission' => 'production.view',
-                    ],
-                ],
-            ],
-
             // Section: Business Operations
             ['type' => 'divider', 'label' => 'Business'],
             [

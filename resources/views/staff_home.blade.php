@@ -20,7 +20,7 @@
             </div>
         </div>
 
-        <div class="grid gap-4 md:grid-cols-3">
+        <div class="grid gap-4 md:grid-cols-2">
             <a href="{{ route('header.create') }}"
                 class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-medium text-center transition">
                 Verification Report
@@ -28,10 +28,6 @@
             <a href="{{ route('report.view') }}"
                 class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-medium text-center transition">
                 View Report
-            </a>
-            <a href="{{ route('pe.landing') }}"
-                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-medium text-center transition">
-                PE Project
             </a>
         </div>
     </div>
