@@ -134,29 +134,6 @@
                     <i class="bi bi-cloud-upload text-sm"></i>
                     <span class="hidden sm:inline">Upload</span>
                 </button>
-
-                {{-- Adjust form --}}
-                <a href="{{ route('adjust.index', ['reports' => $report]) }}"
-                    class="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white
-                          px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50
-                          focus:outline-none focus:ring-2 focus:ring-slate-300 focus:ring-offset-1
-                          {{ $isNull ? 'hidden' : '' }}">
-                    <span>Adjust Form</span>
-                </a>
-
-                {{-- View Adjust form --}}
-                @if ($adjustForm)
-                    <form action="{{ route('adjustview') }}" method="get" class="{{ $isNull ? 'hidden' : '' }}">
-                        <input type="hidden" name="report_id" value="{{ $report->id }}">
-                        <button type="submit"
-                            class="inline-flex items-center gap-1 rounded-md border border-emerald-600 bg-emerald-600
-                                       px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700
-                                       focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1"
-                            id="finishBtn">
-                            <span>View Adjust Form</span>
-                        </button>
-                    </form>
-                @endif
             </div>
         </div>
 

@@ -179,13 +179,6 @@ class NavigationService
                         'permission' => 'qc.view',
                     ],
                     [
-                        'label' => 'Form Adjust',
-                        'route' => 'listformadjust',
-                        'icon' => 'clipboard-document-list',
-                        'active' => request()->routeIs('listformadjust'),
-                        'permission' => 'qc.view',
-                    ],
-                    [
                         'label' => 'Defect Categories',
                         'route' => 'qaqc.defectcategory',
                         'icon' => 'x-circle',

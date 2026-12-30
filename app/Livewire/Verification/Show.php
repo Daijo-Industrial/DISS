@@ -145,28 +145,6 @@ class Show extends Component
         $this->dispatch('close-mail-modal');
     }
 
-    // --- Computed Properties for Legacy / Adjust Form -----------------------
-
-    public function getLegacyIdProperty(): ?int
-    {
-        return $this->report->meta['legacy_id'] ?? null;
-    }
-
-    public function getHasAdjustFormProperty(): bool
-    {
-        // ponytail: during transition, check both legacy and new report_id columns
-        if ($this->legacyId) {
-            return \App\Models\HeaderFormAdjust::where('report_id', $this->legacyId)->exists();
-        }
-        return \App\Models\HeaderFormAdjust::where('verification_report_id', $this->report->id)->exists();
-    }
-
-    public function getAreAllDoNumbersFilledProperty(): bool
-    {
-        if ($this->report->items->isEmpty()) return false;
-        return ! $this->report->items->contains(fn($i) => empty($i->do_number));
-    }
-
     // --- Rendering ----------------------------------------------------------
 
     public function render()
