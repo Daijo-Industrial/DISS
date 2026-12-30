@@ -45,7 +45,7 @@ describe('OvertimeSummaryService', function () {
         $summary = $this->service->generateSummary('2026-01-15', '2026-01-16');
 
         expect($summary)->toHaveCount(1);
-        expect($summary->first()['nik'])->toBe('EMP001');
+        expect($summary->first()['NIK'])->toBe('EMP001');
         expect($summary->first()['name'])->toBe('John Doe');
         expect($summary->first()['total_ot'])->toBe(7.0); // 4 + 3 hours
     });
@@ -137,7 +137,7 @@ describe('OvertimeSummaryService', function () {
 
         expect($summary)->toHaveCount(2);
 
-        $emp001 = $summary->firstWhere('nik', 'EMP001');
+        $emp001 = $summary->firstWhere('NIK', 'EMP001');
         expect($emp001['total_ot'])->toBe(5.0); // 2 + 3 hours
     });
 
@@ -229,8 +229,8 @@ describe('OvertimeSummaryService', function () {
         $summary = $this->service->generateSummary('2026-01-15', '2026-01-15');
 
         expect($summary)->toHaveCount(2);
-        expect($summary->firstWhere('nik', 'EMP001')['total_ot'])->toBe(2.0);
-        expect($summary->firstWhere('nik', 'EMP002')['total_ot'])->toBe(3.0);
+        expect($summary->firstWhere('NIK', 'EMP001')['total_ot'])->toBe(2.0);
+        expect($summary->firstWhere('NIK', 'EMP002')['total_ot'])->toBe(3.0);
     });
 
     it('groups records with the same trimmed NIK despite name typo', function () {
@@ -266,7 +266,7 @@ describe('OvertimeSummaryService', function () {
         $summary = $this->service->generateSummary('2026-01-15', '2026-01-16');
 
         expect($summary)->toHaveCount(1);
-        expect($summary->first()['nik'])->toBe('EMP010');
+        expect($summary->first()['NIK'])->toBe('EMP010');
         expect($summary->first()['name'])->toBe('Siti Aminah');
         expect($summary->first()['total_ot'])->toBe(5.0);
     });
@@ -324,7 +324,7 @@ describe('OvertimeSummaryService', function () {
         $summary = $this->service->generateSummary('2026-01-15', '2026-01-16');
 
         expect($summary)->toHaveCount(1);
-        expect($summary->first()['nik'])->toBe('');
+        expect($summary->first()['NIK'])->toBe('');
         expect($summary->first()['name'])->toBe('No NIK User');
         expect($summary->first()['total_ot'])->toBe(3.0);
     });

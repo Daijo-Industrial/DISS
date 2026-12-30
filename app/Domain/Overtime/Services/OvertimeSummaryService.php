@@ -40,7 +40,7 @@ final class OvertimeSummaryService
 
             if (! isset($grouped[$key])) {
                 $grouped[$key] = [
-                    'nik' => $nik,
+                    'NIK' => $nik,
                     'name' => $name,
                     'start_date' => $item->start_date,
                     'end_date' => $item->end_date,

@@ -115,7 +115,7 @@
                                 @foreach ($summary as $row)
                                     <tr class="hover:bg-slate-50">
                                         <td class="px-3 py-2 text-slate-800">
-                                            {{ $row['nik'] }}
+                                            {{ $row['NIK'] }}
                                         </td>
                                         <td class="px-3 py-2">
                                             <div class="flex flex-col">
