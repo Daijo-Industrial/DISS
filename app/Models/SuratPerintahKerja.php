@@ -42,7 +42,7 @@ class SuratPerintahKerja extends Model
 
     public function fromDepartment()
     {
-        return $this->belongsTo(Department::class, 'from_department', 'name');
+        return $this->belongsTo(\App\Infrastructure\Persistence\Eloquent\Models\Department::class, 'from_department', 'name');
     }
 
     public function createdBy()
