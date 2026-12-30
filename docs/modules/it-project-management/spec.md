@@ -7,7 +7,7 @@
 | **Status** | **IMPLEMENTED / ACTIVE** |
 | **Contract Spec** | [`openapi.yaml`](openapi.yaml) (OpenAPI 3.0.3) |
 | **Test Suite** | `tests/Unit/Domain/Project/`, `tests/Feature/Api/V1/ProjectApiTest.php` |
-| **Migration Tool** | `php artisan diss:migrate-legacy-projects` |
+| **Legacy Prototype** | Retired & purged (`ProjectTrackerController`, `ProjectMaster`, `ProjectHistory`, `diss:migrate-legacy-projects`); historical DB tables retained pending final prod drop |
 
 ---
 
@@ -227,17 +227,11 @@ All listing endpoints support pagination and filtering:
 
 ---
 
-### R9 — Legacy Project Data Migration
+### R9 — Legacy Project Prototype Retirement
 
-Automated artisan migration command ports historical records:
-```bash
-# Dry run preview
-php artisan diss:migrate-legacy-projects --dry-run
+The legacy `ProjectTrackerController` web prototype, `ProjectMaster`/`ProjectHistory` models, `pt.*` routes, Blade views, and the one-off `diss:migrate-legacy-projects` Artisan command have been purged from the codebase. DISS now relies solely on the `/api/v1/projects` headless REST API.
 
-# Production execution
-php artisan diss:migrate-legacy-projects
-```
-Parses legacy `project_masters` rows, creates modern `projects` and `project_stage_history` records, maps string PIC names to DISS user accounts where matches exist, and preserves historical dates. The old `ProjectTrackerController` is deprecated.
+Historical `project_masters` and `project_historys` tables remain intact pending final production verification and a separate forward drop migration (the original migration command remains recoverable from git history if ever needed for backfill).
 
 ---
 
@@ -308,8 +302,6 @@ Full schema and mock responses are documented in [`openapi.yaml`](openapi.yaml).
 ```text
 DISS/
 ├── app/
-│   ├── Console/Commands/
-│   │   └── MigrateLegacyProjectsCommand.php
 │   ├── Domain/
 │   │   └── Project/
 │   │       ├── Enums/
@@ -385,5 +377,5 @@ All 6 implementation phases are **completed and verified in production**:
 - **Phase 2 — Core Domain Services & Observers [Completed]**: `KpiCalculatorService` (Dual SLA rates, health statuses), `ProjectWorkflowService` (stage machine, hold/resume duration adjustments, closure gates), and `ProjectObserver` (code generation via `withTrashed()`, `original_due_date` immutability).
 - **Phase 3 — RESTful API Endpoints & Resources [Completed]**: Full CRUD, workflow transitions, closure approvals, and Form Request validations under `app/Http/Controllers/Api/V1/Project/`.
 - **Phase 4 — File Uploads & Dashboards [Completed]**: Multipart attachment uploads in `CheckpointController`, secure download streaming, and aggregated dashboard endpoints.
-- **Phase 5 — Legacy Migration & Compatibility [Completed]**: `php artisan diss:migrate-legacy-projects` with dry-run support, importing legacy `project_masters` data.
+- **Phase 5 — Legacy Migration & Compatibility [Completed / Retired]**: Migrated legacy `project_masters` prototype; subsequently purged `ProjectTrackerController`, legacy models/aliases, `pt.*` routes, Blade views, and `diss:migrate-legacy-projects` command (tables retained pending final prod drop).
 - **Phase 6 — Testing & Verification [Completed]**: Comprehensive Pest test suite (`tests/Unit/Domain/Project/`, `tests/Feature/Api/V1/ProjectApiTest.php`), PHPStan level 5 analysis, and complete Bruno collection (`docs/modules/it-project-management/bruno/`).
