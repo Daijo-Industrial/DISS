@@ -37,8 +37,8 @@ class TrainingReminderNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Training Reminder untuk Evaluasi 3 Bulan')
-            ->greeting('Training Reminder untuk Evaluasi 3 Bulan')
+            ->subject('Pengingat Evaluasi Training 3 Bulan')
+            ->greeting('Pengingat Evaluasi Training 3 Bulan')
             ->markdown('emails.training_reminder', [
                 'training' => $this->training,
             ]);
@@ -51,8 +51,21 @@ class TrainingReminderNotification extends Notification implements ShouldQueue
      */
     public function toArray(object $notifiable): array
     {
+        $employeeName = $this->training->employee?->name ?? 'Karyawan';
+        $employeeNik = $this->training->employee?->nik ?? '-';
+        $deptCode = $this->training->employee?->dept_code ?? '-';
+        $trainingDate = optional($this->training->last_training_at)->format('d-m-Y') ?? '-';
+
         return [
-            'message' => 'Training reminder with has just been created!',
+            'title' => 'Pengingat Evaluasi Training',
+            'body' => "Training \"{$this->training->description}\" untuk {$employeeName} ({$employeeNik}) belum dievaluasi sejak {$trainingDate}.",
+            'url' => route('employee_trainings.show', $this->training->id),
+            'category' => 'warning',
+            'icon' => 'bx bx-error',
+            'employee_name' => $employeeName,
+            'employee_nik' => $employeeNik,
+            'dept_code' => $deptCode,
+            'last_training_at' => $trainingDate,
         ];
     }
 }

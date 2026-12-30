@@ -1,17 +1,19 @@
 <x-mail::message>
-    # Training Reminder untuk Evaluasi 3 Bulan
+# Pengingat Evaluasi Training 3 Bulan
 
-    <strong>Employee Name:</strong> {{ $training->employee->name }} <br>
-    <strong>Employee NIK:</strong> {{ $training->employee->nik }} <br>
-    <strong>Training Description:</strong> {{ $training->description }} <br>
-    <strong>Last Training Date:</strong>
-    {{ \Carbon\Carbon::parse($training->last_training_at)->format('d-m-Y') }} <br>
-    <strong>Evaluated:</strong> {{ $training->evaluated ? 'Yes' : 'No' }}
+Berikut data training karyawan yang sudah melewati 75 hari dan **belum dievaluasi**:
 
-    <x-mail::button :url="url('/employee_trainings/' . $training->id)">
-        View Order
-    </x-mail::button>
+- **Nama Karyawan:** {{ $training->employee?->name ?? '-' }}
+- **NIK Karyawan:** {{ $training->employee?->nik ?? '-' }}
+- **Departemen:** {{ $training->employee?->department?->name ?? $training->employee?->dept_code ?? '-' }}
+- **Deskripsi Training:** {{ $training->description }}
+- **Tanggal Training Terakhir:** {{ optional($training->last_training_at)->format('d-m-Y') ?? '-' }}
+- **Status Evaluasi:** {{ $training->evaluated ? 'Sudah Dievaluasi' : 'Belum Dievaluasi' }}
 
-    Thank you! <br>
-    {{ config('app.name') }}
+<x-mail::button :url="route('employee_trainings.show', $training->id)">
+Lihat Training
+</x-mail::button>
+
+Terima kasih,<br>
+{{ config('app.name') }}
 </x-mail::message>
