@@ -2,10 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Infrastructure\Persistence\Eloquent\Models\User;
 use App\Models\EmployeeTraining;
-use App\Models\User;
 use App\Notifications\TrainingReminderNotification;
-use Carbon\Carbon;
 use Illuminate\Console\Command;
 
 class SendTrainingReminders extends Command
@@ -22,40 +21,47 @@ class SendTrainingReminders extends Command
      *
      * @var string
      */
-    protected $description = 'Send email reminders for upcoming or due trainings';
+    protected $description = 'Send reminders for unevaluated trainings due for 3-month evaluation';
 
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
-        $targetDate = Carbon::today()->subDays(75);
-
-        // Fetch trainings 2.5 months or older
-        $trainings = EmployeeTraining::with('employee')
-            ->whereDate('last_training_at', '<=', $targetDate)
-            ->where('evaluated', true)
-            ->where('evaluated', false)
+        $trainings = EmployeeTraining::query()
+            ->dueForEvaluation()
+            ->with('employee.department')
             ->get();
 
-        // Fetch users to be notified
-        $usersToBeNotified = User::whereHas('department', function ($query) {
-            $query->where(function ($query) {
-                $query->where('name', 'PERSONALIA')->whereNot('email', 'nur@daijo.co.id');
-            });
-        })->get();
+        if ($trainings->isEmpty()) {
+            $this->info('No due unevaluated employee trainings found.');
 
-        // dd($usersToBeNotified->pluck('email'));
-        // dd($trainings->pluck('id'));
+            return self::SUCCESS;
+        }
+
+        $usersToBeNotified = User::permission('training.manage')->get();
+
+        if ($usersToBeNotified->isEmpty()) {
+            $this->warn('No users with training.manage permission found.');
+
+            return self::SUCCESS;
+        }
+
+        $sentCount = 0;
 
         foreach ($trainings as $training) {
-            if ($training->employee) {
-                foreach ($usersToBeNotified as $user) {
-                    $user->notify(new TrainingReminderNotification($training));
-                }
+            if (! $training->employee) {
+                continue;
+            }
+
+            foreach ($usersToBeNotified as $user) {
+                $user->notify(new TrainingReminderNotification($training));
+                $sentCount++;
             }
         }
 
-        $this->info('Employee Training reminders sent successfully for trainings 2.5 months old.');
+        $this->info("Sent {$sentCount} training reminder notification(s) for {$trainings->count()} due training(s).");
+
+        return self::SUCCESS;
     }
 }

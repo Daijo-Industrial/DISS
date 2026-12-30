@@ -45,8 +45,8 @@
                 Last Training Date
             </label>
             <input type="date" name="last_training_at" id="last_training_at"
-                value="{{ old('last_training_at', $lastTrainingAt) }}"
-                class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+                value="{{ old('last_training_at', $lastTrainingAt instanceof \Carbon\CarbonInterface ? $lastTrainingAt->format('Y-m-d') : $lastTrainingAt) }}"
+                class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
                 required>
             @error('last_training_at')
                 <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
@@ -54,6 +54,9 @@
         </div>
 
         {{-- Evaluated --}}
+        @php
+            $evaluatedValue = (int) old('evaluated', $evaluated ? 1 : 0);
+        @endphp
         <div class="space-y-1">
             <span class="text-sm font-medium text-slate-700">
                 Evaluated
@@ -62,14 +65,14 @@
                 <label class="inline-flex items-center gap-2">
                     <input class="w-4 h-4 border-slate-300 text-indigo-600 focus:ring-indigo-500" type="radio"
                         name="evaluated" id="evaluated_yes" value="1"
-                        {{ isset($evaluated) && (int) $evaluated === 1 ? 'checked' : '' }}>
+                        {{ $evaluatedValue === 1 ? 'checked' : '' }}>
                     <span>Yes</span>
                 </label>
 
                 <label class="inline-flex items-center gap-2">
                     <input class="w-4 h-4 border-slate-300 text-indigo-600 focus:ring-indigo-500" type="radio"
                         name="evaluated" id="evaluated_no" value="0"
-                        {{ isset($evaluated) && (int) $evaluated === 0 ? 'checked' : '' }}>
+                        {{ $evaluatedValue === 0 ? 'checked' : '' }}>
                     <span>No</span>
                 </label>
             </div>

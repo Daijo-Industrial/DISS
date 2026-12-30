@@ -3,6 +3,7 @@
 use App\Http\Controllers\EmployeeTrainingController;
 use App\Http\Controllers\FormOvertimeController;
 use App\Http\Controllers\hrd\ImportantDocController;
+use App\Livewire\EmployeeTrainings\Index as EmployeeTrainingsIndex;
 use App\Livewire\Overtime\ApprovalHub as FormOvertimeHub;
 use App\Livewire\Overtime\BulkImport;
 use App\Livewire\Overtime\Detail as FormOvertimeDetail;
@@ -62,8 +63,23 @@ Route::middleware('auth')->group(function () {
     Route::delete('/formovertime/detail/{id}/reject', [FormOvertimeController::class, 'rejectDetailServerSide'])->name('overtime.detail.reject');
 
     // Employee Trainings
-    Route::resource('employee_trainings', EmployeeTrainingController::class);
-    Route::patch('employee_trainings/{employee_training}/evaluate', [EmployeeTrainingController::class, 'evaluate'])->name('employee_trainings.evaluate');
+    Route::get('/employee_trainings', EmployeeTrainingsIndex::class)
+        ->middleware('permission:training.view')
+        ->name('employee_trainings.index');
+
+    Route::middleware('permission:training.manage')->group(function () {
+        Route::get('/employee_trainings/create', [EmployeeTrainingController::class, 'create'])->name('employee_trainings.create');
+        Route::post('/employee_trainings', [EmployeeTrainingController::class, 'store'])->name('employee_trainings.store');
+        Route::get('/employee_trainings/{employee_training}/edit', [EmployeeTrainingController::class, 'edit'])->name('employee_trainings.edit');
+        Route::put('/employee_trainings/{employee_training}', [EmployeeTrainingController::class, 'update'])->name('employee_trainings.update');
+        Route::patch('/employee_trainings/{employee_training}', [EmployeeTrainingController::class, 'update']);
+        Route::delete('/employee_trainings/{employee_training}', [EmployeeTrainingController::class, 'destroy'])->name('employee_trainings.destroy');
+        Route::patch('/employee_trainings/{employee_training}/evaluate', [EmployeeTrainingController::class, 'evaluate'])->name('employee_trainings.evaluate');
+    });
+
+    Route::get('/employee_trainings/{employee_training}', [EmployeeTrainingController::class, 'show'])
+        ->middleware('permission:training.view')
+        ->name('employee_trainings.show');
 
     // Important Doc
     Route::get('/hrd/importantdocs/', [ImportantDocController::class, 'index'])->name('hrd.importantDocs.index');
