@@ -19,18 +19,29 @@ final class ExpenseReadRepositoryDb implements ExpenseReadRepository
         $end = Carbon::instance($month->end());
 
         return DB::table('purchase_requests as h')
+            ->join('approval_requests as ar', function ($j) {
+                $j->on('ar.approvable_id', '=', 'h.id')
+                    ->whereIn('ar.approvable_type', ['pr', 'App\Models\PurchaseRequest']);
+            })
+            ->join('approval_steps as s', function ($j) {
+                $j->on('s.approval_request_id', '=', 'ar.id')
+                    ->where('s.approver_snapshot_role_slug', 'purchaser')
+                    ->where('s.status', 'APPROVED');
+            })
+            ->leftJoin('users as u', 'u.id', '=', 's.acted_by')
             ->whereNull('h.deleted_at')
-            ->where('h.status', 4)        // approved
+            ->where('ar.status', 'APPROVED')
             ->where('h.is_cancel', 0)
             ->whereBetween(
                 DB::raw('DATE(COALESCE(h.approved_at, h.date_pr))'),
                 [$start->toDateString(), $end->toDateString()]
             )
-            ->whereNotNull('h.autograph_5')
-            ->where('h.autograph_5', '<>', '')
+            ->selectRaw("COALESCE(NULLIF(s.approver_snapshot_name, ''), u.name) as signer_name")
+            ->whereRaw("COALESCE(NULLIF(s.approver_snapshot_name, ''), u.name) IS NOT NULL")
             ->distinct()
-            ->orderBy('h.autograph_5')
-            ->pluck('h.autograph_5')
+            ->orderBy('signer_name')
+            ->get()
+            ->pluck('signer_name')
             ->values()
             ->all();
     }
@@ -165,13 +176,25 @@ final class ExpenseReadRepositoryDb implements ExpenseReadRepository
         // Latest date among PR (approved, not canceled, has details)
         $prQ = DB::table('detail_purchase_requests as d')
             ->join('purchase_requests as h', 'h.id', '=', 'd.purchase_request_id')
+            ->join('approval_requests as ar', function ($j) {
+                $j->on('ar.approvable_id', '=', 'h.id')
+                    ->whereIn('ar.approvable_type', ['pr', 'App\Models\PurchaseRequest']);
+            })
             ->whereNull('d.deleted_at')
             ->whereNull('h.deleted_at')
-            ->where('h.status', 4)   // approved
+            ->where('ar.status', 'APPROVED')
             ->where('h.is_cancel', 0);
 
         if ($prSigner) {
-            $prQ->where('h.autograph_5', $prSigner);
+            $prQ->whereExists(function ($sub) use ($prSigner) {
+                $sub->selectRaw('1')
+                    ->from('approval_steps as s')
+                    ->leftJoin('users as u', 'u.id', '=', 's.acted_by')
+                    ->whereColumn('s.approval_request_id', 'ar.id')
+                    ->where('s.approver_snapshot_role_slug', 'purchaser')
+                    ->where('s.status', 'APPROVED')
+                    ->whereRaw("COALESCE(NULLIF(s.approver_snapshot_name, ''), u.name) = ?", [$prSigner]);
+            });
         }
 
         // COALESCE(approved_at, date_pr) is the line's date in UnifiedExpenses
@@ -210,14 +233,26 @@ final class ExpenseReadRepositoryDb implements ExpenseReadRepository
         // PURCHASE REQUEST months (approved, not canceled/deleted)
         $pr = DB::table('detail_purchase_requests as d')
             ->join('purchase_requests as h', 'h.id', '=', 'd.purchase_request_id')
+            ->join('approval_requests as ar', function ($j) {
+                $j->on('ar.approvable_id', '=', 'h.id')
+                    ->whereIn('ar.approvable_type', ['pr', 'App\Models\PurchaseRequest']);
+            })
             ->selectRaw("DATE_FORMAT(COALESCE(h.approved_at, h.date_pr), '%Y-%m') as ym")
             ->whereNull('d.deleted_at')
             ->whereNull('h.deleted_at')
-            ->where('h.status', 4)
+            ->where('ar.status', 'APPROVED')
             ->where('h.is_cancel', 0);
 
         if ($prSigner !== null && $prSigner !== '') {
-            $pr->where('h.autograph_5', $prSigner);
+            $pr->whereExists(function ($sub) use ($prSigner) {
+                $sub->selectRaw('1')
+                    ->from('approval_steps as s')
+                    ->leftJoin('users as u', 'u.id', '=', 's.acted_by')
+                    ->whereColumn('s.approval_request_id', 'ar.id')
+                    ->where('s.approver_snapshot_role_slug', 'purchaser')
+                    ->where('s.status', 'APPROVED')
+                    ->whereRaw("COALESCE(NULLIF(s.approver_snapshot_name, ''), u.name) = ?", [$prSigner]);
+            });
         }
 
         // MONTHLY BUDGET months (approved, not deleted)

@@ -20,10 +20,14 @@ class UnifiedExpensesQuery
         // date   = approved_at (if available) else date_pr
         $prLines = DB::table('detail_purchase_requests as d')
             ->join('purchase_requests as h', 'h.id', '=', 'd.purchase_request_id')
+            ->join('approval_requests as ar', function ($j) {
+                $j->on('ar.approvable_id', '=', 'h.id')
+                    ->whereIn('ar.approvable_type', ['pr', 'App\Models\PurchaseRequest']);
+            })
             ->leftJoin('departments as dep', 'dep.name', '=', 'h.from_department')
             ->whereNull('d.deleted_at')
             ->whereNull('h.deleted_at')
-            ->where('h.status', 4) // approved
+            ->where('ar.status', 'APPROVED')
             ->where('h.is_cancel', 0)->selectRaw("
                 COALESCE(dep.id, 0)                                         as dept_id,
                 COALESCE(dep.name, h.from_department, 'Unknown')            as dept_name,
@@ -34,8 +38,17 @@ class UnifiedExpensesQuery
 
                 h.id                                                        as doc_id,
                 COALESCE(h.pr_no, h.doc_num, h.id)                          as doc_num,
-                
-                COALESCE(h.autograph_5, '')                                 as autograph_5,
+
+                COALESCE((
+                    SELECT COALESCE(NULLIF(s.approver_snapshot_name, ''), u.name)
+                    FROM approval_steps s
+                    LEFT JOIN users u ON u.id = s.acted_by
+                    WHERE s.approval_request_id = ar.id
+                      AND s.approver_snapshot_role_slug = 'purchaser'
+                      AND s.status = 'APPROVED'
+                    ORDER BY s.sequence DESC
+                    LIMIT 1
+                ), '')                                                      as autograph_5,
 
                 COALESCE(d.item_name, '')                                   as item_name,
                 COALESCE(d.uom, 'PCS')                                      as uom,
