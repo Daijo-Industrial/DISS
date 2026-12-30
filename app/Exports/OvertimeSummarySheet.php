@@ -2,9 +2,8 @@
 
 namespace App\Exports;
 
-use App\Domain\Overtime\Models\OvertimeFormDetail;
+use App\Domain\Overtime\Services\OvertimeSummaryService;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromView;
 
 class OvertimeSummarySheet implements FromView
@@ -21,22 +20,10 @@ class OvertimeSummarySheet implements FromView
 
     public function view(): View
     {
-        $summary = OvertimeFormDetail::query()
-            ->select(
-                'NIK',
-                'name',
-                DB::raw('MIN(start_date) as start_date'),
-                DB::raw('MAX(end_date) as end_date'),
-                DB::raw("SUM(TIMESTAMPDIFF(MINUTE, 
-                    STR_TO_DATE(CONCAT(start_date, ' ', start_time), '%Y-%m-%d %H:%i:%s'), 
-                    STR_TO_DATE(CONCAT(end_date, ' ', end_time), '%Y-%m-%d %H:%i:%s')
-                ) - `break`) / 60 as total_ot"),
-            )
-            ->whereBetween('start_date', [$this->start_date, $this->end_date])
-            ->whereNull('deleted_at')
-            ->where('status', 'Approved')
-            ->groupBy('NIK', 'name')
-            ->get();
+        $summary = app(OvertimeSummaryService::class)->generateSummary(
+            $this->start_date,
+            $this->end_date
+        );
 
         return view('formovertime.export_summary_excel', compact('summary'));
     }

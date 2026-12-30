@@ -119,7 +119,7 @@
                                         </td>
                                         <td class="px-3 py-2">
                                             <div class="flex flex-col">
-                                                <span class="text-slate-800">{{ $row['nama'] }}</span>
+                                                <span class="text-slate-800">{{ $row['name'] }}</span>
                                             </div>
                                         </td>
                                         <td class="px-3 py-2 text-slate-700">
