@@ -4,7 +4,6 @@ use App\Domain\Verification\Services\VerificationExportService;
 use App\Domain\Verification\Services\VerificationEmailService;
 use App\Exports\VerificationReportsExport;
 use App\Exports\MonthlyVerificationExport;
-use App\Http\Controllers\AdjustFormQcController;
 use App\Http\Controllers\DefectCategoryController;
 use App\Http\Controllers\QaqcReportController;
 use App\Livewire\Admin\Verification\Defects\CatalogEdit;
@@ -22,7 +21,7 @@ use Maatwebsite\Excel\Facades\Excel;
 | Quality Control Routes
 |--------------------------------------------------------------------------
 |
-| Routes for managing QA/QC reports, form adjustments, defect categories,
+| Routes for managing QA/QC reports, defect categories,
 | verification reports.
 |
 | RECOMMENDED PERMISSIONS:
@@ -30,7 +29,6 @@ use Maatwebsite\Excel\Facades\Excel;
 | - quality.create-reports
 | - quality.approve-reports
 | - quality.manage-defects
-| - quality.manage-adjustments
 |
 | RECOMMENDED ROLES: admin, super-admin, quality, operations, manager
 |
@@ -38,8 +36,6 @@ use Maatwebsite\Excel\Facades\Excel;
 
 Route::middleware('auth')->group(function () {
     // QA/QC Reports
-    Route::get('listformadjust/all', [AdjustFormQcController::class, 'listformadjust'])->name('listformadjust');
-
     Route::get('/qaqc/reports', function () {
         return redirect()->route('verification.index');
     })->name('qaqc.report.index');
@@ -62,8 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/qaqc/report/{id}', fn($id) => redirect()->route('verification.index'))->name('qaqc.report.delete');
     Route::get('qaqc/report/{id}/lock', fn($id) => redirect()->route('verification.show', $id))->name('qaqc.report.lock');
 
-    // Legacy autograph/image paths — stubs (AdjustForm still needs storeSignature via its own JS)
-    Route::post('/save-autograph-path/{reportId}/{section}', fn() => response()->json(['message' => 'ok']));
+    // Legacy image paths — stubs
     Route::post('/save-image-path/{reportId}/{section}', fn() => response()->json(['message' => 'ok']));
     Route::post('/qaqc/{id}/upload-attachment', fn() => redirect()->back())->name('uploadAttachment');
     Route::post('/qaqc/report/{reportId}/autograph/{section}', fn() => response()->json(['message' => 'ok']))->name('qaqc.report.autograph.store');
@@ -77,7 +72,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/qaqc/reports/{id}/download', fn($id) => redirect()->route('verification.download', $id))->name('qaqc.report.download');
     Route::get('/qaqc/reports/{id}/preview', fn($id) => redirect()->route('verification.preview', $id))->name('qaqc.report.preview');
     Route::get('/qaqc/export-reports', fn() => redirect()->route('verification.export'))->name('export.reports');
-    Route::get('/qaqc/FormAdjust', fn() => redirect()->route('verification.export'))->name('export.formadjusts');
 
     Route::put('/qaqc/reports/{id}/updateDoNumber', fn() => redirect()->back())->name('update.do.number');
 
@@ -92,14 +86,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/qaqc/defectcategory/store', [DefectCategoryController::class, 'store'])->name('qaqc.defectcategory.store');
     Route::put('/qaqc/defectcategory/{id}/update', [DefectCategoryController::class, 'update'])->name('qaqc.defectcategory.update');
     Route::delete('/qaqc/defectcategory/{id}/delete', [DefectCategoryController::class, 'destroy'])->name('qaqc.defectcategory.delete');
-
-    // Form Adjust Section
-    Route::get('/qaqc/adjustform', [AdjustFormQcController::class, 'index'])->name('adjust.index');
-    Route::post('/qaqc/save/formadjust', [AdjustFormQcController::class, 'save'])->name('save.rawmaterial');
-    Route::post('/fgwarehouse/save/adjust', [AdjustFormQcController::class, 'savewarehouse'])->name('fgwarehousesave');
-    Route::get('/view/adjustform', [AdjustFormQcController::class, 'adjustformview'])->name('adjustview');
-    Route::post('/remark/detail/adjust', [AdjustFormQcController::class, 'addremarkadjust'])->name('addremarkadjust');
-    Route::post('/save-autograph-path/{reportId}/{section}', [AdjustFormQcController::class, 'saveAutographPath']);
 
     // Verification Reports
     Route::prefix('verification-reports')
@@ -146,15 +132,4 @@ Route::middleware('auth')->group(function () {
             Route::get('/create', CatalogEdit::class)->name('create');
             Route::get('/{id}/edit', CatalogEdit::class)->name('edit');
         });
-});
-
-// Department-specific QA/QC routes
-Route::middleware(['checkDepartment:QA,QC,ACCOUNTING,PPIC,STORE,LOGISTIC,DIRECTOR,PLASTIC INJECTION'])->group(function () {
-    // FORM ADJUST SECTION (duplicate routes with department restrictions)
-    Route::get('/qaqc/adjustform', [AdjustFormQcController::class, 'index'])->name('adjust.index');
-    Route::post('/qaqc/save/formadjust', [AdjustFormQcController::class, 'save'])->name('save.rawmaterial');
-    Route::post('/fgwarehouse/save/adjust', [AdjustFormQcController::class, 'savewarehouse'])->name('fgwarehousesave');
-    Route::get('/view/adjustform', [AdjustFormQcController::class, 'adjustformview'])->name('adjustview');
-    Route::post('/remark/detail/adjust', [AdjustFormQcController::class, 'addremarkadjust'])->name('addremarkadjust');
-    Route::post('/save-autograph-path/{reportId}/{section}', [AdjustFormQcController::class, 'saveAutographPath']);
 });

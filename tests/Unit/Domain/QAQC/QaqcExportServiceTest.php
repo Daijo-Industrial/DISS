@@ -21,14 +21,6 @@ test('it can export reports to excel', function () {
     Excel::assertDownloaded('reports-all-data.xlsx');
 });
 
-test('it can export form adjust to excel', function () {
-    Excel::fake();
-
-    $this->service->exportFormAdjustToExcel();
-
-    Excel::assertDownloaded('formadjust-all-data.xlsx');
-});
-
 test('it can export monthly report with correct filename', function () {
     Excel::fake();
 

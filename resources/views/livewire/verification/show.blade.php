@@ -34,22 +34,6 @@
 
         <!-- Right: Actions Buttons -->
         <div class="flex flex-wrap items-center gap-2">
-            <!-- Secondary operational actions -->
-            @if ($this->legacyId && $this->areAllDoNumbersFilled)
-                @if ($this->hasAdjustForm)
-                    <form action="{{ route('adjustview') }}" method="get" class="inline-block m-0">
-                        <input type="hidden" name="report_id" value="{{ $this->legacyId }}">
-                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg shadow-sm transition">
-                            <i class="bi bi-file-earmark-spreadsheet text-emerald-600"></i> View Adjust Form
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ route('adjust.index', ['reports' => $this->legacyId]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg shadow-sm transition">
-                        <i class="bi bi-sliders text-indigo-600"></i> Adjust Form
-                    </a>
-                @endif
-            @endif
-            
             {{-- PDF download: always available once report exists --}}
             <a href="{{ route('verification.download', $report->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg shadow-sm transition">
                 <i class="bi bi-file-earmark-pdf text-rose-600"></i> Export PDF

@@ -22,11 +22,6 @@
                     Summary Per Month
                 </a>
 
-                <a href="{{ route('export.formadjusts') }}"
-                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                    Export Form Adjust
-                </a>
-
                 <a href="{{ route('export.reports') }}"
                     class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-indigo-500">
                     Export All
