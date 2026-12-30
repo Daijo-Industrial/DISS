@@ -12,17 +12,21 @@ class OvertimeSummarySheet implements FromView
 
     protected $end_date;
 
-    public function __construct($start_date, $end_date)
+    protected array $filters;
+
+    public function __construct($start_date, $end_date, array $filters = [])
     {
         $this->start_date = $start_date;
         $this->end_date = $end_date;
+        $this->filters = $filters;
     }
 
     public function view(): View
     {
         $summary = app(OvertimeSummaryService::class)->generateSummary(
             $this->start_date,
-            $this->end_date
+            $this->end_date,
+            $this->filters
         );
 
         return view('formovertime.export_summary_excel', compact('summary'));

@@ -43,12 +43,12 @@ final class OvertimeExportService
     }
 
     /**
-     * Export overtime summary for a date range.
+     * Export overtime summary for a date range with optional filters.
      */
-    public function exportSummary(string $startDate, string $endDate): BinaryFileResponse
+    public function exportSummary(string $startDate, string $endDate, array $filters = []): BinaryFileResponse
     {
         return Excel::download(
-            new OvertimeSummaryExport($startDate, $endDate),
+            new OvertimeSummaryExport($startDate, $endDate, $filters),
             'Overtime-Summary.xlsx'
         );
     }

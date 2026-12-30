@@ -172,12 +172,29 @@ class FormOvertimeController extends Controller
 
     public function exportSummaryExcel(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
+            'dept_id' => 'nullable|integer',
+            'branch' => 'nullable|string',
+            'q' => 'nullable|string',
+            'flagged' => 'nullable|boolean',
+            'threshold' => 'nullable|numeric|min:0.1',
+            'sort' => 'nullable|string',
+            'dir' => 'nullable|in:asc,desc',
         ]);
 
-        return $this->exportService->exportSummary($request->start_date, $request->end_date);
+        $filters = [
+            'dept_id' => $validated['dept_id'] ?? null,
+            'branch' => $validated['branch'] ?? null,
+            'search' => $validated['q'] ?? null,
+            'only_flagged' => ! empty($validated['flagged']),
+            'threshold_hours' => $validated['threshold'] ?? null,
+            'sort_by' => $validated['sort'] ?? 'total_ot',
+            'sort_dir' => $validated['dir'] ?? 'desc',
+        ];
+
+        return $this->exportService->exportSummary($validated['start_date'], $validated['end_date'], $filters);
     }
 
     public function showForm()
