@@ -9,6 +9,7 @@ use App\Livewire\Overtime\Detail as FormOvertimeDetail;
 use App\Livewire\Overtime\ConsolidatedDetail;
 use App\Livewire\Overtime\Form as FormOvertime;
 use App\Livewire\Overtime\Index as FormOvertimeIndex;
+use App\Livewire\Overtime\Summary as FormOvertimeSummary;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,7 +48,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/formovertime/{id}/export', [FormOvertimeController::class, 'exportOvertime'])->name('overtime.export');
 
     // === Form Overtime Reports & Import ===
-    Route::get('/overtime-summary', [FormOvertimeController::class, 'summaryView'])->name('overtime.summary');
+    Route::get('/overtime-summary', FormOvertimeSummary::class)->name('overtime.summary');
     Route::get('/overtime-summary/export', [FormOvertimeController::class, 'exportSummaryExcel'])->name('overtime.summary.export');
     Route::get('/overtime-import', [FormOvertimeController::class, 'showForm'])->name('actual.import.form');
     Route::post('/overtime-import', [FormOvertimeController::class, 'import'])->name('actual.import');
