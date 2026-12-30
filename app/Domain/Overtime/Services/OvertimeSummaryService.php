@@ -32,29 +32,26 @@ final class OvertimeSummaryService
         $grouped = [];
 
         foreach ($data as $item) {
-            $start = Carbon::parse("{$item->start_date} {$item->start_time}");
-            $end = Carbon::parse("{$item->end_date} {$item->end_time}");
+            $totalHours = $this->calculateDurationHours($item);
 
-            // Handle overnight overtime
-            if ($end->lessThan($start)) {
-                $end->addDay();
-            }
-
-            $totalMinutes = $start->diffInMinutes($end) - $item->break;
-            $totalHours = $totalMinutes / 60;
-
-            $key = $item->nik . '|' . $item->name;
+            $nik = trim((string) ($item->NIK ?? ''));
+            $name = trim((string) ($item->name ?? ''));
+            $key = $nik !== '' ? "nik:{$nik}" : "name:{$name}";
 
             if (! isset($grouped[$key])) {
                 $grouped[$key] = [
-                    'NIK' => $item->nik,
-                    'nama' => $item->name,
+                    'nik' => $nik,
+                    'name' => $name,
                     'start_date' => $item->start_date,
                     'end_date' => $item->end_date,
                     'total_ot' => $totalHours,
                 ];
             } else {
                 $grouped[$key]['total_ot'] += $totalHours;
+
+                if ($grouped[$key]['name'] === '' && $name !== '') {
+                    $grouped[$key]['name'] = $name;
+                }
 
                 // Update date range
                 if ($item->start_date < $grouped[$key]['start_date']) {
@@ -81,20 +78,30 @@ final class OvertimeSummaryService
             ->where('status', 'Approved')
             ->get();
 
-        $totalHours = 0;
+        $totalHours = 0.0;
 
         foreach ($data as $item) {
-            $start = Carbon::parse("{$item->start_date} {$item->start_time}");
-            $end = Carbon::parse("{$item->end_date} {$item->end_time}");
-
-            if ($end->lessThan($start)) {
-                $end->addDay();
-            }
-
-            $totalMinutes = $start->diffInMinutes($end) - $item->break;
-            $totalHours += $totalMinutes / 60;
+            $totalHours += $this->calculateDurationHours($item);
         }
 
         return $totalHours;
+    }
+
+    /**
+     * Calculate duration in hours for a single overtime detail row.
+     */
+    private function calculateDurationHours(OvertimeFormDetail $item): float
+    {
+        $start = Carbon::parse("{$item->start_date} {$item->start_time}");
+        $end = Carbon::parse("{$item->end_date} {$item->end_time}");
+
+        // Handle overnight overtime
+        if ($end->lessThan($start)) {
+            $end->addDay();
+        }
+
+        $totalMinutes = max(0, $start->diffInMinutes($end) - (int) $item->break);
+
+        return $totalMinutes / 60;
     }
 }
