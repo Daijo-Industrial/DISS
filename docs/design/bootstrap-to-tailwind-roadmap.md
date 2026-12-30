@@ -11,7 +11,7 @@
 | :--- | :--- | :--- |
 | **Phase 1: Foundation & Quick Wins** | **✅ COMPLETED** | Upgraded `<x-modal>`, modernized all `auth/passwords/*`, `auth/verify`, `admin/updateemail`, `admin/specifications`, and `setting/formatrequest*` views. |
 | **Phase 2: Legacy Modals Overhaul** | **⏳ FUTURE ROADMAP** | Convert 37 remaining modals in `resources/views/partials/` from Bootstrap `.modal` to `<x-modal>` Alpine component. |
-| **Phase 3: Module Screens Modernization** | **⏳ FUTURE ROADMAP** | Migrate `inspection-form` wizards, Purchasing supplier evaluation (criteria 1–6), QA/QC reports, and Project Tracker. |
+| **Phase 3: Module Screens Modernization** | **⏳ FUTURE ROADMAP** | Migrate `inspection-form` wizards, Purchasing supplier evaluation (criteria 1–6), QA/QC reports, and Monthly Budget. |
 | **Phase 4: DataTables Decoupling** | **⏳ FUTURE ROADMAP** | Replace `datatables.net-bs5` theme with clean Tailwind table styles in `resources/css/datatables.css`. |
 | **Phase 5: Full Bootstrap Decommissioning** | **⏳ FUTURE ROADMAP** | Drop `bootstrap` and `sass` packages, remove `@import 'bootstrap/scss/bootstrap'` from `app.scss`, and remove `app.scss` from Vite. |
 
@@ -67,9 +67,9 @@ Convert views with `.row`, `.col-md-*`, `.card`, and `.form-control` to Tailwind
    - `purchasing/purchasing_landing.blade.php`
 3. **QA/QC Reports** (`qaqc/reports/*`):
    - `adjustindex.blade.php`, `adjustformview.blade.php`, `createdetail.blade.php`, `edit-detail.blade.php`, `monthlyreport.blade.php`
-4. **Project Tracker & Monthly Budget** (`projecttracker/*`, `monthly-budget/*`):
-   - `projecttracker/create.blade.php`, `detail.blade.php`, `index.blade.php`
+4. **Monthly Budget** (`monthly-budget/*`):
    - `monthly-budget/summary/*` & `monthly-budget/reports/*`
+   - *(Note: Legacy `projecttracker/*` views were retired and purged in favor of the headless IT Project & KPI Management API.)*
 
 ### Phase 4: DataTables Decoupling
 1. In `resources/sass/app.scss`, isolate and replace:

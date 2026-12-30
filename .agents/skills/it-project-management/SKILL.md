@@ -19,7 +19,6 @@ API-first headless service providing project tracking, checkpoint governance, du
   - `ProjectCheckpointObserver`: Recalculates `progress_percent` on checkpoint mutations.
 - **Models**: `app/Infrastructure/Persistence/Eloquent/Models/`
   (`Project`, `ProjectCheckpoint`, `CheckpointAttachment`, `ProjectDeadlineExtension`, `ProjectApproval`, `ProjectStageHistory`)
-  - Legacy aliases in `app/Models/`.
 - **API Controllers**: `app/Http/Controllers/Api/V1/Project/`
 - **Resources & Requests**: `app/Http/Resources/V1/Project/`, `app/Http/Requests/Api/V1/Project/`
 
@@ -63,10 +62,6 @@ Full OpenAPI 3.0.3 spec: `docs/modules/it-project-management/openapi.yaml`.
 
 # Static analysis
 ./vendor/bin/phpstan analyse app/Domain/Project/ app/Http/Controllers/Api/V1/Project/ app/Http/Requests/Api/V1/Project/ app/Http/Resources/V1/Project/ app/Infrastructure/Persistence/Eloquent/Models/Project* --memory-limit=2G
-
-# Legacy prototype migration
-php artisan diss:migrate-legacy-projects --dry-run
-php artisan diss:migrate-legacy-projects
 ```
 
 ## Bruno Collection & Mock Server Standards
