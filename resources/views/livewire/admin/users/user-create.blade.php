@@ -1,162 +1,149 @@
-<div class="w-full max-w-6xl mx-auto space-y-6">
-    {{-- Breadcrumb Navigation --}}
-    <nav class="flex items-center gap-2 text-xs font-medium text-slate-400">
-        <a href="{{ route('admin.users.index') }}" class="hover:text-slate-700 transition-colors">Users</a>
-        <svg class="w-3.5 h-3.5 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" />
-        </svg>
-        <span class="text-slate-800 font-semibold">Create New User</span>
+<div class="w-full max-w-6xl mx-auto space-y-5">
+    {{-- Breadcrumb --}}
+    <nav class="flex items-center gap-1.5 text-xs text-slate-500">
+        <a href="{{ route('admin.users.index') }}" class="hover:text-slate-900 transition-colors">Users</a>
+        <i class="bi bi-chevron-right text-[10px] text-slate-400"></i>
+        <span class="text-slate-900 font-medium">Create New User</span>
     </nav>
 
-    {{-- Header Card --}}
-    <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-lg font-semibold text-slate-900 tracking-tight">Create New User</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Set up login credentials, optional employee linkage, and role-based access.</p>
-        </div>
-        <a href="{{ route('admin.users.index') }}"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs self-start sm:self-auto">
-            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Back to Users
-        </a>
-    </div>
+    {{-- Page Header --}}
+    <x-console.page-header title="Create New User">
+        <x-slot:actions>
+            <a href="{{ route('admin.users.index') }}"
+                class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">
+                <i class="bi bi-arrow-left text-xs"></i>
+                Back to Users
+            </a>
+        </x-slot:actions>
+    </x-console.page-header>
 
-    <form wire:submit.prevent="save" class="space-y-6">
-        {{-- Account Details Card --}}
-        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-xs space-y-6">
-            <div class="border-b border-slate-100 pb-4">
-                <h3 class="text-base font-bold text-slate-900 tracking-tight">Profile & Corporate Linkage</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Optionally link an employee record (NIK) for HR/ticketing features, then enter account details.</p>
-            </div>
+    <form wire:submit.prevent="save" class="space-y-5">
+        {{-- Profile & Corporate Linkage Card --}}
+        <x-console.card title="Profile & Corporate Linkage">
+            <div class="space-y-4">
+                {{-- Employee Search --}}
+                <div class="space-y-1.5">
+                    <label for="employeeSearch" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        Linked Employee Record <span class="font-normal normal-case tracking-normal text-slate-400">(Optional)</span>
+                    </label>
+                    <div class="relative">
+                        <i class="bi bi-search text-xs text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" wire:model.live.debounce.300ms="employeeSearch" id="employeeSearch"
+                            autofocus
+                            class="flex h-8 w-full rounded-md border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                            placeholder="Type NIK or employee name to search..." autocomplete="off">
 
-            {{-- Employee Search --}}
-            <div class="space-y-2">
-                <label for="employeeSearch" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Linked Employee Record <span class="text-slate-400 font-normal normal-case tracking-normal">(Optional)</span>
-                </label>
-                <div class="relative">
-                    <input type="text" wire:model.live.debounce.300ms="employeeSearch" id="employeeSearch"
-                        autofocus
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 transition-colors"
-                        placeholder="Type NIK or employee name to search..." autocomplete="off">
+                        @if (!empty($employeeOptions))
+                            <div class="absolute z-50 mt-1 max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow-lg py-1">
+                                @foreach ($employeeOptions as $emp)
+                                    <button type="button"
+                                        class="w-full px-3 py-2 text-left transition-colors hover:bg-slate-50 border-b border-slate-100 last:border-0"
+                                        wire:click="selectEmployee({{ $emp['id'] }})">
+                                        <div class="font-medium text-xs text-slate-900">{{ $emp['name'] }}</div>
+                                        <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+                                            <span class="font-mono bg-slate-100 border border-slate-200 px-1 py-0.5 rounded text-[10px] text-slate-700">{{ $emp['nik'] }}</span>
+                                            <span>·</span><span>{{ $emp['branch'] }}</span>
+                                            <span>·</span><span>{{ $emp['dept_code'] }}</span>
+                                        </div>
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
 
-                    @if (!empty($employeeOptions))
-                        <div class="absolute z-50 mt-1.5 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-xl py-1">
-                            @foreach ($employeeOptions as $emp)
-                                <button type="button"
-                                    class="w-full px-4 py-2.5 text-left transition-colors hover:bg-slate-50 border-b border-slate-100 last:border-0"
-                                    wire:click="selectEmployee({{ $emp['id'] }})">
-                                    <div class="font-semibold text-sm text-slate-900">{{ $emp['name'] }}</div>
-                                    <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-                                        <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-[11px] font-semibold text-slate-700">{{ $emp['nik'] }}</span>
-                                        <span>•</span><span>{{ $emp['branch'] }}</span>
-                                        <span>•</span><span>{{ $emp['dept_code'] }}</span>
-                                    </div>
-                                </button>
-                            @endforeach
+                    @if ($selectedEmployeeLabel)
+                        <div class="flex items-center justify-between gap-2 rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-800 border border-emerald-200">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i class="bi bi-check-circle-fill text-emerald-600 text-xs shrink-0"></i>
+                                <span class="truncate"><strong class="font-semibold">Linked:</strong> {{ $selectedEmployeeLabel }}</span>
+                            </div>
+                            <button type="button" wire:click="clearEmployee" class="text-[11px] font-medium text-rose-600 hover:text-rose-800 underline shrink-0 transition-colors">
+                                Unlink
+                            </button>
                         </div>
                     @endif
+                    @error('employeeId')
+                        <p class="text-[11px] text-rose-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                @if ($selectedEmployeeLabel)
-                    <div class="mt-2.5 flex items-center justify-between gap-3 rounded-xl bg-emerald-50/80 px-3.5 py-2.5 text-xs font-medium text-emerald-800 border border-emerald-200/70">
-                        <div class="flex items-center gap-2">
-                            <svg class="h-4 w-4 text-emerald-600 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                            </svg>
-                            <span><strong>Linked:</strong> {{ $selectedEmployeeLabel }}</span>
-                        </div>
-                        <button type="button" wire:click="clearEmployee" class="text-xs text-rose-600 hover:text-rose-800 font-semibold underline transition-colors">
-                            Unlink
-                        </button>
+                {{-- Name + Email --}}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                    <div class="space-y-1">
+                        <label for="name" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            Full Name <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" wire:model.defer="name" id="name"
+                            class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                            placeholder="e.g. Budi Santoso">
+                        @error('name')<p class="text-[11px] text-rose-600">{{ $message }}</p>@enderror
                     </div>
-                @endif
-                @error('employeeId')
-                    <p class="text-xs text-rose-500 mt-1">{{ $message }}</p>
-                @enderror
-            </div>
 
-            {{-- Name + Email --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-                <div>
-                    <label for="name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Full Name <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" wire:model.defer="name" id="name"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 transition-colors"
-                        placeholder="e.g. Budi Santoso">
-                    @error('name')<p class="text-xs text-rose-500 mt-1">{{ $message }}</p>@enderror
+                    <div class="space-y-1">
+                        <label for="email" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            Email Address <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="email" wire:model.defer="email" id="email"
+                            class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                            placeholder="name@company.com">
+                        @error('email')<p class="text-[11px] text-rose-600">{{ $message }}</p>@enderror
+                    </div>
                 </div>
 
-                <div>
-                    <label for="email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Email Address <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="email" wire:model.defer="email" id="email"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 transition-colors"
-                        placeholder="name@company.com">
-                    @error('email')<p class="text-xs text-rose-500 mt-1">{{ $message }}</p>@enderror
-                </div>
-            </div>
+                {{-- Password --}}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label for="password" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            Password <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="password" wire:model.defer="password" id="password"
+                            class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                            placeholder="Minimum 8 characters">
+                        @error('password')<p class="text-[11px] text-rose-600">{{ $message }}</p>@enderror
+                    </div>
 
-            {{-- Password --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                    <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Password <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="password" wire:model.defer="password" id="password"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 transition-colors"
-                        placeholder="Minimum 8 characters">
-                    @error('password')<p class="text-xs text-rose-500 mt-1">{{ $message }}</p>@enderror
+                    <div class="space-y-1">
+                        <label for="password_confirmation" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            Confirm Password <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="password" wire:model.defer="password_confirmation" id="password_confirmation"
+                            class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
+                            placeholder="Repeat password">
+                    </div>
                 </div>
 
-                <div>
-                    <label for="password_confirmation" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Confirm Password <span class="text-rose-500">*</span>
+                {{-- Active Status Toggle --}}
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="text-xs font-semibold text-slate-900">Account Access Status</div>
+                        <div class="text-[11px] text-slate-500">Allow this user to log in immediately after creation.</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer select-none">
+                        <input type="checkbox" wire:model.defer="active" class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
                     </label>
-                    <input type="password" wire:model.defer="password_confirmation" id="password_confirmation"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 transition-colors"
-                        placeholder="Repeat password">
                 </div>
             </div>
-
-            {{-- Active Status Toggle --}}
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-                <div>
-                    <div class="text-sm font-semibold text-slate-900">Account Access Status</div>
-                    <div class="text-xs text-slate-500">Allow this user to log in immediately after creation.</div>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer select-none">
-                    <input type="checkbox" wire:model.defer="active" class="sr-only peer">
-                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-900"></div>
-                </label>
-            </div>
-        </div>
+        </x-console.card>
 
         {{-- Role Assignment Card --}}
-        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-xs space-y-6">
-            <div class="border-b border-slate-100 pb-4">
-                <h3 class="text-base font-bold text-slate-900 tracking-tight">Role-Based Access Control</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Each role is shown once with every module it affects. Selecting a role grants its permissions across all listed modules.</p>
-            </div>
-
+        <x-console.card title="Role-Based Access Control">
             <x-admin.role-picker
                 :roles="$this->roleCatalog"
                 :modules="$this->moduleFilterOptions"
                 model="selectedRoles"
             />
-        </div>
+        </x-console.card>
 
         {{-- Form Actions --}}
-        <div class="flex items-center justify-end gap-3 pb-4">
-            <a href="{{ route('admin.users.index') }}" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors">
+        <div class="flex items-center justify-end gap-2 pb-2">
+            <a href="{{ route('admin.users.index') }}"
+                class="inline-flex items-center h-8 px-3 rounded-md border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50 transition-colors">
                 Cancel
             </a>
-            <button type="submit" wire:loading.attr="disabled" wire:target="save" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-black transition-colors disabled:opacity-50 shadow-xs">
-                <x-bx-loader-alt class="w-3.5 h-3.5 animate-spin" wire:loading wire:target="save" />
+            <button type="submit" wire:loading.attr="disabled" wire:target="save"
+                class="inline-flex items-center gap-1.5 h-8 rounded-md bg-indigo-600 px-3.5 text-xs font-medium text-white hover:bg-indigo-700 transition-colors disabled:opacity-50">
+                <i class="bi bi-arrow-repeat animate-spin text-xs" wire:loading wire:target="save"></i>
                 <span wire:loading.remove wire:target="save">Create User</span>
                 <span wire:loading wire:target="save">Saving...</span>
             </button>
