@@ -25,7 +25,6 @@ trait HasRoleCatalog
      */
     public function getRoleCatalogProperty(): array
     {
-        $descriptions = config('permission_groups.role_descriptions', []);
         $permissionToModule = $this->buildPermissionToModuleMap();
 
         $roles = Role::query()
@@ -33,7 +32,7 @@ trait HasRoleCatalog
             ->orderBy('name')
             ->get();
 
-        return $roles->map(function (Role $role) use ($descriptions, $permissionToModule): array {
+        return $roles->map(function (Role $role) use ($permissionToModule): array {
             $permissions = $role->permissions
                 ->pluck('name')
                 ->sort()
@@ -48,7 +47,7 @@ trait HasRoleCatalog
             ksort($permissionsByModule);
 
             $modules = array_keys($permissionsByModule);
-            $description = $descriptions[$role->name] ?? '';
+            $description = trim((string) ($role->description ?? ''));
 
             return [
                 'name' => $role->name,
@@ -85,9 +84,13 @@ trait HasRoleCatalog
 
     public function getRoleDescription(string $role): string
     {
-        $descriptions = config('permission_groups.role_descriptions', []);
+        $description = Role::query()
+            ->where('name', $role)
+            ->value('description');
 
-        return $descriptions[$role] ?? $this->formatRoleLabel($role);
+        $description = trim((string) ($description ?? ''));
+
+        return $description !== '' ? $description : $this->formatRoleLabel($role);
     }
 
     /**

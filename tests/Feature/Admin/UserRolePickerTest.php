@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Infrastructure\Persistence\Eloquent\Models\User;
+use App\Livewire\Admin\Roles\RoleEdit;
 use App\Livewire\Admin\Users\UserCreate;
 use App\Livewire\Admin\Users\UserEdit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -71,8 +72,8 @@ class UserRolePickerTest extends TestCase
 
         Livewire::actingAs($this->admin)
             ->test(UserCreate::class)
-            ->assertSee('Cross-module')
-            ->assertSee('Assigned Roles')
+            ->assertSee('2 modules')
+            ->assertSee('Department Head')
             ->set('name', 'New Manager')
             ->set('email', 'new.manager@example.com')
             ->set('password', 'password123')
@@ -141,5 +142,26 @@ class UserRolePickerTest extends TestCase
         $this->assertSame(['manager'], $log->properties['roles_added']);
         $this->assertSame(['staff'], $log->properties['roles_removed']);
         $this->assertSame(['legacy.export'], $log->properties['direct_permissions_removed']);
+    }
+
+    public function test_role_description_reads_from_database_and_reflects_role_edit_changes(): void
+    {
+        Permission::findOrCreate('role.update', 'web');
+
+        $role = Role::findOrCreate('staff', 'web');
+        $role->description = 'Initial DB description';
+        $role->save();
+
+        Livewire::actingAs($this->admin)
+            ->test(RoleEdit::class, ['roleId' => $role->id])
+            ->set('description', 'Updated via RoleEdit screen')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $component = Livewire::actingAs($this->admin)->test(UserCreate::class);
+        $catalog = collect($component->get('roleCatalog'));
+        $staff = $catalog->firstWhere('name', 'staff');
+
+        $this->assertSame('Updated via RoleEdit screen', $staff['description']);
     }
 }
