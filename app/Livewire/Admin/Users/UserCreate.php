@@ -5,13 +5,14 @@ namespace App\Livewire\Admin\Users;
 use App\Application\Employee\UseCases\SearchEmployees;
 use App\Application\User\DTOs\UserData;
 use App\Application\User\UseCases\CreateUser;
-use App\Infrastructure\Common\PermissionRegistry;
+use App\Livewire\Admin\Users\Concerns\HasRoleCatalog;
 use App\Presentation\Http\Requests\UserRequest;
 use Livewire\Component;
-use Spatie\Permission\Models\Role;
 
 class UserCreate extends Component
 {
+    use HasRoleCatalog;
+
     public string $name = '';
     public string $email = '';
     public string $password = '';
@@ -20,50 +21,11 @@ class UserCreate extends Component
 
     /** @var string[] */
     public array $selectedRoles = [];
-    public array $availableRoles = [];
     
     public ?int $employeeId = null;
     public string $employeeSearch = '';
     public array $employeeOptions = [];
     public ?string $selectedEmployeeLabel = null;
-
-    protected array $roleDescriptions = [];
-
-    public function mount(): void
-    {
-        $this->availableRoles = Role::query()->orderBy('name')->pluck('name')->toArray();
-        $this->roleDescriptions = config('permission_groups.role_descriptions', []);
-    }
-
-    public function getGroupedRolesProperty(): array
-    {
-        $allModules = PermissionRegistry::getModules();
-        $grouped = [];
-        $assignedRoles = [];
-
-        foreach ($allModules as $moduleName => $data) {
-            $moduleRoles = array_keys($data['roles'] ?? []);
-            if (! empty($moduleRoles)) {
-                $validRoles = array_intersect($moduleRoles, $this->availableRoles);
-                if (! empty($validRoles)) {
-                    $grouped[$moduleName] = $validRoles;
-                    $assignedRoles = array_merge($assignedRoles, $validRoles);
-                }
-            }
-        }
-
-        $others = array_diff($this->availableRoles, $assignedRoles);
-        if (! empty($others)) {
-            $grouped['Other'] = array_values($others);
-        }
-
-        return $grouped;
-    }
-
-    public function getRoleDescription(string $role): string
-    {
-        return $this->roleDescriptions[$role] ?? ucfirst(str_replace('-', ' ', $role));
-    }
 
     protected function rules(): array
     {
