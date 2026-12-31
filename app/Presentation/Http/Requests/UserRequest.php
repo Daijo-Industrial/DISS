@@ -46,7 +46,6 @@ abstract class UserRequest extends FormRequest
     public static function messagesArray(): array
     {
         return [
-            'employeeId.required' => 'Karyawan wajib dipilih',
             'employeeId.exists' => 'Data karyawan tidak ditemukan',
             'employee.exists' => 'Data karyawan tidak ditemukan',
             'name.required' => 'Nama wajib diisi.',
