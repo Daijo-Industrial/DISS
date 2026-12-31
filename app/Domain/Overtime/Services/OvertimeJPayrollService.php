@@ -19,7 +19,7 @@ final class OvertimeJPayrollService
     public function pushSingleDetail(OvertimeFormDetail $detail): array
     {
         if ($detail->is_processed == 1) {
-            return ['success' => false, 'message' => 'Detail sudah dipush', 'code' => 400];
+            return ['success' => false, 'message' => 'Detail has already been pushed to JPayroll.', 'code' => 400];
         }
 
         return $this->processRequest($detail, '1'); // Choice 1 = Add
@@ -31,7 +31,7 @@ final class OvertimeJPayrollService
     public function removeSingleDetail(OvertimeFormDetail $detail): array
     {
         if ($detail->is_processed == 0 || ! $detail->payroll_voucher_id) {
-            return ['success' => false, 'message' => 'Detail belum dipush atau ID Voucher tidak ditemukan', 'code' => 400];
+            return ['success' => false, 'message' => 'Detail has not been pushed or voucher ID is missing.', 'code' => 400];
         }
 
         return $this->processRequest($detail, '3'); // Choice 3 = Delete
@@ -91,7 +91,7 @@ final class OvertimeJPayrollService
         $header = OvertimeForm::with('details.employee')->find($headerId);
 
         if (! $header) {
-            return ['success' => false, 'message' => 'Header tidak ditemukan', 'code' => 404];
+            return ['success' => false, 'message' => 'Overtime form not found.', 'code' => 404];
         }
 
         $successCount = 0;
@@ -120,7 +120,7 @@ final class OvertimeJPayrollService
 
         return [
             'success' => true,
-            'message' => 'Proses batch selesai',
+            'message' => 'Batch push completed',
             'total_success' => $successCount,
             'total_failed' => count($failed),
             'failed_details' => $failed,
@@ -128,7 +128,7 @@ final class OvertimeJPayrollService
     }
 
     /**
-     * Check if all details are processed and update header status.
+     * Check if all details are processed and sync header is_push status.
      */
     public function checkAndUpdateHeaderPushStatus(int $headerId): bool
     {
@@ -142,14 +142,13 @@ final class OvertimeJPayrollService
             return $detail->is_processed == 0 && $detail->status !== 'Rejected';
         });
 
-        if (! $hasUnprocessed) {
-            $header->is_push = 1;
+        $newPushStatus = $hasUnprocessed ? 0 : 1;
+        if ((int) $header->is_push !== $newPushStatus) {
+            $header->is_push = $newPushStatus;
             $header->save();
-
-            return true;
         }
 
-        return false;
+        return ! $hasUnprocessed;
     }
 
     /**
@@ -188,7 +187,7 @@ final class OvertimeJPayrollService
 
             return [
                 'success' => false,
-                'message' => 'Koneksi ke JPayroll gagal (Timeout/Network)',
+                'message' => 'Failed to connect to JPayroll (timeout/network error).',
                 'code' => 500,
             ];
         }
@@ -211,7 +210,7 @@ final class OvertimeJPayrollService
         $detail->save();
         $this->checkAndUpdateHeaderPushStatus($detail->header_id);
 
-        return ['success' => true, 'message' => 'Berhasil diproses', 'code' => 200];
+        return ['success' => true, 'message' => $choice === '1' ? 'Pushed to JPayroll successfully.' : 'Removed from JPayroll successfully.', 'code' => 200];
     }
 
     private function handleBusinessError(OvertimeFormDetail $detail, string $choice, ?array $response, array $log): array
@@ -222,14 +221,15 @@ final class OvertimeJPayrollService
         // Only mark as Rejected if it's a "Real" business rejection (Duplicate, Invalid Emp, etc)
         // Choice 401 is persistent, so we can reject.
         if ($log['status'] === 401) {
-            return ['success' => false, 'message' => 'Akses JPayroll Ditolak (401)', 'code' => 401];
+            return ['success' => false, 'message' => 'JPayroll access denied (401).', 'code' => 401];
         }
 
         // If it's a business rejection from JPayroll side (e.g. "Data already exists")
         if ($choice === '1') {
             $detail->status = 'Rejected';
-            $detail->reason = "Ditolak Payroll: {$message}";
+            $detail->reason = "Rejected by Payroll: {$message}";
             $detail->save();
+            $this->checkAndUpdateHeaderPushStatus($detail->header_id);
         }
 
         return ['success' => false, 'message' => "Payroll Error: {$message}", 'code' => 400];
