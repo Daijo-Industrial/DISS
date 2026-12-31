@@ -46,9 +46,15 @@ class OvertimePolicy
      */
     public function view(User $user, OvertimeForm $form): bool
     {
-        // We use the centralized query scope from the model to check visibility.
-        // This ensures perfect synchronization between the Index list and Detail access.
-        return true;
+        if ($user->can('overtime.review') || $user->can('overtime.push-to-payroll')) {
+            return true;
+        }
+
+        // Align with the centralized query scope used in the Index list.
+        return OvertimeForm::query()
+            ->whereKey($form->id)
+            ->byRole($user)
+            ->exists();
     }
 
     /**

@@ -16,7 +16,7 @@ class OvertimeFormFactory extends Factory
         return [
             'user_id' => User::factory(),
             'dept_id' => Department::factory(),
-            'branch' => $this->faker->randomElement(['Karawang', 'Jakarta']),
+            'branch' => $this->faker->randomElement(\App\Enums\Branch::values()),
             'status' => 'pending',
             'is_design' => false,
             'is_export' => false,

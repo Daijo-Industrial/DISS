@@ -13,7 +13,7 @@ final class OvertimeApprovalService
      */
     public function sign(int $formId, int $stepId): array
     {
-        $form = OvertimeForm::find($formId);
+        $form = OvertimeForm::with('approvalRequest.steps')->find($formId);
 
         if (! $form) {
             return [
@@ -22,11 +22,24 @@ final class OvertimeApprovalService
             ];
         }
 
+        $req = $form->approvalRequest;
+        if (! $req || $req->status !== 'IN_REVIEW') {
+            return [
+                'success' => false,
+                'message' => 'This form is not currently in review.',
+            ];
+        }
+
+        $activeStep = $req->steps->where('sequence', $req->current_step)->first();
+        if (! $activeStep || (int) $activeStep->id !== $stepId) {
+            return [
+                'success' => false,
+                'message' => 'The selected approval step is no longer active.',
+            ];
+        }
+
         try {
             app(\App\Application\Approval\Contracts\Approvals::class)->approve($form, auth()->id());
-
-            // Update form status based on approval flow
-            $this->updateFormStatus($form);
 
             return [
                 'success' => true,
@@ -42,6 +55,10 @@ final class OvertimeApprovalService
 
     /**
      * Reject an overtime form with a reason.
+     *
+     * The rejection reason is persisted by ApprovalEngine on the rejected
+     * ApprovalStep.remarks so header_form_overtime.description (requester notes)
+     * is never overwritten.
      */
     public function reject(int $formId, int $approvalId, string $description): array
     {
@@ -57,14 +74,9 @@ final class OvertimeApprovalService
         try {
             app(\App\Application\Approval\Contracts\Approvals::class)->reject($form, auth()->id(), $description);
 
-            $form->update([
-                'description' => $description,
-                'status' => 'rejected',
-            ]);
-
             return [
                 'success' => true,
-                'message' => 'Report rejected',
+                'message' => 'Form rejected successfully',
             ];
         } catch (\Exception $e) {
             return [
@@ -75,32 +87,9 @@ final class OvertimeApprovalService
     }
 
     /**
-     * Update form status based on current unified approval flow.
-     */
-    private function updateFormStatus(OvertimeForm $form): void
-    {
-        $req = $form->approvalRequest()->with('steps')->first();
-        if (! $req) {
-            return;
-        }
-
-        if ($req->status === 'APPROVED') {
-            $form->update(['status' => 'approved']);
-        } elseif ($req->status === 'IN_REVIEW') {
-            $currentStep = $req->steps->where('sequence', $req->current_step)->first();
-            if ($currentStep) {
-                $roleSlug = $currentStep->approver_snapshot_role_slug ?? 'approver';
-                $form->update(['status' => 'waiting-' . \Illuminate\Support\Str::slug($roleSlug)]);
-            }
-        } elseif ($req->status === 'REJECTED') {
-            $form->update(['status' => 'rejected']);
-        }
-    }
-
-    /**
      * Reject a detail manually from server side.
      */
-    public function rejectDetail(int $detailId): array
+    public function rejectDetail(int $detailId, string $reason = 'Rejected manually by HR/Verificator'): array
     {
         $detail = \App\Domain\Overtime\Models\OvertimeFormDetail::find($detailId);
 
@@ -113,7 +102,7 @@ final class OvertimeApprovalService
 
         $detail->update([
             'status' => 'Rejected',
-            'reason' => 'Rejected manually from DISS server',
+            'reason' => trim($reason),
         ]);
 
         return [

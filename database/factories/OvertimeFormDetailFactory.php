@@ -18,7 +18,7 @@ class OvertimeFormDetailFactory extends Factory
         $endTime = $this->faker->time('H:i:s');
 
         return [
-            'header_id' => OvertimeForm::factory(),
+            'header_id' => OvertimeFormFactory::new(),
             'NIK' => Employee::factory(),
             'name' => $this->faker->name(),
             'overtime_date' => $startDate->format('Y-m-d'),

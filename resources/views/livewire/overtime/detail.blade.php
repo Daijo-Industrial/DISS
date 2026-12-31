@@ -2,12 +2,18 @@
 @section('page-title', 'Form Overtime OT-' . $form->id)
 @section('page-subtitle', 'Review approval progress and overtime details')
 
-<div class="bg-transparent" x-data="{
-    rejectOpen: false,
-    signLoading: false,
-    pushOpen: false,
-}"
-    x-on:toast.window="window.dispatchEvent(new CustomEvent('notify', { detail: $event.detail }))">
+@php
+    $isFormApproved = strtoupper($form->workflow_status) === 'APPROVED';
+    $visibleCols = 8; // Employee, OT Date, Start, End, BRK, Duration, Job Desc, Remarks
+    if ($canReview) {
+        $visibleCols += 4; // Actual In/Out/Net + Status
+    }
+    if ($isFormApproved && $canPush) {
+        $visibleCols += 1; // Payroll Push
+    }
+@endphp
+
+<div class="bg-transparent">
     <!-- Top Action Bar -->
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -16,25 +22,42 @@
                 <x-bx-arrow-back class="w-5 h-5" />
             </a>
             <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <h1 class="text-xl font-black text-slate-800 tracking-tight">
                         Approval Status
                     </h1>
                     <span
-                        class="rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest border 
-                        {{ strtoupper($form->workflow_status) === 'APPROVED'
+                        class="rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest border
+                        {{ $isFormApproved
                             ? 'bg-emerald-100 text-emerald-700 border-emerald-200/50'
                             : (strtoupper($form->workflow_status) === 'REJECTED'
                                 ? 'bg-rose-100 text-rose-700 border-rose-200/50'
                                 : 'bg-amber-100 text-amber-700 border-amber-200/50') }}">
                         {{ str_replace(['-', '_'], ' ', $form->workflow_status) }}
                     </span>
+                    @if (!empty($smartState['label']))
+                        <span
+                            class="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest border {{ $smartState['classes'] ?? 'bg-slate-100 text-slate-600 border-slate-200' }}">
+                            @if (!empty($smartState['icon']))
+                                <x-dynamic-component :component="$smartState['icon']" class="w-3.5 h-3.5" />
+                            @endif
+                            {{ $smartState['label'] }}
+                        </span>
+                    @endif
                 </div>
             </div>
         </div>
 
         {{-- Action Buttons --}}
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+            @if ($consolidatedDate)
+                <a href="{{ route('overtime.consolidated', $consolidatedDate) }}"
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 shadow-sm transition-all hover:bg-slate-50 hover:text-indigo-600 hover:border-indigo-200">
+                    <x-bx-layer class="w-4 h-4" />
+                    CONSOLIDATED VIEW
+                </a>
+            @endif
+
             @can('update', $form)
                 <a href="{{ route('overtime.edit', $form->id) }}"
                     class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-700 shadow-sm transition-all hover:bg-amber-100 hover:border-amber-400">
@@ -51,18 +74,40 @@
                 </a>
             @endcan
 
-            @if (strtoupper($form->workflow_status) === 'APPROVED' && $canPush)
-                <button type="button" wire:click="pushAll" wire:loading.attr="disabled"
+            @if ($isFormApproved && $canPush)
+                <button type="button" wire:click="pushAll" wire:loading.attr="disabled" wire:target="pushAll"
                     wire:confirm="Push all pending details to JPayroll?"
                     class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-black text-white shadow-lg shadow-indigo-500/30 transition-all hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 disabled:shadow-none">
-                    <x-bx-cloud-upload class="w-5 h-5" />
-                    PUSH TO PAYROLL
+                    <x-bx-cloud-upload class="w-5 h-5" wire:loading.remove wire:target="pushAll" />
+                    <x-bx-loader-alt class="w-5 h-5 animate-spin" wire:loading wire:target="pushAll" />
+                    <span>PUSH TO PAYROLL</span>
                 </button>
             @endif
         </div>
     </div>
 
     <div class="space-y-6">
+
+        {{-- ======================================================== REJECTION BANNER --}}
+        @if ($rejectionInfo)
+            <div class="rounded-2xl border border-rose-200 bg-rose-50/90 px-6 py-4 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+                        <x-bx-error-circle class="w-5 h-5" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-sm font-black text-rose-800 tracking-tight">Form Rejected</h2>
+                        <p class="mt-1 text-sm font-medium text-rose-700">{{ $rejectionInfo['reason'] }}</p>
+                        <p class="mt-1.5 text-[11px] font-bold text-rose-500 uppercase tracking-wider">
+                            Rejected by {{ $rejectionInfo['by'] }}
+                            @if ($rejectionInfo['at'])
+                                &middot; @userDatetime($rejectionInfo['at'])
+                            @endif
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @endif
 
         {{-- ======================================================== META INFO GRID --}}
         <div class="glass-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-slate-200/50">
@@ -74,28 +119,38 @@
             </div>
             <div class="p-6">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    @php
-                        $metas = [
-                            ['label' => 'Department', 'value' => $form->department?->name ?? '-'],
-                            ['label' => 'Branch', 'value' => $form->branch ?? '-'],
-                            ['label' => 'Type / Reason', 'value' => $form->is_planned ? 'Planned' : 'Urgent'],
-                            ['label' => 'After Hour', 'value' => $form->is_after_hour ? 'Yes' : 'No'],
-                            ['label' => 'Created by', 'value' => $form->user?->name ?? '-'],
-                            [
-                                'label' => 'Created at',
-                                'value' => $form->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i'),
-                            ],
-                            ['label' => 'Pushed Status', 'value' => $form->is_push ? '✔ Yes' : 'No'],
-                            ['label' => 'Notes', 'value' => $form->description ?? '-'],
-                        ];
-                    @endphp
-                    @foreach ($metas as $m)
-                        <div class="rounded-xl bg-slate-50/50 border border-slate-100/60 px-4 py-3">
-                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
-                                {{ $m['label'] }}</p>
-                            <p class="text-sm font-bold text-slate-800">{{ $m['value'] }}</p>
-                        </div>
-                    @endforeach
+                    <div class="rounded-xl bg-slate-50/50 border border-slate-100/60 px-4 py-3">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Department</p>
+                        <p class="text-sm font-bold text-slate-800">{{ $form->department?->name ?? '-' }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50/50 border border-slate-100/60 px-4 py-3">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Branch</p>
+                        <p class="text-sm font-bold text-slate-800">{{ $form->branch?->value ?? '-' }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50/50 border border-slate-100/60 px-4 py-3">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Type / Reason</p>
+                        <p class="text-sm font-bold text-slate-800">{{ $form->is_planned ? 'Planned' : 'Urgent' }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50/50 border border-slate-100/60 px-4 py-3">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">After Hour</p>
+                        <p class="text-sm font-bold text-slate-800">{{ $form->is_after_hour ? 'Yes' : 'No' }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50/50 border border-slate-100/60 px-4 py-3">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Created by</p>
+                        <p class="text-sm font-bold text-slate-800">{{ $form->user?->name ?? '-' }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50/50 border border-slate-100/60 px-4 py-3">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Created at</p>
+                        <p class="text-sm font-bold text-slate-800">@userDatetime($form->created_at)</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50/50 border border-slate-100/60 px-4 py-3">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Pushed Status</p>
+                        <p class="text-sm font-bold text-slate-800">{{ $form->is_push ? '✔ Yes' : 'No' }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50/50 border border-slate-100/60 px-4 py-3">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Notes</p>
+                        <p class="text-sm font-bold text-slate-800">{{ $form->description ?: '-' }}</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -160,7 +215,8 @@
                                 @endif
                                 @if ($step['signed_at'])
                                     <p class="mt-0.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                        {{ \Carbon\Carbon::parse($step['signed_at'])->format('d M — H:i') }}</p>
+                                        @userDatetime($step['signed_at'])
+                                    </p>
                                 @endif
                                 @if ($step['signature_path'])
                                     <div
@@ -174,12 +230,16 @@
                                 @if ($step['can_sign'] && $step['status'] === 'pending')
                                     <div class="mt-3 flex gap-2 justify-center">
                                         <button type="button" wire:click="sign({{ $step['step_id'] }})"
-                                            wire:loading.attr="disabled"
+                                            wire:loading.attr="disabled" wire:target="sign({{ $step['step_id'] }})"
                                             class="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-600 disabled:opacity-50 transition-all">
-                                            <x-bx-check class="w-4 h-4" /> Sign
+                                            <x-bx-check class="w-4 h-4" wire:loading.remove
+                                                wire:target="sign({{ $step['step_id'] }})" />
+                                            <x-bx-loader-alt class="w-4 h-4 animate-spin" wire:loading
+                                                wire:target="sign({{ $step['step_id'] }})" />
+                                            Sign
                                         </button>
-                                        <button type="button"
-                                            x-on:click="rejectOpen = true; $wire.openRejectModal({{ $step['approval_id'] }})"
+                                        <button type="button" wire:click="openRejectModal({{ $step['approval_id'] }})"
+                                            wire:loading.attr="disabled"
                                             class="inline-flex items-center gap-1 rounded-lg border-2 border-rose-200 bg-rose-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-600 shadow-sm hover:bg-rose-100 hover:border-rose-300 transition-all">
                                             <x-bx-x class="w-4 h-4" /> Reject
                                         </button>
@@ -217,21 +277,39 @@
                     </h2>
                 </div>
                 {{-- Detail stats --}}
-                <div class="flex items-center gap-2">
-                    @php $approved = $form->details->where('status', 'Approved')->count(); @endphp
-                    @php $rejected = $form->details->where('status', 'Rejected')->count(); @endphp
-                    @php $pending  = $form->details->whereNull('status')->count(); @endphp
+                <div class="flex flex-wrap items-center gap-2">
+                    @php
+                        $approved = $form->details->where('status', 'Approved')->count();
+                        $rejected = $form->details->where('status', 'Rejected')->count();
+                        $pending = $form->details->whereNull('status')->count();
+                    @endphp
+                    <span
+                        class="inline-flex items-center gap-1 rounded-lg border border-indigo-200/50 bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-700 uppercase tracking-wider shadow-sm">
+                        <x-bx-time class="w-3.5 h-3.5" /> {{ number_format($detailMetrics['total_hours'], 2) }}h Total
+                    </span>
+                    @if ($detailMetrics['over_12h_count'] > 0)
+                        <span
+                            class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700 uppercase tracking-wider shadow-sm">
+                            <x-bx-error class="w-3.5 h-3.5" /> {{ $detailMetrics['over_12h_count'] }} &gt;12h
+                        </span>
+                    @endif
                     @if ($approved)
                         <span
-                            class="rounded-lg border border-emerald-200/50 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 uppercase tracking-wider shadow-sm"><x-bx-check class="" /> {{ $approved }} Approved</span>
+                            class="inline-flex items-center gap-1 rounded-lg border border-emerald-200/50 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 uppercase tracking-wider shadow-sm">
+                            <x-bx-check class="w-3.5 h-3.5" /> {{ $approved }} Approved
+                        </span>
                     @endif
                     @if ($rejected)
                         <span
-                            class="rounded-lg border border-rose-200/50 bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700 uppercase tracking-wider shadow-sm"><x-bx-x class="" /> {{ $rejected }} Rejected</span>
+                            class="inline-flex items-center gap-1 rounded-lg border border-rose-200/50 bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700 uppercase tracking-wider shadow-sm">
+                            <x-bx-x class="w-3.5 h-3.5" /> {{ $rejected }} Rejected
+                        </span>
                     @endif
                     @if ($pending)
                         <span
-                            class="rounded-lg border border-amber-200/50 bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-700 uppercase tracking-wider shadow-sm"><x-bx-time-five class="" /> {{ $pending }} Pending</span>
+                            class="inline-flex items-center gap-1 rounded-lg border border-amber-200/50 bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-700 uppercase tracking-wider shadow-sm">
+                            <x-bx-time-five class="w-3.5 h-3.5" /> {{ $pending }} Pending
+                        </span>
                     @endif
                 </div>
             </div>
@@ -245,6 +323,7 @@
                             <th class="px-4 py-3 whitespace-nowrap text-center">Start</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center">End</th>
                             <th class="px-4 py-3 whitespace-nowrap text-center" title="Break Duration">BRK</th>
+                            <th class="px-4 py-3 whitespace-nowrap text-center" title="Net Duration (End - Start - Break)">Duration</th>
                             <th class="px-4 py-3 max-w-[200px]">Job Desc</th>
                             <th class="px-4 py-3 max-w-[200px]">Remarks</th>
                             @if ($canReview)
@@ -253,7 +332,7 @@
                                 <th class="px-4 py-3 whitespace-nowrap text-center border-l border-slate-200/60">Status
                                 </th>
                             @endif
-                            @if (strtoupper($form->workflow_status) === 'APPROVED' && $canPush)
+                            @if ($isFormApproved && $canPush)
                                 <th class="px-4 py-3 whitespace-nowrap text-center text-indigo-600">Payroll Push</th>
                             @endif
                         </tr>
@@ -262,6 +341,7 @@
                         @forelse ($form->details as $detail)
                             @php
                                 $actual = $detail->actualOvertimeDetail;
+                                $metric = $detailMetrics['rows'][$detail->id] ?? ['label' => '-', 'is_over_12h' => false];
                                 $rowClass = match ($detail->status) {
                                     'Approved' => 'bg-emerald-50/30',
                                     'Rejected' => 'bg-rose-50/30',
@@ -274,30 +354,50 @@
                                     <div class="text-[10px] font-mono text-slate-400 mt-0.5">{{ $detail->NIK }}</div>
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-slate-600 font-medium">
-                                    {{ $detail->overtime_date ? \Carbon\Carbon::parse($detail->overtime_date)->format('d M Y') : '-' }}
+                                    @if ($detail->overtime_date)
+                                        @userDate($detail->overtime_date)
+                                    @else
+                                        -
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-center text-slate-600">
                                     <div class="font-bold">
                                         {{ $detail->start_time ? substr($detail->start_time, 0, 5) : '-' }}</div>
                                     <div class="text-[9px] text-slate-400 mt-0.5">
-                                        {{ $detail->start_date ? \Carbon\Carbon::parse($detail->start_date)->format('d M y') : '' }}
+                                        @if ($detail->start_date)
+                                            @userDate($detail->start_date)
+                                        @endif
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-center text-slate-600">
                                     <div class="font-bold">
                                         {{ $detail->end_time ? substr($detail->end_time, 0, 5) : '-' }}</div>
                                     <div class="text-[9px] text-slate-400 mt-0.5">
-                                        {{ $detail->end_date ? \Carbon\Carbon::parse($detail->end_date)->format('d M y') : '' }}
+                                        @if ($detail->end_date)
+                                            @userDate($detail->end_date)
+                                        @endif
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-center font-black text-slate-400">
-                                    {{ $detail->break }}m
+                                    {{ (int) ($detail->break ?? 0) }}m
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-center">
+                                    <span
+                                        class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-black text-[11px] border
+                                        {{ $metric['is_over_12h']
+                                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                            : 'bg-slate-50 text-slate-700 border-slate-200/70' }}">
+                                        {{ $metric['label'] }}
+                                        @if ($metric['is_over_12h'])
+                                            <span class="text-[9px] uppercase tracking-wider">&gt;12h</span>
+                                        @endif
+                                    </span>
                                 </td>
                                 <td class="px-4 py-3 text-slate-600 max-w-[200px]" title="{{ $detail->job_desc }}">
                                     <div class="truncate text-[11px] leading-tight">{{ $detail->job_desc }}</div>
                                 </td>
-                                <td class="px-4 py-3 text-slate-600 max-w-[200px]" title="{{ $detail->job_desc }}">
-                                    <div class="truncate text-[11px] leading-tight">{{ $detail->remarks }}</div>
+                                <td class="px-4 py-3 text-slate-600 max-w-[200px]" title="{{ $detail->remarks }}">
+                                    <div class="truncate text-[11px] leading-tight">{{ $detail->remarks ?: '-' }}</div>
                                 </td>
 
                                 {{-- Actual attendance --}}
@@ -326,33 +426,39 @@
                                         @if ($detail->status === 'Approved')
                                             <span
                                                 class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-sm"
-                                                title="Approved"><x-bx-check class="" /></span>
+                                                title="Approved"><x-bx-check class="w-4 h-4" /></span>
                                         @elseif ($detail->status === 'Rejected')
                                             <span
                                                 class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-rose-600 shadow-sm"
-                                                title="Rejected: {{ $detail->reason }}"><x-bx-x class="" /></span>
+                                                title="Rejected: {{ $detail->reason }}"><x-bx-x class="w-4 h-4" /></span>
                                         @else
                                             <span
                                                 class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-amber-600 shadow-sm"
-                                                title="Pending"><x-bx-time-five class="" /></span>
+                                                title="Pending"><x-bx-time-five class="w-4 h-4" /></span>
                                         @endif
                                     </td>
                                 @endif
 
                                 {{-- JPayroll actions --}}
-                                @if (strtoupper($form->workflow_status) === 'APPROVED' && $canPush)
+                                @if ($isFormApproved && $canPush)
                                     <td class="px-4 py-3 whitespace-nowrap text-center">
                                         @if ($detail->is_processed == 0 && $detail->status !== 'Rejected')
                                             <div class="flex items-center justify-center gap-1.5">
                                                 <button type="button" wire:click="pushDetail({{ $detail->id }})"
-                                                    wire:loading.attr="disabled" title="Approve & Push to JPayroll"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="pushDetail({{ $detail->id }})"
+                                                    title="Approve & Push to JPayroll"
                                                     class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-sm hover:bg-emerald-600 transition disabled:opacity-50">
-                                                    <x-bx-cloud-upload class="" />
+                                                    <x-bx-cloud-upload class="w-4 h-4" wire:loading.remove
+                                                        wire:target="pushDetail({{ $detail->id }})" />
+                                                    <x-bx-loader-alt class="w-4 h-4 animate-spin" wire:loading
+                                                        wire:target="pushDetail({{ $detail->id }})" />
                                                 </button>
-                                                <button type="button" wire:click="rejectDetail({{ $detail->id }})"
-                                                    wire:loading.attr="disabled" title="Reject Manual"
+                                                <button type="button"
+                                                    wire:click="openDetailRejectModal({{ $detail->id }})"
+                                                    wire:loading.attr="disabled" title="Reject Detail"
                                                     class="flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 shadow-sm hover:bg-rose-100 transition disabled:opacity-50">
-                                                    <x-bx-x class="" />
+                                                    <x-bx-x class="w-4 h-4" />
                                                 </button>
                                             </div>
                                         @elseif ($detail->is_processed == 1)
@@ -361,22 +467,27 @@
                                                     class="text-[10px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100 uppercase tracking-tighter">Synced</span>
                                                 <button type="button" wire:click="unpushDetail({{ $detail->id }})"
                                                     wire:loading.attr="disabled"
-                                                    wire:confirm="Remove this record from JPayroll? This will use Choice 3 (Delete)."
+                                                    wire:target="unpushDetail({{ $detail->id }})"
+                                                    wire:confirm="Remove this record from JPayroll? This will delete the voucher in JPayroll."
                                                     title="Un-push / Delete from JPayroll"
-                                                    class="flex h-6 w-6 items-center justify-center rounded-lg border border-rose-200 bg-white text-rose-400 hover:text-rose-600 hover:bg-rose-50 transition shadow-sm">
-                                                    <x-bx-trash-alt class="" />
+                                                    class="flex h-6 w-6 items-center justify-center rounded-lg border border-rose-200 bg-white text-rose-400 hover:text-rose-600 hover:bg-rose-50 transition shadow-sm disabled:opacity-50">
+                                                    <x-bx-trash-alt class="w-3.5 h-3.5" wire:loading.remove
+                                                        wire:target="unpushDetail({{ $detail->id }})" />
+                                                    <x-bx-loader-alt class="w-3.5 h-3.5 animate-spin" wire:loading
+                                                        wire:target="unpushDetail({{ $detail->id }})" />
                                                 </button>
                                             </div>
                                         @else
                                             <span
-                                                class="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Ignored</span>
+                                                class="text-[10px] font-bold text-slate-400 uppercase tracking-widest"
+                                                title="{{ $detail->reason }}">Ignored</span>
                                         @endif
                                     </td>
                                 @endif
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="12" class="px-6 py-12 text-center">
+                                <td colspan="{{ $visibleCols }}" class="px-6 py-12 text-center">
                                     <div
                                         class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-50 border border-slate-100 mb-3">
                                         <x-bx-spreadsheet class="w-6 h-6 text-slate-400" />
@@ -393,21 +504,18 @@
 
     </div>{{-- /container --}}
 
-    {{-- ======================================================= REJECT MODAL --}}
-    <template x-teleport="body">
-        <div x-cloak x-show="rejectOpen" class="relative z-[60]">
-            <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" x-show="rejectOpen" x-transition.opacity
-                @click="rejectOpen = false"></div>
-            <div class="fixed inset-0 z-[70] flex items-center justify-center px-4" x-show="rejectOpen" x-transition
-                role="dialog" aria-modal="true">
-                <div class="w-full max-w-md rounded-2xl bg-white/90 backdrop-blur-2xl shadow-2xl border border-white p-6"
-                    @click.stop>
+    {{-- ======================================================= FORM REJECT MODAL --}}
+    @if ($showRejectModal)
+        <div class="relative z-[60]" wire:keydown.escape="closeRejectModal">
+            <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" wire:click="closeRejectModal"></div>
+            <div class="fixed inset-0 z-[70] flex items-center justify-center px-4" role="dialog" aria-modal="true">
+                <div class="w-full max-w-md rounded-2xl bg-white/95 backdrop-blur-2xl shadow-2xl border border-white p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2 text-rose-600">
                             <x-bx-error-circle class="w-6 h-6" />
                             <h3 class="text-base font-black tracking-tight">Reject Form Overtime</h3>
                         </div>
-                        <button type="button" @click="rejectOpen = false"
+                        <button type="button" wire:click="closeRejectModal"
                             class="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all">
                             <x-bx-x class="w-5 h-5" />
                         </button>
@@ -418,7 +526,7 @@
                             class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Rejection
                             Reason <span class="text-rose-500">*</span></label>
                         <textarea wire:model="rejectReason" rows="3"
-                            placeholder="Provide a clear rejection reason (minimum 5 characters)…"
+                            placeholder="Provide a clear rejection reason (minimum 5 characters)..."
                             class="block w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 shadow-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200 bg-white"></textarea>
                         @error('rejectReason')
                             <p class="mt-2 text-xs font-bold text-rose-600">{{ $message }}</p>
@@ -426,19 +534,69 @@
                     </div>
 
                     <div class="flex justify-end gap-3">
-                        <button type="button" @click="rejectOpen = false"
+                        <button type="button" wire:click="closeRejectModal"
                             class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all shadow-sm">
                             CANCEL
                         </button>
                         <button type="button" wire:click="submitReject" wire:loading.attr="disabled"
-                            @click="rejectOpen = false"
+                            wire:target="submitReject"
                             class="rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-black text-white shadow-lg shadow-rose-500/30 hover:bg-rose-700 transition-all disabled:opacity-50 inline-flex items-center gap-2">
-                            <x-bx-check class="" /> CONFIRM REJECT
+                            <x-bx-check class="w-4 h-4" wire:loading.remove wire:target="submitReject" />
+                            <x-bx-loader-alt class="w-4 h-4 animate-spin" wire:loading wire:target="submitReject" />
+                            CONFIRM REJECT
                         </button>
                     </div>
                 </div>
             </div>
         </div>
-    </template>
+    @endif
+
+    {{-- ======================================================= DETAIL REJECT MODAL --}}
+    @if ($showDetailRejectModal)
+        <div class="relative z-[60]" wire:keydown.escape="closeDetailRejectModal">
+            <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" wire:click="closeDetailRejectModal"></div>
+            <div class="fixed inset-0 z-[70] flex items-center justify-center px-4" role="dialog" aria-modal="true">
+                <div class="w-full max-w-md rounded-2xl bg-white/95 backdrop-blur-2xl shadow-2xl border border-white p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2 text-rose-600">
+                            <x-bx-error-circle class="w-6 h-6" />
+                            <h3 class="text-base font-black tracking-tight">Reject Overtime Detail</h3>
+                        </div>
+                        <button type="button" wire:click="closeDetailRejectModal"
+                            class="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all">
+                            <x-bx-x class="w-5 h-5" />
+                        </button>
+                    </div>
+
+                    <div class="mb-6">
+                        <label
+                            class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Rejection
+                            Reason <span class="text-rose-500">*</span></label>
+                        <textarea wire:model="detailRejectReason" rows="3"
+                            placeholder="Explain why this overtime row is rejected (minimum 5 characters)..."
+                            class="block w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 shadow-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200 bg-white"></textarea>
+                        @error('detailRejectReason')
+                            <p class="mt-2 text-xs font-bold text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="flex justify-end gap-3">
+                        <button type="button" wire:click="closeDetailRejectModal"
+                            class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all shadow-sm">
+                            CANCEL
+                        </button>
+                        <button type="button" wire:click="submitDetailReject" wire:loading.attr="disabled"
+                            wire:target="submitDetailReject"
+                            class="rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-black text-white shadow-lg shadow-rose-500/30 hover:bg-rose-700 transition-all disabled:opacity-50 inline-flex items-center gap-2">
+                            <x-bx-check class="w-4 h-4" wire:loading.remove wire:target="submitDetailReject" />
+                            <x-bx-loader-alt class="w-4 h-4 animate-spin" wire:loading
+                                wire:target="submitDetailReject" />
+                            CONFIRM REJECT
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
 </div>
