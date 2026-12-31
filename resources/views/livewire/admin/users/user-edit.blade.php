@@ -211,33 +211,16 @@
         <form wire:submit.prevent="saveRoles" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-xs space-y-6">
             <div class="border-b border-slate-100 pb-4">
                 <h3 class="text-base font-bold text-slate-900 tracking-tight">Role-Based Access Control</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Assign administrative and operational roles. Permissions are inherited automatically from selected roles.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Each role is shown once with every module it affects. Selecting a role grants its permissions across all listed modules.</p>
             </div>
 
-            {{-- Grouped Roles List --}}
-            <div class="space-y-6">
-                @foreach ($this->groupedRoles as $groupName => $roles)
-                    <div class="space-y-2.5">
-                        <div class="flex items-center gap-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ $groupName }}</span>
-                            <div class="flex-1 h-px bg-slate-100"></div>
-                        </div>
-                        <div class="flex flex-wrap gap-2.5">
-                            @foreach ($roles as $role)
-                                <label class="cursor-pointer group/role relative" title="{{ $this->getRoleDescription($role) }}">
-                                    <input type="checkbox" value="{{ $role }}" wire:model.defer="selectedRoles" class="peer sr-only">
-                                    <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-600 transition-all hover:border-slate-300 hover:bg-slate-50 peer-checked:!border-slate-900 peer-checked:!bg-slate-900 peer-checked:text-white peer-checked:shadow-xs select-none">
-                                        <svg class="h-3 w-3 opacity-0 peer-checked/role:opacity-100 transition-opacity hidden peer-checked:block" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                                        </svg>
-                                        <span>{{ $role }}</span>
-                                    </span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+            {{-- Shared Role-First Picker --}}
+            <x-admin.role-picker
+                :roles="$this->roleCatalog"
+                :modules="$this->moduleFilterOptions"
+                :original-roles="$originalRoles"
+                model="selectedRoles"
+            />
 
             {{-- Legacy Direct Permissions Callout --}}
             @if (count($originalDirectPermissions) > 0)

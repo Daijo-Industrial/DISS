@@ -8,8 +8,8 @@ use App\Application\User\UseCases\ChangeUserPassword;
 use App\Application\User\UseCases\UpdateUser;
 use App\Domain\Employee\Repositories\EmployeeRepository;
 use App\Domain\User\Repositories\UserRepository;
-use App\Infrastructure\Common\PermissionRegistry;
 use App\Infrastructure\Persistence\Eloquent\Models\User as EloquentUser;
+use App\Livewire\Admin\Users\Concerns\HasRoleCatalog;
 use App\Models\UserPageVisit;
 use App\Presentation\Http\Requests\UserRequest;
 use Carbon\Carbon;
@@ -17,10 +17,10 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Spatie\Permission\Models\Role;
 
 class UserEdit extends Component
 {
+    use HasRoleCatalog;
     public int $editingId;
 
     #[Url(history: true)]
@@ -43,7 +43,8 @@ class UserEdit extends Component
     /** @var string[] */
     public array $selectedRoles = [];
 
-    public array $availableRoles = [];
+    /** @var string[] */
+    public array $originalRoles = [];
 
     public array $originalDirectPermissions = [];
 
@@ -57,13 +58,8 @@ class UserEdit extends Component
 
     public ?string $selectedEmployeeLabel = null;
 
-    protected array $roleDescriptions = [];
-
     public function mount(int $userId, UserRepository $users, EmployeeRepository $employees): void
     {
-        $this->availableRoles = Role::query()->orderBy('name')->pluck('name')->toArray();
-        $this->roleDescriptions = config('permission_groups.role_descriptions', []);
-
         $user = $users->findById($userId);
 
         if (! $user) {
@@ -75,6 +71,7 @@ class UserEdit extends Component
         $this->email = (string) $user->email();
         $this->active = $user->isActive();
         $this->selectedRoles = $user->roles();
+        $this->originalRoles = array_values($this->selectedRoles);
         $this->emailVerifiedAt = $user->emailVerifiedAt();
         $this->createdAt = $user->createdAt();
         $this->employeeId = method_exists($user, 'employeeId') ? $user->employeeId() : null;
@@ -100,36 +97,6 @@ class UserEdit extends Component
         if (in_array($tab, $allowed, true)) {
             $this->tab = $tab;
         }
-    }
-
-    public function getGroupedRolesProperty(): array
-    {
-        $allModules = PermissionRegistry::getModules();
-        $grouped = [];
-        $assignedRoles = [];
-
-        foreach ($allModules as $moduleName => $data) {
-            $moduleRoles = array_keys($data['roles'] ?? []);
-            if (! empty($moduleRoles)) {
-                $validRoles = array_intersect($moduleRoles, $this->availableRoles);
-                if (! empty($validRoles)) {
-                    $grouped[$moduleName] = $validRoles;
-                    $assignedRoles = array_merge($assignedRoles, $validRoles);
-                }
-            }
-        }
-
-        $others = array_diff($this->availableRoles, $assignedRoles);
-        if (! empty($others)) {
-            $grouped['Other'] = array_values($others);
-        }
-
-        return $grouped;
-    }
-
-    public function getRoleDescription(string $role): string
-    {
-        return $this->roleDescriptions[$role] ?? ucfirst(str_replace('-', ' ', $role));
     }
 
     protected function rules(): array
@@ -266,6 +233,9 @@ class UserEdit extends Component
                     ->log("Updated roles/permissions for {$eloquent->email}");
             }
         }
+
+        $this->originalRoles = array_values($this->selectedRoles);
+        $this->originalDirectPermissions = array_values($this->selectedDirectPermissions);
 
         session()->flash('status', 'Roles and permissions updated successfully.');
     }
