@@ -2,66 +2,26 @@
 
 namespace App\Livewire\Admin\Roles;
 
-use Illuminate\Validation\Rule;
+use App\Livewire\Admin\Roles\Concerns\HasPermissionMatrix;
 use Livewire\Component;
-use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class RoleCreate extends Component
 {
+    use HasPermissionMatrix;
+
     public string $name = '';
     public ?string $description = null;
     public array $selectedPermissions = [];
 
+    public function mount(): void
+    {
+        $this->authorize('role.create');
+    }
+
     protected function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255', Rule::unique('roles', 'name')],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'selectedPermissions' => ['array'],
-        ];
-    }
-
-    public function getGroupedPermissionsProperty(): array
-    {
-        $all = Permission::orderBy('name')->get();
-        $groups = [];
-        $used = [];
-
-        foreach (config('permission_groups.groups', []) as $label => $prefixes) {
-            $prefixes = (array) $prefixes;
-            $matched = $all->filter(
-                fn ($p) => collect($prefixes)->contains(fn ($px) => str_starts_with($p->name, $px))
-            );
-            if ($matched->isNotEmpty()) {
-                $groups[$label] = $matched->values();
-                $used = array_merge($used, $matched->pluck('name')->toArray());
-            }
-        }
-
-        $other = $all->whereNotIn('name', $used);
-        if ($other->isNotEmpty()) {
-            $groups['Other'] = $other->values();
-        }
-
-        return $groups;
-    }
-
-    public function toggleGroup(string $label): void
-    {
-        $group = $this->groupedPermissions[$label] ?? collect();
-        $names = collect($group)->pluck('name')->toArray();
-        $allChosen = collect($names)->every(fn ($n) => in_array($n, $this->selectedPermissions));
-
-        if ($allChosen) {
-            $this->selectedPermissions = array_values(
-                array_diff($this->selectedPermissions, $names)
-            );
-        } else {
-            $this->selectedPermissions = array_values(
-                array_unique(array_merge($this->selectedPermissions, $names))
-            );
-        }
+        return $this->sharedRoleRules();
     }
 
     public function save(): void
@@ -69,13 +29,15 @@ class RoleCreate extends Component
         $this->authorize('role.create');
         $this->validate();
 
+        $selectedPermissions = array_values(array_unique($this->selectedPermissions));
+
         $role = new Role();
         $role->name = $this->name;
         $role->description = $this->description;
         $role->guard_name = 'web';
         $role->save();
 
-        $role->syncPermissions($this->selectedPermissions);
+        $role->syncPermissions($selectedPermissions);
 
         activity('security')
             ->event('created')
@@ -84,7 +46,7 @@ class RoleCreate extends Component
             ->withProperties([
                 'name' => $role->name,
                 'description' => $role->description,
-                'permissions' => array_values($this->selectedPermissions),
+                'permissions' => $selectedPermissions,
             ])
             ->log("Created role {$role->name}");
 
