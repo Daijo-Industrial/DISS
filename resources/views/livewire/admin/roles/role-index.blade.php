@@ -36,9 +36,11 @@
             <table class="w-full text-left text-[13px] whitespace-nowrap">
                 <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider">
                     <tr>
-                        <th class="px-3 py-2.5 w-10 text-center">
-                            <input type="checkbox" wire:model.live="selectAll" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                        </th>
+                        @can('role.delete')
+                            <th class="px-3 py-2.5 w-10 text-center">
+                                <input type="checkbox" wire:model.live="selectAll" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            </th>
+                        @endcan
                         <th class="px-3 py-2.5">Role</th>
                         <th class="px-3 py-2.5">Description</th>
                         <th class="px-3 py-2.5 text-right">Users</th>
@@ -49,18 +51,13 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($roles as $role)
                         <tr class="hover:bg-slate-50/80 transition-colors" wire:key="role-row-{{ $role->id }}">
-                            <td class="px-3 py-2.5 text-center">
-                                <input type="checkbox" wire:model.live="selectedRows" value="{{ $role->id }}" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                            </td>
+                            @can('role.delete')
+                                <td class="px-3 py-2.5 text-center">
+                                    <input type="checkbox" wire:model.live="selectedRows" value="{{ $role->id }}" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                </td>
+                            @endcan
                             <td class="px-3 py-2.5">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-mono text-xs font-medium text-slate-900">{{ $role->name }}</span>
-                                    @if ($role->name === 'admin')
-                                        <span class="inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 border border-indigo-200">
-                                            System
-                                        </span>
-                                    @endif
-                                </div>
+                                <span class="font-mono text-xs font-medium text-slate-900">{{ $role->name }}</span>
                             </td>
                             <td class="px-3 py-2.5">
                                 <div class="max-w-[320px] truncate text-xs text-slate-500" title="{{ $role->description }}">
@@ -79,18 +76,16 @@
                                         <i class="bi bi-pencil text-xs"></i>
                                     </a>
                                 @endcan
-                                @if ($role->name !== 'admin')
-                                    @can('role.delete')
-                                        <button type="button" wire:click="confirmDelete({{ $role->id }})" class="p-1.5 rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors" title="Delete Role">
-                                            <i class="bi bi-trash text-xs"></i>
-                                        </button>
-                                    @endcan
-                                @endif
+                                @can('role.delete')
+                                    <button type="button" wire:click="confirmDelete({{ $role->id }})" class="p-1.5 rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors" title="Delete Role">
+                                        <i class="bi bi-trash text-xs"></i>
+                                    </button>
+                                @endcan
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-10 text-center text-xs text-slate-500">
+                            <td colspan="{{ auth()->user()?->can('role.delete') ? 6 : 5 }}" class="px-4 py-10 text-center text-xs text-slate-500">
                                 No roles found.
                             </td>
                         </tr>
@@ -100,14 +95,16 @@
         </div>
 
         {{-- Bulk Actions Footer --}}
-        @if(count($selectedRows) > 0)
-            <div class="bg-rose-50 border-t border-rose-200 px-3.5 py-2.5 flex items-center justify-between">
-                <span class="text-xs font-medium text-rose-800 tabular-nums">{{ count($selectedRows) }} selected</span>
-                <button type="button" wire:click="confirmBulkDelete" class="h-7 text-xs font-medium text-rose-700 bg-white border border-rose-200 rounded-md px-2.5 hover:bg-rose-50 transition-colors">
-                    Delete Selected
-                </button>
-            </div>
-        @endif
+        @can('role.delete')
+            @if(count($selectedRows) > 0)
+                <div class="bg-rose-50 border-t border-rose-200 px-3.5 py-2.5 flex items-center justify-between">
+                    <span class="text-xs font-medium text-rose-800 tabular-nums">{{ count($selectedRows) }} selected</span>
+                    <button type="button" wire:click="confirmBulkDelete" class="h-7 text-xs font-medium text-rose-700 bg-white border border-rose-200 rounded-md px-2.5 hover:bg-rose-50 transition-colors">
+                        Delete Selected
+                    </button>
+                </div>
+            @endif
+        @endcan
     </div>
 
     {{-- Pagination --}}
@@ -118,13 +115,12 @@
     {{-- Delete Confirmation Modal --}}
     <x-modal wire:model="showDeleteModal" maxWidth="sm">
         <div class="p-5">
-            <h2 class="text-sm font-semibold text-slate-900 mb-1.5">Delete Role</h2>
-            @php
-                $roleToDelete = \Spatie\Permission\Models\Role::withCount('users')->find($this->roleToDeleteId);
-            @endphp
-            @if($roleToDelete && $roleToDelete->users_count > 0)
+            <h2 class="text-sm font-semibold text-slate-900 mb-1.5">
+                Delete Role{{ $this->roleToDelete ? ': ' . $this->roleToDelete->name : '' }}
+            </h2>
+            @if($this->roleToDelete && $this->roleToDelete->users_count > 0)
                 <div class="mb-3 rounded-md bg-amber-50 p-2.5 border border-amber-200 text-xs text-amber-800">
-                    Assigned to <strong>{{ $roleToDelete->users_count }} user(s)</strong>. They will lose these permissions immediately.
+                    Assigned to <strong>{{ $this->roleToDelete->users_count }} user(s)</strong>. They will lose these permissions immediately.
                 </div>
             @endif
             <p class="text-xs text-slate-500 mb-4">This action cannot be undone.</p>
@@ -147,8 +143,7 @@
         <div class="p-5">
             <h2 class="text-sm font-semibold text-slate-900 mb-1.5">Delete {{ count($selectedRows) }} Roles</h2>
             @php
-                $rolesToDelete = \Spatie\Permission\Models\Role::withCount('users')->whereIn('id', $this->selectedRows)->get();
-                $totalUsersAffected = $rolesToDelete->sum('users_count');
+                $totalUsersAffected = $this->rolesToDelete->sum('users_count');
             @endphp
             @if($totalUsersAffected > 0)
                 <div class="mb-3 rounded-md bg-amber-50 p-2.5 border border-amber-200 text-xs text-amber-800">

@@ -2,11 +2,6 @@
     {{-- Page Header --}}
     <x-console.page-header :title="'Edit Role: ' . $name">
         <x-slot:actions>
-            @if($name === 'admin')
-                <span class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700 border border-indigo-200">
-                    System Role
-                </span>
-            @endif
             <a href="{{ route('admin.roles.index') }}"
                 class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
                 <i class="bi bi-arrow-left text-xs"></i>
@@ -23,8 +18,7 @@
                     Role Name <span class="text-rose-500">*</span>
                 </label>
                 <input type="text" wire:model.defer="name" id="name"
-                    class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 disabled:bg-slate-50 disabled:text-slate-500"
-                    @if($name === 'admin') disabled @endif>
+                    class="flex h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 disabled:bg-slate-50 disabled:text-slate-500">
                 @error('name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
             <div>

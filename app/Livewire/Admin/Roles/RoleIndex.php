@@ -53,9 +53,7 @@ class RoleIndex extends Component
     {
         $this->authorize('role.delete');
 
-        $role = Role::findOrFail($roleId);
-
-        $this->roleToDeleteId = $roleId;
+        $this->roleToDeleteId = Role::findOrFail($roleId)->id;
         $this->showDeleteModal = true;
     }
 
@@ -82,8 +80,29 @@ class RoleIndex extends Component
             $this->dispatch('toast', type: 'success', message: 'Role deleted successfully.');
         }
 
+        $this->selectedRows = array_values(array_diff($this->selectedRows, [(string) $this->roleToDeleteId]));
         $this->showDeleteModal = false;
         $this->roleToDeleteId = null;
+    }
+
+    #[Computed]
+    public function roleToDelete(): ?Role
+    {
+        if (! $this->showDeleteModal || ! $this->roleToDeleteId) {
+            return null;
+        }
+
+        return Role::withCount('users')->find($this->roleToDeleteId);
+    }
+
+    #[Computed]
+    public function rolesToDelete()
+    {
+        if (! $this->showBulkDeleteModal || empty($this->selectedRows)) {
+            return collect();
+        }
+
+        return Role::withCount('users')->whereIn('id', $this->selectedRows)->get();
     }
 
     #[Computed]
@@ -92,8 +111,10 @@ class RoleIndex extends Component
         return Role::query()
             ->withCount('users', 'permissions')
             ->when($this->search, function ($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('description', 'like', '%' . $this->search . '%');
+                $q->where(function ($sub) {
+                    $sub->where('name', 'like', '%' . $this->search . '%')
+                        ->orWhere('description', 'like', '%' . $this->search . '%');
+                });
             })
             ->orderBy('name')
             ->paginate($this->perPage);
@@ -124,8 +145,10 @@ class RoleIndex extends Component
         $roles = Role::whereIn('id', $this->selectedRows)->get();
         
         $deletedCount = 0;
+        $deletedIds = [];
         $deletedNames = [];
         foreach ($roles as $role) {
+            $deletedIds[] = $role->id;
             $deletedNames[] = $role->name;
             $role->delete();
             $deletedCount++;
@@ -135,13 +158,12 @@ class RoleIndex extends Component
             activity('security')
                 ->event('deleted')
                 ->causedBy(auth()->user())
-                ->withProperties(['role_names' => $deletedNames, 'count' => $deletedCount])
+                ->withProperties(['role_ids' => $deletedIds, 'role_names' => $deletedNames, 'count' => $deletedCount])
                 ->log("Bulk deleted {$deletedCount} role(s)");
         }
 
         $this->showBulkDeleteModal = false;
-        $this->selectedRows = [];
-        $this->selectAll = false;
+        $this->clearSelection();
 
         $this->dispatch('toast', type: 'success', message: "{$deletedCount} roles deleted successfully.");
     }
