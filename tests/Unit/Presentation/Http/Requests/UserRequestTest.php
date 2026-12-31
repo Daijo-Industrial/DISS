@@ -23,6 +23,6 @@ test('update rules also have employeeId as nullable', function () {
 test('messages array contains expected custom messages', function () {
     $messages = UserRequest::messagesArray();
 
-    expect($messages)->toHaveKey('employeeId.required');
+    expect($messages)->not->toHaveKey('employeeId.required');
     expect($messages)->toHaveKey('employeeId.exists');
 });
